@@ -8,6 +8,7 @@
 
 - M1–M5 cho Cúc Rosie. Scene dùng asset gốc, có mua hạt, gieo, tưới, thu hoạch, Túi đồ và bán hoa.
 - Phase 1 Tier 3 · Xẻng hoàn lại một hạt khi xác nhận nhổ cây non. Túi đồ hiển thị hậu tố `(hạt)` cho hạt giống.
+- Phase 1 Tier 6 · Chu kỳ ngày/đêm 26 phút và ảnh nền đêm chuyển dần theo ánh sáng ở Full và Compact.
 - Save v2 và nhập save prototype cùng địa chỉ web. Full và Compact dùng chung scene, đổi bằng phím `C` hoặc mở `/?compact`.
 - Sắp lại hướng dẫn Claude Code, hook Node, rule theo đường dẫn, skills, hai reviewer chỉ đọc và cấu hình Playwright MCP.
 

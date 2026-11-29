@@ -6,6 +6,7 @@ import balcony from '../../art/assets/scene/balcony.png'
 import { POT_IDS } from '../../game/config/economy'
 import { getPlantStage } from '../../game/systems/growth'
 import type { GameSave } from '../../game/types'
+import { DaylightLayer } from './DaylightLayer'
 import {
   plantRootY,
   plantScale,
@@ -38,36 +39,38 @@ export function Balcony({ pots, now }: BalconyProps) {
         height={stageHeight}
         preserveAspectRatio="none"
       />
-      <image
-        href={balcony}
-        width={stageWidth}
-        height={stageHeight}
-        preserveAspectRatio="none"
-      />
-
-      {POT_IDS.map((id) => (
-        <PotArtwork
-          key={id}
-          x={potCenters[id] - potSize / 2}
-          y={potImageY}
-          size={potSize}
+      <DaylightLayer>
+        <image
+          href={balcony}
+          width={stageWidth}
+          height={stageHeight}
+          preserveAspectRatio="none"
         />
-      ))}
-      {POT_IDS.map((id) => {
-        const pot = pots[id]
-        if (!pot) return null
-        const stage = getPlantStage(pot, now)
-        return (
-          <PlantArtwork
-            key={`${id}-${stage}`}
-            plantId={pot.plantId}
-            stage={stage}
-            x={potCenters[id]}
-            y={plantRootY}
-            scale={plantScale}
+
+        {POT_IDS.map((id) => (
+          <PotArtwork
+            key={id}
+            x={potCenters[id] - potSize / 2}
+            y={potImageY}
+            size={potSize}
           />
-        )
-      })}
+        ))}
+        {POT_IDS.map((id) => {
+          const pot = pots[id]
+          if (!pot) return null
+          const stage = getPlantStage(pot, now)
+          return (
+            <PlantArtwork
+              key={`${id}-${stage}`}
+              plantId={pot.plantId}
+              stage={stage}
+              x={potCenters[id]}
+              y={plantRootY}
+              scale={plantScale}
+            />
+          )
+        })}
+      </DaylightLayer>
     </svg>
   )
 }
