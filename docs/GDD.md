@@ -48,7 +48,7 @@ Scene giữ khung 4:3 và vị trí ba chậu từ [ver2.2.html](prototype/ver2.
 | Dưới trái | Icon Shop lớn, mở popup hai tab mua hạt và bán cây. |
 | Dưới phải | Icon bình tưới lớn, dùng để tưới cây.               |
 
-**Compact / Widget** chỉ giữ khung ban công tối giản và các chậu để xem ở góc màn hình trong lúc làm việc. Ẩn hoàn toàn nút, icon, Coin, Túi đồ, Shop và Exit. Chế độ cửa sổ nổi dùng Document PiP qua adapter platform ở M7.
+**Compact / Widget** chỉ giữ khung ban công tối giản và các chậu để xem ở góc màn hình trong lúc làm việc. Thu gọn mở cửa sổ nổi Document PiP khoảng 400 × 300, gồm cả chậu treo đã mua và nút Mở rộng. Mở rộng hoặc đóng cửa sổ nổi đưa người chơi về Full cùng tiến độ. Khi trình duyệt thiếu hoặc chặn Document PiP, Compact mở ngay trong tab.
 
 Phím `C` đổi giữa Full và Compact. Mở `/?compact` để vào thẳng Compact. Exit hiển thị thông báo như prototype.
 
@@ -64,5 +64,5 @@ Bản web dùng Vite, TypeScript strict, React 19, Tailwind CSS 4 và scene SVG.
 
 - M2 / M5 / M6 — Thời gian lớn, tên bốn loài, giá và số vàng hoặc hạt khởi đầu chính thức.
 - Save prototype được nhập từ `balcony-garden-v1` khi cùng địa chỉ web và bản React chưa có tiến độ. File HTML mở trực tiếp và địa chỉ web khác dùng vùng lưu trữ riêng. Đọc mô tả checkpoint trong [ADR 0001](decisions/0001-growth-timestamps.md).
-- M7 — Cách vào Compact hoặc mở PiP từ Full, hành vi Exit và cách xử lý khi trình duyệt thiếu Document PiP.
+- M7 — Hành vi Exit.
 - M9 — Trang trí có mua bằng vàng không, danh mục và cách đặt vật trang trí.

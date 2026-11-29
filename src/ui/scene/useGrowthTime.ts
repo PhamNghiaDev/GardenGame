@@ -4,7 +4,10 @@ import { getPlantStage } from '../../game/systems/growth'
 import type { GameSave } from '../../game/types'
 import { useGameStore } from '../../store/gameStore'
 
-export function useGrowthTime(pots: GameSave['pots']): number {
+export function useGrowthTime(
+  pots: GameSave['pots'],
+  sceneWindow: Window,
+): number {
   const [now, setNow] = useState(Date.now)
   const checkpoint = useGameStore((state) => state.checkpoint)
   const hasGrowingPlant = POT_IDS.some((id) => {
@@ -18,17 +21,17 @@ export function useGrowthTime(pots: GameSave['pots']): number {
   useEffect(() => {
     if (!hasGrowingPlant) return
 
-    let timer: ReturnType<typeof setTimeout>
+    let timer: number
     function refresh() {
       const time = Date.now()
       checkpoint(time)
       setNow(time)
-      timer = setTimeout(refresh, 500)
+      timer = sceneWindow.setTimeout(refresh, 500)
     }
 
     refresh()
-    return () => clearTimeout(timer)
-  }, [hasGrowingPlant, checkpoint])
+    return () => sceneWindow.clearTimeout(timer)
+  }, [hasGrowingPlant, checkpoint, sceneWindow])
 
   useEffect(() => {
     function saveGrowth() {

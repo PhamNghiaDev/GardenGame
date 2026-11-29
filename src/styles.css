@@ -593,3 +593,19 @@
   gap: 0.5rem;
   margin-top: 1rem;
 }
+
+.mode-button {
+  padding: 0.45em 0.8em;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: clamp(12px, 1.6cqw, 19px);
+}
+.expand-button {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  font-size: 12px;
+}
+.app[data-mode='compact'] .garden-stage {
+  max-width: 400px;
+}

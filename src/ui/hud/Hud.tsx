@@ -15,6 +15,7 @@ interface HudProps {
   onTool: (tool: Tool) => void
   onShop: () => void
   onInventory: () => void
+  onCompact: () => void
   onExit: () => void
 }
 
@@ -24,6 +25,7 @@ export function Hud({
   onTool,
   onShop,
   onInventory,
+  onCompact,
   onExit,
 }: HudProps) {
   const coins = useGameStore((state) => state.save.coins)
@@ -57,6 +59,13 @@ export function Hud({
       </div>
 
       <div className="hud-corner top-0 right-0 flex items-center">
+        <button
+          type="button"
+          className="hud-item mode-button"
+          onClick={onCompact}
+        >
+          Thu gọn
+        </button>
         <button
           className="hud-item hud-button cursor-pointer"
           type="button"

@@ -1,4 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { openCompactWindow } from './platform/pip'
 import { WATER_BONUS_PERCENT } from './game/config/growth'
 import { PLANTS } from './game/config/plants'
 import type { PlantId } from './game/config/plants'
@@ -59,6 +61,8 @@ function resultMessage(result: SettledResult, tool: Tool | null): string {
 
 export function App() {
   const isCompact = useUiStore((state) => state.isCompact)
+  const [widget, setWidget] = useState<Window | null>(null)
+  const opening = useRef(false)
   const [tool, setTool] = useState<Tool | null>(null)
   const [seedPot, setSeedPot] = useState<PotId | null>(null)
   const [panel, setPanel] = useState<Panel | null>(null)
@@ -70,7 +74,7 @@ export function App() {
     (PotEffect & { sequence: number }) | null
   >(null)
   const save = useGameStore((state) => state.save)
-  const now = useGrowthTime(save.pots)
+  const now = useGrowthTime(save.pots, widget ?? window)
   const seedCount = Object.values(save.seedCounts).reduce(
     (sum, count) => sum + count,
     0,
@@ -97,7 +101,11 @@ export function App() {
       )
         return
       const ui = useUiStore.getState()
-      ui.setCompact(!ui.isCompact)
+      if (widget) {
+        expand()
+      } else {
+        ui.setCompact(!ui.isCompact)
+      }
       setSeedPot(null)
       setTool(null)
       setPanel(null)
@@ -111,13 +119,15 @@ export function App() {
         void useGameStore.persist.rehydrate()
     }
 
+    widget?.addEventListener('keydown', handleKey)
     window.addEventListener('keydown', handleKey)
     window.addEventListener('storage', syncSave)
     return () => {
+      widget?.removeEventListener('keydown', handleKey)
       window.removeEventListener('keydown', handleKey)
       window.removeEventListener('storage', syncSave)
     }
-  }, [])
+  }, [widget])
 
   useEffect(() => {
     if (!notice) return
@@ -130,6 +140,40 @@ export function App() {
     const timeout = setTimeout(() => setEffect(null), 1_300)
     return () => clearTimeout(timeout)
   }, [effect])
+
+  function expand() {
+    window.focus()
+    widget?.close()
+    setWidget(null)
+    useUiStore.getState().setCompact(false)
+  }
+
+  async function compact() {
+    if (opening.current) return
+    opening.current = true
+    try {
+      const next = await openCompactWindow()
+      if (next && !next.closed) {
+        next.addEventListener(
+          'pagehide',
+          () => {
+            setWidget(null)
+            useUiStore.getState().setCompact(false)
+          },
+          { once: true },
+        )
+        setWidget(next)
+      }
+    } catch {
+      // Browsers may refuse PiP. The same scene can still run inside this tab.
+    } finally {
+      opening.current = false
+      useUiStore.getState().setCompact(true)
+      setTool(null)
+      setNotice(null)
+      setEffect(null)
+    }
+  }
 
   function openPanel(next: Panel) {
     setTool(null)
@@ -192,14 +236,23 @@ export function App() {
     if (result.kind !== 'confirm-uproot') report(result)
   }
 
-  return (
+  const garden = (
     <main
       className="app"
       data-mode={isCompact ? 'compact' : 'full'}
       aria-label="Balcony Garden"
     >
       <div className="garden-stage">
-        <Balcony pots={save.pots} now={now} />
+        <Balcony pots={save.pots} now={now} sceneWindow={widget ?? window} />
+        {isCompact && (
+          <button
+            type="button"
+            className="hud-item mode-button expand-button"
+            onClick={expand}
+          >
+            Mở rộng
+          </button>
+        )}
         {!isCompact && (
           <>
             <PotControls
@@ -217,6 +270,7 @@ export function App() {
               }
               onShop={() => openPanel('shop')}
               onInventory={() => openPanel('inventory')}
+              onCompact={compact}
               onExit={() => setNotice({ text: 'Nút Thoát' })}
             />
             {effect && <PotFeedback key={effect.sequence} effect={effect} />}
@@ -292,5 +346,16 @@ export function App() {
         </>
       )}
     </main>
+  )
+  if (!widget) return garden
+  return (
+    <>
+      <main className="app">
+        <button type="button" className="hud-item mode-button" onClick={expand}>
+          Mở rộng
+        </button>
+      </main>
+      {createPortal(garden, widget.document.body)}
+    </>
   )
 }

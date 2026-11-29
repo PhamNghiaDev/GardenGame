@@ -11,10 +11,11 @@ import { potLayout, stageHeight, stageWidth } from './layout'
 
 interface BalconyProps {
   pots: GameSave['pots']
+  sceneWindow: Window
   now: number
 }
 
-export function Balcony({ pots, now }: BalconyProps) {
+export function Balcony({ pots, now, sceneWindow }: BalconyProps) {
   const titleId = useId()
 
   return (
@@ -35,7 +36,7 @@ export function Balcony({ pots, now }: BalconyProps) {
         height={stageHeight}
         preserveAspectRatio="none"
       />
-      <DaylightLayer>
+      <DaylightLayer sceneWindow={sceneWindow}>
         <image
           href={balcony}
           width={stageWidth}

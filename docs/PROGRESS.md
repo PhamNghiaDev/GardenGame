@@ -6,6 +6,8 @@
 
 ## Xong
 
+- Phase 2 Tier 1 · Thu gọn mở Document PiP 400 × 300, dùng chung cây và tiến độ. Mở rộng hoặc đóng cửa sổ để quay về Full. Compact trong tab dùng khi PiP không khả dụng.
+
 - Phase 1 Tier 5 · Shop bán một chậu treo giá 60 vàng. Save v3 giữ vị trí và cây qua lần tải lại. Trầu bà lá tim đã có 4 giai đoạn, rũ qua thành chậu khi trưởng thành.
 
 - M1–M5 cho Cúc Rosie. Scene dùng asset gốc, có mua hạt, gieo, tưới, thu hoạch, Túi đồ và bán hoa.
@@ -19,7 +21,7 @@
 ## Việc dở
 
 - M6 · Mở khóa vĩnh viễn bốn loài và hiển thị đủ các giai đoạn của mỗi loài.
-- M7 · Mở cửa sổ nổi Document PiP.
+
 - M8 · Nhạc và hiệu ứng âm thanh.
 - M9 · Mua và đặt vật trang trí.
 

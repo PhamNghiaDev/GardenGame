@@ -6,28 +6,35 @@ import { stageHeight, stageWidth } from './layout'
 
 const refreshMs = 500
 
-export function DaylightLayer({ children }: { children: ReactNode }) {
+export function DaylightLayer({
+  children,
+  sceneWindow,
+}: {
+  children: ReactNode
+  sceneWindow: Window
+}) {
   const [light, setLight] = useState(() => getDaylight(Date.now()))
 
   useEffect(() => {
-    let timer: ReturnType<typeof setTimeout>
+    const document = sceneWindow.document
+    let timer: number
 
     function refresh() {
-      clearTimeout(timer)
+      sceneWindow.clearTimeout(timer)
       if (document.hidden) return
 
       const now = Date.now()
       setLight(getDaylight(now))
-      timer = setTimeout(refresh, refreshMs - (now % refreshMs))
+      timer = sceneWindow.setTimeout(refresh, refreshMs - (now % refreshMs))
     }
 
     refresh()
     document.addEventListener('visibilitychange', refresh)
     return () => {
-      clearTimeout(timer)
+      sceneWindow.clearTimeout(timer)
       document.removeEventListener('visibilitychange', refresh)
     }
-  }, [])
+  }, [sceneWindow])
 
   return (
     <>

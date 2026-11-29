@@ -2,7 +2,7 @@
 
 # Balcony Garden
 
-- Full có HUD, Shop và Túi đồ. Compact chỉ render ban công và các chậu cây.
+- Full có HUD, Shop và Túi đồ. Compact hiển thị ban công, các chậu cây và nút Mở rộng.
 - Giữ asset gốc của dự án, dùng bảng màu pastel và chuyển động nhẹ. Hỏi trước khi thay asset gốc, đổi luật thiết kế chưa chốt hoặc thêm thư viện nặng.
 - Đặt luật và thông số cân bằng trong `src/game`. Giữ tiến độ và dữ liệu cũ khi thay đổi save.
 
@@ -39,7 +39,7 @@ docs/         thiết kế, tiến độ, roadmap và ADR
 
 1. Chạy `pnpm dev`. Mở phiên Claude Code trong dự án và duyệt server `playwright` khi được hỏi lần đầu.
 2. Dùng `browser_navigate` mở `http://localhost:5173/` (Full) và `http://localhost:5173/?compact` (Compact). Nếu Vite báo địa chỉ khác, dùng địa chỉ `Local` của Vite.
-3. Dùng `browser_snapshot` để kiểm tra nội dung và `browser_take_screenshot` để chụp mỗi chế độ. Compact phải chỉ còn scene. Ảnh tên tự động nằm trong `.playwright-mcp/`.
+3. Dùng `browser_snapshot` để kiểm tra nội dung và `browser_take_screenshot` để chụp mỗi chế độ. Compact chỉ còn scene và nút Mở rộng. Ảnh tên tự động nằm trong `.playwright-mcp/`.
 
 ## Tài liệu
 
