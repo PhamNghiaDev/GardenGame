@@ -6,7 +6,7 @@
 
 ## Xong
 
-- Phase 1 Tier 5 · Shop bán một chậu treo giá 60 vàng. Save v3 giữ vị trí và cây qua lần tải lại. Phần dây leo rũ làm sau.
+- Phase 1 Tier 5 · Shop bán một chậu treo giá 60 vàng. Save v3 giữ vị trí và cây qua lần tải lại. Trầu bà lá tim đã có 4 giai đoạn, rũ qua thành chậu khi trưởng thành.
 
 - M1–M5 cho Cúc Rosie. Scene dùng asset gốc, có mua hạt, gieo, tưới, thu hoạch, Túi đồ và bán hoa.
 - Phase 1 Tier 3 · Xẻng hoàn lại một hạt khi xác nhận nhổ cây non. Túi đồ hiển thị hậu tố `(hạt)` cho hạt giống.

@@ -1,4 +1,5 @@
 import { POT_IDS } from '../../game/config/economy'
+import { seedsForPot } from '../../game/systems/garden'
 import { getPlantStage } from '../../game/systems/growth'
 import type { GameSave, PotId, Tool } from '../../game/types'
 import { potLayout, stageHeight, stageWidth } from './layout'
@@ -6,7 +7,7 @@ import { potLayout, stageHeight, stageWidth } from './layout'
 interface PotControlsProps {
   pots: GameSave['pots']
   now: number
-  hasSeeds: boolean
+  seeds: GameSave['seedCounts']
   tool: Tool | null
   onPot: (id: PotId) => void
 }
@@ -14,7 +15,7 @@ interface PotControlsProps {
 export function PotControls({
   pots,
   now,
-  hasSeeds,
+  seeds,
   tool,
   onPot,
 }: PotControlsProps) {
@@ -39,11 +40,14 @@ export function PotControls({
             pot.wetUntil
         const status =
           stage === 'mature'
-            ? 'Trưởng thành'
+            ? pot?.plantId === 'pothos'
+              ? 'Dây leo rũ · có thể thu hoạch'
+              : 'Trưởng thành'
             : wet
               ? 'Đang lớn · đã tưới'
               : 'Đang lớn'
-        const hint = pot === null && hasSeeds && tool === null
+        const hint =
+          pot === null && tool === null && seedsForPot(seeds, id).length > 0
         return (
           <button
             key={id}

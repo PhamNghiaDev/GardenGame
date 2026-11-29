@@ -64,6 +64,31 @@ describe('getPlantStage', () => {
   })
 })
 
+describe('trailing pothos', () => {
+  const pot: PlantedPot = { plantId: 'pothos', plantedAt }
+  it.each([
+    [0, 'seed'],
+    [29_999, 'seed'],
+    [30_000, 'sprout'],
+    [59_999, 'sprout'],
+    [60_000, 'leafy'],
+    [89_999, 'leafy'],
+    [90_000, 'mature'],
+    [thirtyDaysMs, 'mature'],
+  ] as const)('at %i ms returns %s', (age, stage) => {
+    expect(getPlantStage(pot, plantedAt + age)).toBe(stage)
+  })
+  it('keeps watering progress across reload and a clock rollback', () => {
+    const wet = waterPlant(pot, plantedAt)
+    expect(
+      getPlantStage(JSON.parse(JSON.stringify(wet)), plantedAt + 81_000),
+    ).toBe('mature')
+    expect(getPlantStage(waterPlant(wet, plantedAt + 81_000), plantedAt)).toBe(
+      'mature',
+    )
+  })
+})
+
 describe('watered growth', () => {
   it('applies a temporary bonus and caps the elapsed time at maturity', () => {
     const watered = waterPlant(rosie, plantedAt)

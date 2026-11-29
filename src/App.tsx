@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { WATER_BONUS_PERCENT } from './game/config/growth'
 import { PLANTS } from './game/config/plants'
 import type { PlantId } from './game/config/plants'
-import type { GardenResult } from './game/systems/garden'
+import { seedsForPot, type GardenResult } from './game/systems/garden'
 import type { PlantedPot, PotId, Tool } from './game/types'
 import { useGameStore } from './store/gameStore'
 import { SAVE_KEY } from './store/save'
@@ -39,6 +39,7 @@ function resultMessage(result: SettledResult, tool: Tool | null): string {
     'already-owned': 'Bạn đã có chậu treo.',
     'pot-locked': 'Chậu treo chưa mở.',
     locked: 'Loài cây này đang khóa.',
+    'wrong-pot': 'Trầu bà lá tim cần được gieo ở chậu treo.',
     'low-coins': 'Chưa đủ vàng.',
     'no-harvest': 'Chưa có hoa này trong túi.',
     'no-seeds': 'Chưa có hạt giống. Ghé cửa hàng nhé.',
@@ -59,6 +60,7 @@ function resultMessage(result: SettledResult, tool: Tool | null): string {
 export function App() {
   const isCompact = useUiStore((state) => state.isCompact)
   const [tool, setTool] = useState<Tool | null>(null)
+  const [seedPot, setSeedPot] = useState<PotId | null>(null)
   const [panel, setPanel] = useState<Panel | null>(null)
   const [pending, setPending] = useState<{ id: PotId; pot: PlantedPot } | null>(
     null,
@@ -81,6 +83,7 @@ export function App() {
   useEffect(() => {
     function handleKey(event: KeyboardEvent) {
       if (event.key === 'Escape') {
+        setSeedPot(null)
         setTool(null)
         setPanel(null)
         setPending(null)
@@ -95,6 +98,7 @@ export function App() {
         return
       const ui = useUiStore.getState()
       ui.setCompact(!ui.isCompact)
+      setSeedPot(null)
       setTool(null)
       setPanel(null)
       setPending(null)
@@ -142,8 +146,18 @@ export function App() {
     setNotice({ text: resultMessage(result, tool) })
   }
 
-  function handlePot(id: PotId) {
-    const result = useGameStore.getState().interact(id, tool, Date.now())
+  function handlePot(id: PotId, seed?: PlantId) {
+    if (
+      !tool &&
+      !seed &&
+      save.pots[id] === null &&
+      seedsForPot(save.seedCounts, id).length > 1
+    ) {
+      setSeedPot(id)
+      return
+    }
+    setSeedPot(null)
+    const result = useGameStore.getState().interact(id, tool, Date.now(), seed)
     if (result.kind === 'confirm-uproot') {
       setPending({ id, pot: result.pot })
       return
@@ -191,7 +205,7 @@ export function App() {
             <PotControls
               pots={save.pots}
               now={now}
-              hasSeeds={seedCount > 0}
+              seeds={save.seedCounts}
               tool={tool}
               onPot={handlePot}
             />
@@ -232,6 +246,25 @@ export function App() {
             />
           )}
           {panel === 'inventory' && <Inventory onClose={closePanel} />}
+          {seedPot && (
+            <GardenDialog
+              title="Chọn hạt để gieo"
+              onClose={() => setSeedPot(null)}
+            >
+              <div className="dialog-actions">
+                {seedsForPot(save.seedCounts, seedPot).map((id) => (
+                  <button
+                    key={id}
+                    type="button"
+                    className="trade-button"
+                    onClick={() => handlePot(seedPot, id)}
+                  >
+                    {PLANTS[id].name}
+                  </button>
+                ))}
+              </div>
+            </GardenDialog>
+          )}
           {pending && (
             <GardenDialog title="Nhổ cây non?" onClose={() => setPending(null)}>
               <p>

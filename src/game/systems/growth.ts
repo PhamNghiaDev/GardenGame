@@ -21,6 +21,8 @@ export function getPlantStage(pot: Pot, now: number): PlantStage {
   const elapsed = getGrowthElapsed(pot, now)
 
   if (elapsed >= matureAfterMs) return 'mature'
+  const plant = PLANTS[pot.plantId]
+  if ('leafyAfterMs' in plant && elapsed >= plant.leafyAfterMs) return 'leafy'
   if (elapsed >= sproutAfterMs) return 'sprout'
   return 'seed'
 }

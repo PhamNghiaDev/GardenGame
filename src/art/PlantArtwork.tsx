@@ -1,3 +1,4 @@
+import { PothosArtwork } from './PothosArtwork'
 import stageOne from './assets/rosie/stage-1.png'
 import stageTwo from './assets/rosie/stage-2.png'
 import stageThree from './assets/rosie/stage-3.png'
@@ -25,7 +26,14 @@ export function PlantArtwork({
   y,
   scale,
 }: PlantArtworkProps) {
-  if (plantId !== 'rosie' || stage === 'empty') return null
+  if (stage === 'empty') return null
+  if (plantId === 'pothos')
+    return (
+      <g transform={`translate(${x} ${y}) scale(${scale})`}>
+        <PothosArtwork stage={stage} />
+      </g>
+    )
+  if (plantId !== 'rosie' || stage === 'leafy') return null
   const { src, rootX, rootY, height, width } = rosieArtwork[stage]
 
   return (

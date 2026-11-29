@@ -6,6 +6,8 @@ import type { PlantId } from '../../game/config/plants'
 import { useGameStore } from '../../store/gameStore'
 import { GardenDialog } from '../GardenDialog'
 
+import { PothosIcon } from '../../art/PothosArtwork'
+import { isSeedUnlocked } from '../../game/systems/garden'
 import potArt from '../../art/assets/scene/pot.png'
 import { HANGING_POT_PRICE } from '../../game/config/economy'
 
@@ -98,13 +100,21 @@ export function Shop({ notice, onClose, onBuyPot, onBuy, onSell }: ShopProps) {
         <ul className="shop-list">
           {PLANT_IDS.map((id) => {
             const plant = PLANTS[id]
-            const unlocked = save.unlockedPlantIds.includes(id)
+            const unlocked = isSeedUnlocked(save, id)
             return (
               <li key={id} className="shop-row">
                 {id === 'rosie' && <img src={rosieFlower} alt="" />}
+                {id === 'pothos' && <PothosIcon />}
                 <div className="min-w-0 flex-1">
                   <strong>Hạt {plant.name}</strong>
                   {id === 'rosie' && <p>Hoa cúc vàng nhỏ xinh, dễ trồng.</p>}
+                  {id === 'pothos' && (
+                    <p>
+                      {unlocked
+                        ? 'Gieo ở chậu treo. Dây rũ xuống khi trưởng thành.'
+                        : 'Mua chậu treo để mở hạt giống.'}
+                    </p>
+                  )}
                 </div>
                 {unlocked ? (
                   <button
@@ -133,6 +143,7 @@ export function Shop({ notice, onClose, onBuyPot, onBuy, onSell }: ShopProps) {
             return (
               <li key={id} className="shop-row">
                 {id === 'rosie' && <img src={rosieFlower} alt="" />}
+                {id === 'pothos' && <PothosIcon />}
                 <div className="min-w-0 flex-1">
                   <strong>{plant.name}</strong>
                   <p>Trong túi · {save.harvestCounts[id]}</p>

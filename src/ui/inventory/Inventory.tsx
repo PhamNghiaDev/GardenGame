@@ -1,4 +1,6 @@
 import { CoinIcon } from '../../art/GardenIcons'
+import { PothosIcon } from '../../art/PothosArtwork'
+import type { PlantId } from '../../game/config/plants'
 import rosieFlower from '../../art/assets/rosie/harvest.png'
 import { PLANT_IDS, PLANTS } from '../../game/config/plants'
 import { useGameStore } from '../../store/gameStore'
@@ -7,15 +9,16 @@ import { GardenDialog } from '../GardenDialog'
 interface InventoryItemProps {
   name: string
   count: number
-  image?: string
+  plantId: PlantId
   price?: number
 }
 
-function InventoryItem({ name, count, image, price }: InventoryItemProps) {
+function InventoryItem({ name, count, plantId, price }: InventoryItemProps) {
   return (
     <li className="inventory-card">
       <div className="inventory-item-art">
-        {image && <img src={image} alt="" />}
+        {plantId === 'rosie' && <img src={rosieFlower} alt="" />}
+        {plantId === 'pothos' && <PothosIcon />}
         <span className="inventory-quantity">
           <span className="sr-only">Số lượng </span>
           <span aria-hidden="true">×</span>
@@ -53,7 +56,7 @@ export function Inventory({ onClose }: { onClose: () => void }) {
                 key={id}
                 name={`${PLANTS[id].name} (hạt)`}
                 count={seeds[id] ?? 0}
-                image={id === 'rosie' ? rosieFlower : undefined}
+                plantId={id}
               />
             ))}
           </ul>
@@ -73,7 +76,7 @@ export function Inventory({ onClose }: { onClose: () => void }) {
                 key={id}
                 name={PLANTS[id].name}
                 count={flowers[id] ?? 0}
-                image={id === 'rosie' ? rosieFlower : undefined}
+                plantId={id}
                 price={PLANTS[id].sellPrice}
               />
             ))}

@@ -20,6 +20,8 @@ Tưới cây đang lớn tăng tốc 30% trong 30 giây như prototype. Tưới 
 
 ## Cây trồng
 
+Trầu bà lá tim mở bán khi có chậu treo, giá hạt 30 vàng, bán cây 90 vàng. Chỉ gieo loài này ở chậu treo. Cây nhú mầm khi gieo, ra lá ở giây 30, thành bụi ở giây 60 và rũ qua miệng chậu ở giây 90 trước khi tính tăng tốc tưới. Giai đoạn cuối chờ người chơi thu hoạch.
+
 Cúc Rosie mở khóa sẵn. Shop vẫn hiển thị bốn loài bị khóa và giá mở khóa. Khi đã mở, loài cây tiếp tục được mở khi tải lại save.
 
 Các giá dưới đây tính bằng vàng. Thời gian tính từ khi gieo ở mốc 0, chưa áp dụng hiệu ứng tưới. Bản React dùng số liệu prototype cho Rosie. Các thông số cho bốn loài khóa là số tạm. Tên bốn loài khóa cũng là placeholder. [Config cây](../src/game/config/plants.ts)

@@ -27,6 +27,7 @@ type Rejected =
   | 'low-coins'
   | 'no-harvest'
   | 'no-seeds'
+  | 'wrong-pot'
   | 'empty'
   | 'growing'
   | 'mature'
@@ -38,8 +39,21 @@ export type GardenResult =
   | { kind: Rejected }
   | { kind: 'confirm-uproot'; pot: PlantedPot }
 
+export function isSeedUnlocked(save: GameSave, id: PlantId) {
+  return id === 'pothos'
+    ? save.pots.hanging !== undefined
+    : save.unlockedPlantIds.includes(id)
+}
+
+export function seedsForPot(counts: GameSave['seedCounts'], id: PotId) {
+  return PLANT_IDS.filter(
+    (plant) =>
+      (counts[plant] ?? 0) > 0 && (plant !== 'pothos' || id === 'hanging'),
+  )
+}
+
 export function buySeed(save: GameSave, plantId: PlantId): GardenResult {
-  if (!save.unlockedPlantIds.includes(plantId)) return { kind: 'locked' }
+  if (!isSeedUnlocked(save, plantId)) return { kind: 'locked' }
   const price = PLANTS[plantId].seedPrice
   if (save.coins < price) return { kind: 'low-coins' }
 
@@ -77,6 +91,7 @@ export function usePot(
   id: PotId,
   tool: Tool | null,
   now: number,
+  selectedSeed?: PlantId,
 ): GardenResult {
   const pot = save.pots[id]
   if (pot === undefined) return { kind: 'pot-locked' }
@@ -112,8 +127,13 @@ export function usePot(
   }
 
   if (pot !== null) return { kind: stage === 'mature' ? 'mature' : 'growing' }
-  const plantId = PLANT_IDS.find((plant) => (save.seedCounts[plant] ?? 0) > 0)
-  if (!plantId) return { kind: 'no-seeds' }
+  const eligible = seedsForPot(save.seedCounts, id)
+  const plantId = selectedSeed ?? eligible[0]
+  if (!plantId || !eligible.includes(plantId)) {
+    if (id !== 'hanging' && (save.seedCounts.pothos ?? 0) > 0)
+      return { kind: 'wrong-pot' }
+    return { kind: 'no-seeds' }
+  }
 
   return {
     kind: 'planted',

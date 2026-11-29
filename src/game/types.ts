@@ -3,7 +3,7 @@ import type { PlantId } from './config/plants'
 
 export type PotId = (typeof POT_IDS)[number]
 export type Tool = 'water' | 'shovel'
-export type PlantStage = 'empty' | 'seed' | 'sprout' | 'mature'
+export type PlantStage = 'empty' | 'seed' | 'sprout' | 'leafy' | 'mature'
 
 export interface GrowthCheckpoint {
   at: number

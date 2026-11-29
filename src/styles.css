@@ -3,6 +3,9 @@
 
 @theme static {
   --color-garden-wall: #ede8d4;
+  --color-vine-leaf: #9ecb98;
+  --color-vine-stem: #577958;
+  --color-vine-vein: #e0e7a5;
   --color-garden-stage: #fffdec;
   --color-garden-ink: #6b4a3a;
   --color-garden-button: #fff4e4;
@@ -433,6 +436,7 @@
   background: white;
 }
 
+.shop-row .pothos-icon,
 .shop-row img {
   width: 2.5rem;
   height: 2.5rem;
@@ -534,6 +538,7 @@
   background: var(--color-garden-inventory-item);
 }
 
+.inventory-item-art .pothos-icon,
 .inventory-item-art img {
   width: 100%;
   height: 100%;

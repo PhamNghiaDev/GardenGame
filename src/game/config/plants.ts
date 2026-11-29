@@ -3,6 +3,7 @@ interface PlantDefinition {
   seedPrice: number
   sellPrice: number
   sproutAfterMs: number
+  leafyAfterMs?: number
   matureAfterMs: number
   unlockPrice: number
 }
@@ -15,6 +16,15 @@ export const PLANTS = {
     sellPrice: 60,
     sproutAfterMs: 20_000,
     matureAfterMs: 45_000,
+    unlockPrice: 0,
+  },
+  pothos: {
+    name: 'Trầu bà lá tim',
+    seedPrice: 30,
+    sellPrice: 90,
+    sproutAfterMs: 30_000,
+    leafyAfterMs: 60_000,
+    matureAfterMs: 90_000,
     unlockPrice: 0,
   },
   'plant-2': {
