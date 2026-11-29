@@ -73,7 +73,31 @@ describe('garden transactions', () => {
     expect(uprootPlant(fresh(), 'left', pot, now)).toEqual({
       kind: 'pot-changed',
     })
-    expect(changed(uprootPlant(planted, 'left', pot, now)).pots.left).toBeNull()
     expect(planted.pots.left).toBe(pot)
+    expect(planted.seedCounts.rosie).toBe(0)
   })
+
+  it.each([0, rosie.sproutAfterMs])(
+    'returns one seed after confirmed uprooting at %i ms',
+    (elapsed) => {
+      const planted = changed(
+        usePot({ ...fresh(), seedCounts: { rosie: 3 } }, 'left', null, now),
+      )
+      const pot = planted.pots.left
+      if (!pot) throw new Error('Expected a planted pot')
+      const actionTime = now + elapsed
+
+      const result = uprootPlant(planted, 'left', pot, actionTime)
+      expect(result.kind).toBe('uprooted')
+      const uprooted = changed(result)
+      expect(uprooted.pots.left).toBeNull()
+      expect(uprooted.seedCounts.rosie).toBe(3)
+      expect(uprooted.coins).toBe(planted.coins)
+      expect(uprooted.harvestCounts).toEqual(planted.harvestCounts)
+      expect(planted.seedCounts.rosie).toBe(2)
+      expect(uprootPlant(uprooted, 'left', pot, actionTime)).toEqual({
+        kind: 'pot-changed',
+      })
+    },
+  )
 })

@@ -51,7 +51,7 @@ export function Inventory({ onClose }: { onClose: () => void }) {
             {seedIds.map((id) => (
               <InventoryItem
                 key={id}
-                name={PLANTS[id].name}
+                name={`${PLANTS[id].name} (hạt)`}
                 count={seeds[id] ?? 0}
                 image={id === 'rosie' ? rosieFlower : undefined}
               />

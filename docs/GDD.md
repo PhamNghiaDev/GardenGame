@@ -14,7 +14,7 @@ Balcony Garden là game làm vườn thư giãn, zero-stress. Bối cảnh là b
 4. Bán cây trong Shop lấy vàng.
 5. Dùng vàng để mở khóa vĩnh viễn loài cây mới. Mở rộng trang trí ban công ở M9.
 
-Xẻng thu hoạch cây trưởng thành. Người chơi có thể chủ động nhổ cây non để gieo lại sau khi xác nhận. Cây quên chăm vẫn đạt trưởng thành.
+Xẻng thu hoạch cây trưởng thành. Sau khi người chơi xác nhận nhổ một cây non, chậu trống và Túi đồ nhận lại một hạt cùng loài. Tên hạt trong Túi đồ có hậu tố `(hạt)`. Cây quên chăm vẫn đạt trưởng thành.
 
 Tưới cây đang lớn tăng tốc 30% trong 30 giây như prototype. Tưới lại làm mới thời lượng. Cây tiếp tục lớn theo thời gian kể cả khi chưa tưới.
 

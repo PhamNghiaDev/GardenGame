@@ -29,7 +29,7 @@ function resultMessage(result: SettledResult, tool: Tool | null): string {
       planted: `Đã gieo hạt ${name}`,
       watered: `Đã tưới cây · lớn nhanh hơn ${WATER_BONUS_PERCENT}%`,
       harvested: `Đã thu hoạch ${name}`,
-      uprooted: 'Đã nhổ cây, chậu trống',
+      uprooted: `Đã trả 1 hạt ${name} vào Túi đồ.`,
     }
     return messages[result.kind]
   }
@@ -228,8 +228,8 @@ export function App() {
           {pending && (
             <GardenDialog title="Nhổ cây non?" onClose={() => setPending(null)}>
               <p>
-                Chậu sẽ trống để bạn có thể gieo lại. Cây đang lớn sẽ được bỏ
-                khỏi chậu.
+                Chậu sẽ trống và bạn sẽ nhận lại 1 hạt{' '}
+                {PLANTS[pending.pot.plantId].name} trong Túi đồ.
               </p>
               <div className="dialog-actions">
                 <button

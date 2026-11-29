@@ -124,6 +124,13 @@ export function uprootPlant(
   return {
     kind: 'uprooted',
     plantId: pot.plantId,
-    save: { ...save, pots: { ...save.pots, [id]: null } },
+    save: {
+      ...save,
+      pots: { ...save.pots, [id]: null },
+      seedCounts: {
+        ...save.seedCounts,
+        [pot.plantId]: (save.seedCounts[pot.plantId] ?? 0) + 1,
+      },
+    },
   }
 }
