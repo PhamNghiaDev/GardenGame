@@ -1,3 +1,4 @@
+import { DEFAULT_DAYLIGHT, validMinutes } from '../game/config/daylight'
 import type { PersistStorage } from 'zustand/middleware'
 import {
   FLOOR_POT_IDS,
@@ -9,10 +10,11 @@ import type { GameSave, PlantedPot, PlantQuantities, Pot } from '../game/types'
 
 export const LEGACY_SAVE_KEY = 'balcony-garden-v1'
 export const SAVE_KEY = 'balcony-garden-save'
-export const SAVE_VERSION = 3
+export const SAVE_VERSION = 4
 
 export function createInitialSave(): GameSave {
   return {
+    daylight: { ...DEFAULT_DAYLIGHT },
     coins: STARTING_COINS,
     seedCounts: {},
     harvestCounts: {},
@@ -67,6 +69,10 @@ function isGameSave(value: unknown): value is GameSave {
 
   const { pots } = value
   return (
+    isRecord(value.daylight) &&
+    typeof value.daylight.enabled === 'boolean' &&
+    validMinutes(value.daylight.dayMinutes) &&
+    validMinutes(value.daylight.nightMinutes) &&
     isNonnegativeInteger(value.coins) &&
     isPlantQuantities(value.seedCounts) &&
     isPlantQuantities(value.harvestCounts) &&
@@ -86,6 +92,8 @@ export function readGameSave(value: unknown): GameSave {
 }
 
 export function migrateSave(saved: unknown, fromVersion: number): GameSave {
+  if (fromVersion === 3 && isRecord(saved))
+    return readGameSave({ ...saved, daylight: DEFAULT_DAYLIGHT })
   // V1 fields are preserved. A missing wetUntil means the plant starts dry.
   if (
     (fromVersion === 1 || fromVersion === 2) &&
@@ -93,7 +101,11 @@ export function migrateSave(saved: unknown, fromVersion: number): GameSave {
     isRecord(saved.pots)
   ) {
     const { left, center, right } = saved.pots
-    return readGameSave({ ...saved, pots: { left, center, right } })
+    return readGameSave({
+      ...saved,
+      daylight: DEFAULT_DAYLIGHT,
+      pots: { left, center, right },
+    })
   }
   throw new Error(`Phiên bản save ${fromVersion} chưa được hỗ trợ.`)
 }
@@ -196,8 +208,13 @@ export const saveStorage: PersistStorage<unknown> = {
       throw new Error('Save thiếu phiên bản hoặc dữ liệu.')
     }
     const { state, version } = envelope
-    if (version === 1 && isGameSave(state) && isScaffoldSave(state)) {
-      return { state: readLegacyStorage(state.audioMuted) ?? state, version }
+    if (version === 1) {
+      const migrated = migrateSave(state, version)
+      if (isScaffoldSave(migrated))
+        return {
+          state: readLegacyStorage(migrated.audioMuted) ?? migrated,
+          version,
+        }
     }
     return { state, version }
   },

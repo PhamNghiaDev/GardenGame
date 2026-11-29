@@ -1,4 +1,8 @@
-import { DAYLIGHT_CYCLE_MS, DAYLIGHT_DURATION_MS } from '../config/daylight'
+import {
+  DEFAULT_DAYLIGHT,
+  MINUTE_MS,
+  DAYLIGHT_DURATION_MS,
+} from '../config/daylight'
 
 type DaylightPhase = keyof typeof DAYLIGHT_DURATION_MS
 
@@ -11,14 +15,17 @@ interface Daylight {
 const day: Daylight = { phase: 'day', darkness: 0, glow: 0 }
 const night: Daylight = { phase: 'night', darkness: 1, glow: 0 }
 
-const duskStartsAt = DAYLIGHT_DURATION_MS.day
-const nightStartsAt = duskStartsAt + DAYLIGHT_DURATION_MS.dusk
-const dawnStartsAt = nightStartsAt + DAYLIGHT_DURATION_MS.night
-
-// A shared timestamp origin keeps both views on the same cycle across reloads.
-export function getDaylight(now: number): Daylight {
-  const elapsed =
-    ((now % DAYLIGHT_CYCLE_MS) + DAYLIGHT_CYCLE_MS) % DAYLIGHT_CYCLE_MS
+// Full and Compact use the same timestamp origin across reloads.
+export function getDaylight(
+  now: number,
+  settings = DEFAULT_DAYLIGHT,
+): Daylight {
+  if (!settings.enabled) return day
+  const duskStartsAt = settings.dayMinutes * MINUTE_MS
+  const nightStartsAt = duskStartsAt + DAYLIGHT_DURATION_MS.dusk
+  const dawnStartsAt = nightStartsAt + settings.nightMinutes * MINUTE_MS
+  const cycle = dawnStartsAt + DAYLIGHT_DURATION_MS.dawn
+  const elapsed = ((now % cycle) + cycle) % cycle
 
   if (elapsed < duskStartsAt) return day
   if (elapsed < nightStartsAt) {

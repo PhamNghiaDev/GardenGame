@@ -82,3 +82,35 @@ it('migrates a v2 garden with its original three slots and preserves purchased s
     )
   }
 })
+
+it('upgrades v3 without losing hanging plants and round-trips disabled custom lighting', () => {
+  const v3 = {
+    coins: 10,
+    seedCounts: { rosie: 1 },
+    harvestCounts: {},
+    unlockedPlantIds: ['rosie'],
+    audioMuted: true,
+    pots: {
+      left: null,
+      center: null,
+      right: null,
+      hanging: { plantId: 'pothos', plantedAt: now },
+    },
+  }
+  const migrated = migrateSave(v3, 3)
+  expect(migrated).toEqual({
+    ...v3,
+    daylight: { enabled: true, dayMinutes: 15, nightMinutes: 10 },
+  })
+  const custom = {
+    ...migrated,
+    daylight: { enabled: false, dayMinutes: 2, nightMinutes: 5 },
+  }
+  expect(readGameSave(JSON.parse(JSON.stringify(custom)))).toEqual(custom)
+  expect(() =>
+    readGameSave({
+      ...custom,
+      daylight: { ...custom.daylight, nightMinutes: 0 },
+    }),
+  ).toThrow()
+})

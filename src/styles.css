@@ -609,3 +609,39 @@
 .app[data-mode='compact'] .garden-stage {
   max-width: 400px;
 }
+
+.daylight-settings {
+  display: grid;
+  gap: 1rem;
+}
+.daylight-settings .trade-button {
+  justify-self: end;
+}
+.cycle-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 700;
+}
+.cycle-toggle input {
+  width: 1.2rem;
+  height: 1.2rem;
+  accent-color: var(--color-vine-stem);
+}
+.phase-durations {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+.phase-durations label {
+  display: grid;
+  gap: 0.3rem;
+  font-weight: 600;
+}
+.phase-durations input {
+  min-width: 0;
+  padding: 0.4rem 0.6rem;
+  border: 2px solid var(--color-garden-button-edge);
+  border-radius: 0.6rem;
+  background: var(--color-garden-inventory-item);
+}

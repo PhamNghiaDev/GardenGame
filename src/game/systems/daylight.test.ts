@@ -52,3 +52,17 @@ describe('daylight cycle', () => {
     expect(getDaylight(-1)).toEqual(getDaylight(DAYLIGHT_CYCLE_MS - 1))
   })
 })
+
+it('uses custom durations with fixed dawn and dusk, and daylight when switched off', () => {
+  const settings = { enabled: true, dayMinutes: 2, nightMinutes: 3 }
+  expect(
+    [119999, 120000, 150000, 329999, 330000, 360000].map(
+      (t) => getDaylight(t, settings).phase,
+    ),
+  ).toEqual(['day', 'dusk', 'night', 'night', 'dawn', 'day'])
+  expect(getDaylight(150000, { ...settings, enabled: false })).toEqual({
+    phase: 'day',
+    darkness: 0,
+    glow: 0,
+  })
+})

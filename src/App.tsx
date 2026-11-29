@@ -17,10 +17,11 @@ import { PotControls } from './ui/scene/PotControls'
 import { HeldTool, PotFeedback } from './ui/scene/ToolEffects'
 import type { PotEffect } from './ui/scene/ToolEffects'
 import { useGrowthTime } from './ui/scene/useGrowthTime'
+import { DaylightSettingsDialog } from './ui/DaylightSettingsDialog'
 import { Shop } from './ui/shop/Shop'
 
 type SettledResult = Exclude<GardenResult, { kind: 'confirm-uproot' }>
-type Panel = 'shop' | 'inventory'
+type Panel = 'shop' | 'inventory' | 'settings'
 
 function resultMessage(result: SettledResult, tool: Tool | null): string {
   if (result.kind === 'bought-pot') return 'Đã mở chậu treo trên ban công.'
@@ -268,6 +269,7 @@ export function App() {
               onTool={(next) =>
                 setTool((current) => (current === next ? null : next))
               }
+              onSettings={() => openPanel('settings')}
               onShop={() => openPanel('shop')}
               onInventory={() => openPanel('inventory')}
               onCompact={compact}
@@ -298,6 +300,9 @@ export function App() {
               onBuy={(id) => trade('buy', id)}
               onSell={(id) => trade('sell', id)}
             />
+          )}
+          {panel === 'settings' && (
+            <DaylightSettingsDialog onClose={closePanel} />
           )}
           {panel === 'inventory' && <Inventory onClose={closePanel} />}
           {seedPot && (

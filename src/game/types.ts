@@ -1,3 +1,4 @@
+import type { DaylightSettings } from './config/daylight'
 import type { FLOOR_POT_IDS, POT_IDS } from './config/economy'
 import type { PlantId } from './config/plants'
 
@@ -21,6 +22,7 @@ export type Pot = PlantedPot | null
 export type PlantQuantities = Partial<Record<PlantId, number>>
 
 export interface GameSave {
+  daylight: DaylightSettings
   coins: number
   seedCounts: PlantQuantities
   harvestCounts: PlantQuantities

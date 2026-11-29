@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
+import { useGameStore } from '../../store/gameStore'
 import nightBackground from '../../art/assets/scene/background-night.png'
 import { getDaylight } from '../../game/systems/daylight'
 import { stageHeight, stageWidth } from './layout'
@@ -13,7 +14,8 @@ export function DaylightLayer({
   children: ReactNode
   sceneWindow: Window
 }) {
-  const [light, setLight] = useState(() => getDaylight(Date.now()))
+  const settings = useGameStore((state) => state.save.daylight)
+  const [light, setLight] = useState(() => getDaylight(Date.now(), settings))
 
   useEffect(() => {
     const document = sceneWindow.document
@@ -24,7 +26,8 @@ export function DaylightLayer({
       if (document.hidden) return
 
       const now = Date.now()
-      setLight(getDaylight(now))
+      setLight(getDaylight(now, settings))
+      if (!settings.enabled) return
       timer = sceneWindow.setTimeout(refresh, refreshMs - (now % refreshMs))
     }
 
@@ -34,7 +37,7 @@ export function DaylightLayer({
       sceneWindow.clearTimeout(timer)
       document.removeEventListener('visibilitychange', refresh)
     }
-  }, [sceneWindow])
+  }, [sceneWindow, settings])
 
   return (
     <>

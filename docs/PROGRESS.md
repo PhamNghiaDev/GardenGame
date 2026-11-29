@@ -6,6 +6,8 @@
 
 ## Xong
 
+- Phase 2 Tier 2 · Cài đặt thời lượng ngày, đêm và bật/tắt chu kỳ. Save v4 giữ tùy chọn và tiến độ cũ.
+
 - Phase 2 Tier 1 · Thu gọn mở Document PiP 400 × 300, dùng chung cây và tiến độ. Mở rộng hoặc đóng cửa sổ để quay về Full. Compact trong tab dùng khi PiP không khả dụng.
 
 - Phase 1 Tier 5 · Shop bán một chậu treo giá 60 vàng. Save v3 giữ vị trí và cây qua lần tải lại. Trầu bà lá tim đã có 4 giai đoạn, rũ qua thành chậu khi trưởng thành.

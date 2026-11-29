@@ -1,3 +1,4 @@
+import { DEFAULT_DAYLIGHT } from '../config/daylight'
 import { describe, expect, it } from 'vitest'
 import {
   HANGING_POT_PRICE,
@@ -25,6 +26,7 @@ function fresh(): GameSave {
     harvestCounts: {},
     pots: { left: null, center: null, right: null },
     unlockedPlantIds: [STARTER_PLANT],
+    daylight: DEFAULT_DAYLIGHT,
     audioMuted: false,
   }
 }

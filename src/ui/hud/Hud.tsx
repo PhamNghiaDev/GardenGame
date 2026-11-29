@@ -13,6 +13,7 @@ interface HudProps {
   itemCount: number
   tool: Tool | null
   onTool: (tool: Tool) => void
+  onSettings: () => void
   onShop: () => void
   onInventory: () => void
   onCompact: () => void
@@ -23,6 +24,7 @@ export function Hud({
   itemCount,
   tool,
   onTool,
+  onSettings,
   onShop,
   onInventory,
   onCompact,
@@ -59,6 +61,27 @@ export function Hud({
       </div>
 
       <div className="hud-corner top-0 right-0 flex items-center">
+        <button
+          type="button"
+          className="hud-item hud-button cursor-pointer"
+          aria-label="Cài đặt"
+          title="Cài đặt"
+          onClick={onSettings}
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            aria-hidden="true"
+          >
+            <path d="M3 6h9m5 0h4M3 12h3m5 0h10M3 18h11m5 0h2" />
+            <circle cx="14.5" cy="6" r="2.5" />
+            <circle cx="8.5" cy="12" r="2.5" />
+            <circle cx="16.5" cy="18" r="2.5" />
+          </svg>
+        </button>
         <button
           type="button"
           className="hud-item mode-button"

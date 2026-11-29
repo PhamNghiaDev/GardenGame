@@ -52,7 +52,9 @@ Scene giữ khung 4:3 và vị trí ba chậu từ [ver2.2.html](prototype/ver2.
 
 Phím `C` đổi giữa Full và Compact. Mở `/?compact` để vào thẳng Compact. Exit hiển thị thông báo như prototype.
 
-**Ngày và đêm** tự lặp theo chu kỳ 26 phút. Ngày 15 phút, hoàng hôn 30 giây, đêm 10 phút, bình minh 30 giây. Full và Compact dùng chung ánh sáng tính theo timestamp, nên tải lại vẫn tiếp tục cùng chu kỳ. Ánh sáng chỉ thay đổi cảnh, cây vẫn lớn và giao dịch diễn ra như bình thường. Nền ban công chuyển dần sang ảnh đêm trong hoàng hôn và trở lại ảnh ngày trong bình minh.
+**Ngày và đêm** mặc định tự lặp theo chu kỳ 26 phút. Ngày 15 phút, hoàng hôn 30 giây, đêm 10 phút, bình minh 30 giây. Full và Compact dùng chung ánh sáng tính theo timestamp, nên tải lại vẫn tiếp tục cùng chu kỳ. Ánh sáng chỉ thay đổi cảnh, cây vẫn lớn và giao dịch diễn ra như bình thường. Nền ban công chuyển dần sang ảnh đêm trong hoàng hôn và trở lại ảnh ngày trong bình minh.
+
+Trong Full, mở Cài đặt để chỉnh số phút ngày và đêm hoặc tắt chu kỳ. Bấm Lưu cài đặt để áp dụng cho Full và Compact. Khi tắt, ban công luôn sáng ban ngày.
 
 **Âm thanh** gồm nhạc nền và SFX tưới, thu hoạch, mua, bán. Tải khi cần và lưu tùy chọn tắt/bật tiếng. Hiện có nút lưu tùy chọn. Nhạc và SFX đi vào M8.
 
