@@ -27,6 +27,7 @@ function fresh(): GameSave {
     pots: { left: null, center: null, right: null },
     unlockedPlantIds: [STARTER_PLANT],
     daylight: DEFAULT_DAYLIGHT,
+    language: 'vi',
     audioMuted: false,
   }
 }

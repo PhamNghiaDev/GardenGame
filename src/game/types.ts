@@ -21,7 +21,10 @@ export interface PlantedPot {
 export type Pot = PlantedPot | null
 export type PlantQuantities = Partial<Record<PlantId, number>>
 
+export type Language = 'vi' | 'en'
+
 export interface GameSave {
+  language: Language
   daylight: DaylightSettings
   coins: number
   seedCounts: PlantQuantities

@@ -1,0 +1,125 @@
+import { useGameStore } from '../store/gameStore'
+import type { Language } from '../game/types'
+
+const english = {
+  'Cài đặt': 'Settings',
+  'Ngôn ngữ': 'Language',
+  'Chu kỳ ngày đêm': 'Day-night cycle',
+  'Bình minh và hoàng hôn kéo dài 30 giây mỗi lần.':
+    'Dawn and dusk each last 30 seconds.',
+  'Ban công sẽ luôn hiển thị ban ngày.':
+    'The balcony will always show daylight.',
+  'Ngày (phút)': 'Day (minutes)',
+  'Đêm (phút)': 'Night (minutes)',
+  'Lưu cài đặt': 'Save settings',
+  Đóng: 'Close',
+  'Mở rộng': 'Expand',
+  'Thu gọn': 'Compact',
+  'Túi đồ': 'Inventory',
+  'Điều khiển bản Full': 'Full view controls',
+  'Tắt tiếng': 'Mute',
+  Thoát: 'Exit',
+  'Cửa hàng': 'Shop',
+  Xẻng: 'Shovel',
+  'Bình tưới nước': 'Watering can',
+  'Tưới cây': 'Water',
+  'Đang cầm bình tưới': 'Watering can selected',
+  'Đang cầm xẻng': 'Shovel selected',
+  'Bấm lại hoặc Esc để cất': 'Tap again or press Esc to put it away',
+  'Giao dịch': 'Trade',
+  Mua: 'Buy',
+  'Bán cây': 'Sell plants',
+  'Danh mục mua': 'Buy categories',
+  'Hạt giống': 'Seeds',
+  'Kiểu chậu': 'Pots',
+  'Chậu đặt': 'Floor pot',
+  'Có sẵn 3 chậu trên ban công.': 'Your balcony starts with three floor pots.',
+  'Chậu treo': 'Hanging pot',
+  'Mở thêm một vị trí trồng phía trên ban công.':
+    'Adds a planting spot above the balcony.',
+  'Đã sở hữu': 'Owned',
+  'Hoa cúc vàng nhỏ xinh, dễ trồng.':
+    'A little yellow daisy that’s easy to grow.',
+  'Gieo ở chậu treo. Dây rũ xuống khi trưởng thành.':
+    'Plant in a hanging pot. The vines trail when fully grown.',
+  'Mua chậu treo để mở hạt giống.': 'Buy a hanging pot to unlock these seeds.',
+  'Đang khóa': 'Locked',
+  'Chưa có hoa để bán.': 'No plants to sell yet.',
+  'Trong túi': 'In inventory',
+  'Số lượng': 'Quantity',
+  'Giá:': 'Price:',
+  'Chưa có hạt giống. Ghé cửa hàng nhé.': 'No seeds yet. Visit the shop.',
+  'Hoa đã thu hoạch': 'Harvested plants',
+  'Dùng xẻng thu hoạch khi cây trưởng thành.':
+    'Use the shovel to harvest fully grown plants.',
+  'Ban công với ba chậu cây': 'Balcony with three plant pots',
+  'Ban công với ba chậu đặt và một chậu treo':
+    'Balcony with three floor pots and a hanging pot',
+  'Dây leo rũ · có thể thu hoạch': 'Trailing vines · ready to harvest',
+  'Trưởng thành': 'Fully grown',
+  'Đang lớn · đã tưới': 'Growing · watered',
+  'Đang lớn': 'Growing',
+  'Chạm để gieo': 'Tap to plant',
+  'Chọn hạt để gieo': 'Choose a seed to plant',
+  'Nhổ cây non?': 'Uproot this young plant?',
+  'Giữ cây': 'Keep plant',
+  'Nhổ cây': 'Uproot',
+  'Nút Thoát': 'Exit button',
+  'Đã mở chậu treo trên ban công.': 'Hanging pot unlocked.',
+  'Bạn đã có chậu treo.': 'You already own the hanging pot.',
+  'Chậu treo chưa mở.': 'The hanging pot is locked.',
+  'Loài cây này đang khóa.': 'This plant is locked.',
+  'Trầu bà lá tim cần được gieo ở chậu treo.':
+    'Heartleaf pothos needs a hanging pot.',
+  'Chưa đủ vàng.': 'Not enough gold.',
+  'Chưa có hoa này trong túi.': 'You don’t have any of this plant to sell.',
+  'Chậu đang trống, chưa có gì để tưới.':
+    'This pot is empty. There’s nothing to water.',
+  'Chậu đang trống.': 'This pot is empty.',
+  'Cây đang lớn. Bạn có thể tưới để cây lớn nhanh hơn.':
+    'Your plant is growing. Water it to speed up growth.',
+  'Cây đã trưởng thành, không cần tưới nữa.':
+    'This plant is fully grown and needs no more water.',
+  'Cây đã trưởng thành. Dùng xẻng để thu hoạch.':
+    'This plant is fully grown. Use the shovel to harvest it.',
+  'Chậu đã thay đổi. Chạm lại để tiếp tục.':
+    'The pot has changed. Tap again to continue.',
+  'Cúc Rosie': 'Rosie Daisy',
+  'Trầu bà lá tim': 'Heartleaf Pothos',
+  'Loài cây 2 (tạm)': 'Plant 2 (placeholder)',
+  'Loài cây 3 (tạm)': 'Plant 3 (placeholder)',
+  'Loài cây 4 (tạm)': 'Plant 4 (placeholder)',
+  'Loài cây 5 (tạm)': 'Plant 5 (placeholder)',
+  '{0} vàng': '{0} gold',
+  'Mua chậu treo, {0} vàng': 'Buy hanging pot, {0} gold',
+  'Hạt {0}': '{0} seeds',
+  'Mua hạt {0}': 'Buy {0} seeds',
+  'Bán {0}': 'Sell {0}',
+  '{0} (hạt)': '{0} (seed)',
+  'Chậu {0}': 'Pot {0}',
+  'Đã mua hạt {0}': 'Bought {0} seeds',
+  'Đã bán {0} · +{1} vàng': 'Sold {0} · +{1} gold',
+  'Đã gieo hạt {0}': 'Planted {0}',
+  'Đã tưới cây · lớn nhanh hơn {0}%': 'Watered · grows {0}% faster',
+  'Đã thu hoạch {0}': 'Harvested {0}',
+  'Đã trả 1 hạt {0} vào Túi đồ.': 'Returned one {0} seed to your inventory.',
+  'Chậu sẽ trống và bạn sẽ nhận lại 1 hạt {0} trong Túi đồ.':
+    'The pot will be empty and one {0} seed will return to your inventory.',
+} as const
+
+export type Translate = (
+  message: keyof typeof english,
+  ...values: (string | number)[]
+) => string
+export function translator(language: Language): Translate {
+  return (message, ...values) =>
+    (language === 'en' ? english[message] : message).replace(
+      /\{(\d+)\}/g,
+      (_, index: string) => String(values[Number(index)]),
+    )
+}
+
+const translations = { vi: translator('vi'), en: translator('en') }
+export function useTranslation() {
+  return useGameStore((state) => translations[state.save.language])
+}

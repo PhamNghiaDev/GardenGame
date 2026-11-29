@@ -1,3 +1,4 @@
+import { useTranslation } from '../i18n'
 import {
   CoinIcon,
   ExitIcon,
@@ -30,6 +31,7 @@ export function Hud({
   onCompact,
   onExit,
 }: HudProps) {
+  const t = useTranslation()
   const coins = useGameStore((state) => state.save.coins)
   const muted = useGameStore((state) => state.save.audioMuted)
   const setMuted = useGameStore((state) => state.setMuted)
@@ -38,17 +40,20 @@ export function Hud({
     <div
       className="garden-hud pointer-events-none absolute inset-0"
       role="group"
-      aria-label="Điều khiển bản Full"
+      aria-label={t('Điều khiển bản Full')}
     >
       <div className="hud-corner top-0 left-0 flex items-center">
-        <span className="hud-item hud-counter" aria-label={`${coins} vàng`}>
+        <span
+          className="hud-item hud-counter"
+          aria-label={t('{0} vàng', coins)}
+        >
           <CoinIcon />
           {coins}
         </span>
         <button
           className="hud-item hud-button relative cursor-pointer"
           type="button"
-          aria-label="Túi đồ"
+          aria-label={t('Túi đồ')}
           onClick={onInventory}
         >
           <InventoryIcon />
@@ -64,8 +69,8 @@ export function Hud({
         <button
           type="button"
           className="hud-item hud-button cursor-pointer"
-          aria-label="Cài đặt"
-          title="Cài đặt"
+          aria-label={t('Cài đặt')}
+          title={t('Cài đặt')}
           onClick={onSettings}
         >
           <svg
@@ -87,12 +92,12 @@ export function Hud({
           className="hud-item mode-button"
           onClick={onCompact}
         >
-          Thu gọn
+          {t('Thu gọn')}
         </button>
         <button
           className="hud-item hud-button cursor-pointer"
           type="button"
-          aria-label="Tắt tiếng"
+          aria-label={t('Tắt tiếng')}
           aria-pressed={muted}
           onClick={() => setMuted(!muted)}
         >
@@ -114,7 +119,7 @@ export function Hud({
         <button
           className="hud-item hud-button hud-exit cursor-pointer"
           type="button"
-          aria-label="Exit"
+          aria-label={t('Thoát')}
           onClick={onExit}
         >
           <ExitIcon />
@@ -128,7 +133,7 @@ export function Hud({
           onClick={onShop}
         >
           <ShopIcon />
-          <span>Cửa hàng</span>
+          <span>{t('Cửa hàng')}</span>
         </button>
       </div>
 
@@ -140,24 +145,24 @@ export function Hud({
           onClick={() => onTool('shovel')}
         >
           <img src={shovel} alt="" />
-          <span>Xẻng</span>
+          <span>{t('Xẻng')}</span>
         </button>
         <button
           className="hud-item hud-tool hud-water cursor-pointer"
           type="button"
-          aria-label="Bình tưới nước"
+          aria-label={t('Bình tưới nước')}
           aria-pressed={tool === 'water'}
           onClick={() => onTool('water')}
         >
           <WateringIcon />
-          <span>Tưới cây</span>
+          <span>{t('Tưới cây')}</span>
         </button>
       </div>
 
       {tool && (
         <p className="tool-status" role="status">
-          {tool === 'water' ? 'Đang cầm bình tưới' : 'Đang cầm xẻng'} · Bấm lại
-          hoặc Esc để cất
+          {tool === 'water' ? t('Đang cầm bình tưới') : t('Đang cầm xẻng')} ·{' '}
+          {t('Bấm lại hoặc Esc để cất')}
         </p>
       )}
     </div>

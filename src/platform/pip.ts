@@ -18,7 +18,7 @@ export async function openCompactWindow(): Promise<Window | null> {
   try {
     const target = widget.document
     target.title = 'Balcony Garden'
-    target.documentElement.lang = 'vi'
+    target.documentElement.lang = document.documentElement.lang
     const base = target.createElement('base')
     base.href = document.baseURI
     target.head.append(base)

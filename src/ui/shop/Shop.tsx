@@ -1,3 +1,4 @@
+import { useTranslation } from '../i18n'
 import { useState } from 'react'
 import { CoinIcon } from '../../art/GardenIcons'
 import rosieFlower from '../../art/assets/rosie/harvest.png'
@@ -20,48 +21,49 @@ interface ShopProps {
 }
 
 export function Shop({ notice, onClose, onBuyPot, onBuy, onSell }: ShopProps) {
+  const t = useTranslation()
   const [tab, setTab] = useState<'buy' | 'sell'>('buy')
   const [category, setCategory] = useState<'seed' | 'pot'>('seed')
   const save = useGameStore((state) => state.save)
   const flowers = PLANT_IDS.filter((id) => (save.harvestCounts[id] ?? 0) > 0)
 
   return (
-    <GardenDialog title="Cửa hàng" onClose={onClose}>
+    <GardenDialog title={t('Cửa hàng')} onClose={onClose}>
       <p className="shop-balance">
-        <CoinIcon /> <span>{save.coins} vàng</span>
+        <CoinIcon /> <span>{t('{0} vàng', save.coins)}</span>
       </p>
-      <div className="shop-tabs" role="group" aria-label="Giao dịch">
+      <div className="shop-tabs" role="group" aria-label={t('Giao dịch')}>
         <button
           type="button"
           aria-pressed={tab === 'buy'}
           onClick={() => setTab('buy')}
         >
-          Mua
+          {t('Mua')}
         </button>
         <button
           type="button"
           aria-pressed={tab === 'sell'}
           onClick={() => setTab('sell')}
         >
-          Bán cây
+          {t('Bán cây')}
         </button>
       </div>
 
       {tab === 'buy' && (
-        <div className="shop-tabs" role="group" aria-label="Danh mục mua">
+        <div className="shop-tabs" role="group" aria-label={t('Danh mục mua')}>
           <button
             type="button"
             aria-pressed={category === 'seed'}
             onClick={() => setCategory('seed')}
           >
-            Hạt giống
+            {t('Hạt giống')}
           </button>
           <button
             type="button"
             aria-pressed={category === 'pot'}
             onClick={() => setCategory('pot')}
           >
-            Kiểu chậu
+            {t('Kiểu chậu')}
           </button>
         </div>
       )}
@@ -70,23 +72,23 @@ export function Shop({ notice, onClose, onBuyPot, onBuy, onSell }: ShopProps) {
           <li className="shop-row">
             <img src={potArt} alt="" />
             <div className="min-w-0 flex-1">
-              <strong>Chậu đặt</strong>
-              <p>Có sẵn 3 chậu trên ban công.</p>
+              <strong>{t('Chậu đặt')}</strong>
+              <p>{t('Có sẵn 3 chậu trên ban công.')}</p>
             </div>
           </li>
           <li className="shop-row">
             <img src={potArt} alt="" />
             <div className="min-w-0 flex-1">
-              <strong>Chậu treo</strong>
-              <p>Mở thêm một vị trí trồng phía trên ban công.</p>
+              <strong>{t('Chậu treo')}</strong>
+              <p>{t('Mở thêm một vị trí trồng phía trên ban công.')}</p>
             </div>
             {save.pots.hanging !== undefined ? (
-              <span className="shop-locked">Đã sở hữu</span>
+              <span className="shop-locked">{t('Đã sở hữu')}</span>
             ) : (
               <button
                 type="button"
                 className="trade-button"
-                aria-label={`Mua chậu treo, ${HANGING_POT_PRICE} vàng`}
+                aria-label={t('Mua chậu treo, {0} vàng', HANGING_POT_PRICE)}
                 disabled={save.coins < HANGING_POT_PRICE}
                 onClick={onBuyPot}
               >
@@ -106,13 +108,15 @@ export function Shop({ notice, onClose, onBuyPot, onBuy, onSell }: ShopProps) {
                 {id === 'rosie' && <img src={rosieFlower} alt="" />}
                 {id === 'pothos' && <PothosIcon />}
                 <div className="min-w-0 flex-1">
-                  <strong>Hạt {plant.name}</strong>
-                  {id === 'rosie' && <p>Hoa cúc vàng nhỏ xinh, dễ trồng.</p>}
+                  <strong>{t('Hạt {0}', t(plant.name))}</strong>
+                  {id === 'rosie' && (
+                    <p>{t('Hoa cúc vàng nhỏ xinh, dễ trồng.')}</p>
+                  )}
                   {id === 'pothos' && (
                     <p>
                       {unlocked
-                        ? 'Gieo ở chậu treo. Dây rũ xuống khi trưởng thành.'
-                        : 'Mua chậu treo để mở hạt giống.'}
+                        ? t('Gieo ở chậu treo. Dây rũ xuống khi trưởng thành.')
+                        : t('Mua chậu treo để mở hạt giống.')}
                     </p>
                   )}
                 </div>
@@ -120,14 +124,14 @@ export function Shop({ notice, onClose, onBuyPot, onBuy, onSell }: ShopProps) {
                   <button
                     className="trade-button"
                     type="button"
-                    aria-label={`Mua hạt ${plant.name}`}
+                    aria-label={t('Mua hạt {0}', t(plant.name))}
                     disabled={save.coins < plant.seedPrice}
                     onClick={() => onBuy(id)}
                   >
                     <CoinIcon /> {plant.seedPrice}
                   </button>
                 ) : (
-                  <span className="shop-locked">Đang khóa</span>
+                  <span className="shop-locked">{t('Đang khóa')}</span>
                 )}
               </li>
             )
@@ -136,7 +140,7 @@ export function Shop({ notice, onClose, onBuyPot, onBuy, onSell }: ShopProps) {
       ) : (
         <ul className="shop-list">
           {flowers.length === 0 && (
-            <li className="dialog-empty">Chưa có hoa để bán.</li>
+            <li className="dialog-empty">{t('Chưa có hoa để bán.')}</li>
           )}
           {flowers.map((id) => {
             const plant = PLANTS[id]
@@ -145,13 +149,15 @@ export function Shop({ notice, onClose, onBuyPot, onBuy, onSell }: ShopProps) {
                 {id === 'rosie' && <img src={rosieFlower} alt="" />}
                 {id === 'pothos' && <PothosIcon />}
                 <div className="min-w-0 flex-1">
-                  <strong>{plant.name}</strong>
-                  <p>Trong túi · {save.harvestCounts[id]}</p>
+                  <strong>{t(plant.name)}</strong>
+                  <p>
+                    {t('Trong túi')} · {save.harvestCounts[id]}
+                  </p>
                 </div>
                 <button
                   className="trade-button"
                   type="button"
-                  aria-label={`Bán ${plant.name}`}
+                  aria-label={t('Bán {0}', t(plant.name))}
                   onClick={() => onSell(id)}
                 >
                   <CoinIcon /> {plant.sellPrice}

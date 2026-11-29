@@ -1,3 +1,4 @@
+import { useTranslation } from '../i18n'
 import { useId } from 'react'
 import { PlantArtwork } from '../../art/PlantArtwork'
 import { PotArtwork } from '../../art/PotArtwork'
@@ -16,6 +17,7 @@ interface BalconyProps {
 }
 
 export function Balcony({ pots, now, sceneWindow }: BalconyProps) {
+  const t = useTranslation()
   const titleId = useId()
 
   return (
@@ -27,8 +29,8 @@ export function Balcony({ pots, now, sceneWindow }: BalconyProps) {
     >
       <title id={titleId}>
         {pots.hanging === undefined
-          ? 'Ban công với ba chậu cây'
-          : 'Ban công với ba chậu đặt và một chậu treo'}
+          ? t('Ban công với ba chậu cây')
+          : t('Ban công với ba chậu đặt và một chậu treo')}
       </title>
       <image
         href={background}

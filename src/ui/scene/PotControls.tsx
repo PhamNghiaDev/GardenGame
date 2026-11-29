@@ -1,3 +1,4 @@
+import { useTranslation } from '../i18n'
 import { POT_IDS } from '../../game/config/economy'
 import { seedsForPot } from '../../game/systems/garden'
 import { getPlantStage } from '../../game/systems/growth'
@@ -19,6 +20,7 @@ export function PotControls({
   tool,
   onPot,
 }: PotControlsProps) {
+  const t = useTranslation()
   return (
     <div
       className="pot-controls absolute inset-0"
@@ -41,11 +43,11 @@ export function PotControls({
         const status =
           stage === 'mature'
             ? pot?.plantId === 'pothos'
-              ? 'Dây leo rũ · có thể thu hoạch'
-              : 'Trưởng thành'
+              ? t('Dây leo rũ · có thể thu hoạch')
+              : t('Trưởng thành')
             : wet
-              ? 'Đang lớn · đã tưới'
-              : 'Đang lớn'
+              ? t('Đang lớn · đã tưới')
+              : t('Đang lớn')
         const hint =
           pot === null && tool === null && seedsForPot(seeds, id).length > 0
         return (
@@ -53,7 +55,7 @@ export function PotControls({
             key={id}
             type="button"
             className="pot-button"
-            aria-label={`${id === 'hanging' ? 'Chậu treo' : `Chậu ${index + 1}`}${pot ? `: ${status}` : ''}`}
+            aria-label={`${id === 'hanging' ? t('Chậu treo') : t('Chậu {0}', index + 1)}${pot ? `: ${status}` : ''}`}
             style={{
               left: `${(x / stageWidth) * 100}%`,
               top: `${((potImageY - potSize * 1.5) / stageHeight) * 100}%`,
@@ -62,7 +64,7 @@ export function PotControls({
             }}
             onClick={() => onPot(id)}
           >
-            {hint && <span className="pot-hint">Chạm để gieo</span>}
+            {hint && <span className="pot-hint">{t('Chạm để gieo')}</span>}
             {pot && <span className="pot-label">{status}</span>}
           </button>
         )

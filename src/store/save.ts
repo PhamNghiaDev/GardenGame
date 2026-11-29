@@ -10,11 +10,12 @@ import type { GameSave, PlantedPot, PlantQuantities, Pot } from '../game/types'
 
 export const LEGACY_SAVE_KEY = 'balcony-garden-v1'
 export const SAVE_KEY = 'balcony-garden-save'
-export const SAVE_VERSION = 4
+export const SAVE_VERSION = 5
 
 export function createInitialSave(): GameSave {
   return {
     daylight: { ...DEFAULT_DAYLIGHT },
+    language: 'vi',
     coins: STARTING_COINS,
     seedCounts: {},
     harvestCounts: {},
@@ -69,6 +70,7 @@ function isGameSave(value: unknown): value is GameSave {
 
   const { pots } = value
   return (
+    (value.language === 'vi' || value.language === 'en') &&
     isRecord(value.daylight) &&
     typeof value.daylight.enabled === 'boolean' &&
     validMinutes(value.daylight.dayMinutes) &&
@@ -92,8 +94,14 @@ export function readGameSave(value: unknown): GameSave {
 }
 
 export function migrateSave(saved: unknown, fromVersion: number): GameSave {
+  if (fromVersion === 4 && isRecord(saved))
+    return readGameSave({ ...saved, language: 'vi' })
   if (fromVersion === 3 && isRecord(saved))
-    return readGameSave({ ...saved, daylight: DEFAULT_DAYLIGHT })
+    return readGameSave({
+      ...saved,
+      language: 'vi',
+      daylight: DEFAULT_DAYLIGHT,
+    })
   // V1 fields are preserved. A missing wetUntil means the plant starts dry.
   if (
     (fromVersion === 1 || fromVersion === 2) &&
@@ -103,6 +111,7 @@ export function migrateSave(saved: unknown, fromVersion: number): GameSave {
     const { left, center, right } = saved.pots
     return readGameSave({
       ...saved,
+      language: 'vi',
       daylight: DEFAULT_DAYLIGHT,
       pots: { left, center, right },
     })

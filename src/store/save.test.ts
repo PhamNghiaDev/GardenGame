@@ -100,6 +100,7 @@ it('upgrades v3 without losing hanging plants and round-trips disabled custom li
   const migrated = migrateSave(v3, 3)
   expect(migrated).toEqual({
     ...v3,
+    language: 'vi',
     daylight: { enabled: true, dayMinutes: 15, nightMinutes: 10 },
   })
   const custom = {
@@ -113,4 +114,25 @@ it('upgrades v3 without losing hanging plants and round-trips disabled custom li
       daylight: { ...custom.daylight, nightMinutes: 0 },
     }),
   ).toThrow()
+})
+
+it('defaults a v4 garden to Vietnamese and restores English without changing progress', () => {
+  const v4 = {
+    coins: 12,
+    daylight: { enabled: false, dayMinutes: 2, nightMinutes: 7 },
+    seedCounts: { rosie: 3 },
+    harvestCounts: { pothos: 1 },
+    unlockedPlantIds: ['rosie'],
+    pots: {
+      left: null,
+      center: null,
+      right: null,
+      hanging: { plantId: 'pothos', plantedAt: now },
+    },
+    audioMuted: true,
+  }
+  expect(migrateSave(v4, 4)).toEqual({ ...v4, language: 'vi' })
+  expect(
+    readGameSave(JSON.parse(JSON.stringify({ ...v4, language: 'en' }))),
+  ).toEqual({ ...v4, language: 'en' })
 })

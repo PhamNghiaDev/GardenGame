@@ -54,6 +54,8 @@ Phím `C` đổi giữa Full và Compact. Mở `/?compact` để vào thẳng Co
 
 **Ngày và đêm** mặc định tự lặp theo chu kỳ 26 phút. Ngày 15 phút, hoàng hôn 30 giây, đêm 10 phút, bình minh 30 giây. Full và Compact dùng chung ánh sáng tính theo timestamp, nên tải lại vẫn tiếp tục cùng chu kỳ. Ánh sáng chỉ thay đổi cảnh, cây vẫn lớn và giao dịch diễn ra như bình thường. Nền ban công chuyển dần sang ảnh đêm trong hoàng hôn và trở lại ảnh ngày trong bình minh.
 
+Ngôn ngữ mặc định là Tiếng Việt. Chọn English hoặc Tiếng Việt trong Cài đặt để đổi ngay cho Full và Compact. Lựa chọn được lưu cùng vườn.
+
 Trong Full, mở Cài đặt để chỉnh số phút ngày và đêm hoặc tắt chu kỳ. Bấm Lưu cài đặt để áp dụng cho Full và Compact. Khi tắt, ban công luôn sáng ban ngày.
 
 **Âm thanh** gồm nhạc nền và SFX tưới, thu hoạch, mua, bán. Tải khi cần và lưu tùy chọn tắt/bật tiếng. Hiện có nút lưu tùy chọn. Nhạc và SFX đi vào M8.

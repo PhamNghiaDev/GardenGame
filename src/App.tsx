@@ -1,3 +1,4 @@
+import { useTranslation, type Translate } from './ui/i18n'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { openCompactWindow } from './platform/pip'
@@ -23,44 +24,49 @@ import { Shop } from './ui/shop/Shop'
 type SettledResult = Exclude<GardenResult, { kind: 'confirm-uproot' }>
 type Panel = 'shop' | 'inventory' | 'settings'
 
-function resultMessage(result: SettledResult, tool: Tool | null): string {
-  if (result.kind === 'bought-pot') return 'Đã mở chậu treo trên ban công.'
+function resultMessage(
+  result: SettledResult,
+  tool: Tool | null,
+  t: Translate,
+): string {
+  if (result.kind === 'bought-pot') return t('Đã mở chậu treo trên ban công.')
   if ('save' in result) {
-    const name = PLANTS[result.plantId].name
+    const name = t(PLANTS[result.plantId].name)
     const messages = {
-      bought: `Đã mua hạt ${name}`,
-      sold: `Đã bán ${name} · +${PLANTS[result.plantId].sellPrice} vàng`,
-      planted: `Đã gieo hạt ${name}`,
-      watered: `Đã tưới cây · lớn nhanh hơn ${WATER_BONUS_PERCENT}%`,
-      harvested: `Đã thu hoạch ${name}`,
-      uprooted: `Đã trả 1 hạt ${name} vào Túi đồ.`,
+      bought: t('Đã mua hạt {0}', name),
+      sold: t('Đã bán {0} · +{1} vàng', name, PLANTS[result.plantId].sellPrice),
+      planted: t('Đã gieo hạt {0}', name),
+      watered: t('Đã tưới cây · lớn nhanh hơn {0}%', WATER_BONUS_PERCENT),
+      harvested: t('Đã thu hoạch {0}', name),
+      uprooted: t('Đã trả 1 hạt {0} vào Túi đồ.', name),
     }
     return messages[result.kind]
   }
 
   const messages = {
-    'already-owned': 'Bạn đã có chậu treo.',
-    'pot-locked': 'Chậu treo chưa mở.',
-    locked: 'Loài cây này đang khóa.',
-    'wrong-pot': 'Trầu bà lá tim cần được gieo ở chậu treo.',
-    'low-coins': 'Chưa đủ vàng.',
-    'no-harvest': 'Chưa có hoa này trong túi.',
-    'no-seeds': 'Chưa có hạt giống. Ghé cửa hàng nhé.',
+    'already-owned': t('Bạn đã có chậu treo.'),
+    'pot-locked': t('Chậu treo chưa mở.'),
+    locked: t('Loài cây này đang khóa.'),
+    'wrong-pot': t('Trầu bà lá tim cần được gieo ở chậu treo.'),
+    'low-coins': t('Chưa đủ vàng.'),
+    'no-harvest': t('Chưa có hoa này trong túi.'),
+    'no-seeds': t('Chưa có hạt giống. Ghé cửa hàng nhé.'),
     empty:
       tool === 'water'
-        ? 'Chậu đang trống, chưa có gì để tưới.'
-        : 'Chậu đang trống.',
-    growing: 'Cây đang lớn. Bạn có thể tưới để cây lớn nhanh hơn.',
+        ? t('Chậu đang trống, chưa có gì để tưới.')
+        : t('Chậu đang trống.'),
+    growing: t('Cây đang lớn. Bạn có thể tưới để cây lớn nhanh hơn.'),
     mature:
       tool === 'water'
-        ? 'Cây đã trưởng thành, không cần tưới nữa.'
-        : 'Cây đã trưởng thành. Dùng xẻng để thu hoạch.',
-    'pot-changed': 'Chậu đã thay đổi. Chạm lại để tiếp tục.',
+        ? t('Cây đã trưởng thành, không cần tưới nữa.')
+        : t('Cây đã trưởng thành. Dùng xẻng để thu hoạch.'),
+    'pot-changed': t('Chậu đã thay đổi. Chạm lại để tiếp tục.'),
   }
   return messages[result.kind]
 }
 
 export function App() {
+  const t = useTranslation()
   const isCompact = useUiStore((state) => state.isCompact)
   const [widget, setWidget] = useState<Window | null>(null)
   const opening = useRef(false)
@@ -75,6 +81,10 @@ export function App() {
     (PotEffect & { sequence: number }) | null
   >(null)
   const save = useGameStore((state) => state.save)
+  useEffect(() => {
+    document.documentElement.lang = save.language
+    if (widget) widget.document.documentElement.lang = save.language
+  }, [save.language, widget])
   const now = useGrowthTime(save.pots, widget ?? window)
   const seedCount = Object.values(save.seedCounts).reduce(
     (sum, count) => sum + count,
@@ -188,7 +198,7 @@ export function App() {
   }
 
   function report(result: SettledResult) {
-    setNotice({ text: resultMessage(result, tool) })
+    setNotice({ text: resultMessage(result, tool, t) })
   }
 
   function handlePot(id: PotId, seed?: PlantId) {
@@ -217,7 +227,8 @@ export function App() {
       setEffect((previous) => ({
         id,
         kind,
-        text: kind === 'harvested' ? `+1 ${PLANTS[plantId].name}` : undefined,
+        text:
+          kind === 'harvested' ? `+1 ${t(PLANTS[plantId].name)}` : undefined,
         sequence: (previous?.sequence ?? 0) + 1,
       }))
     }
@@ -251,7 +262,7 @@ export function App() {
             className="hud-item mode-button expand-button"
             onClick={expand}
           >
-            Mở rộng
+            {t('Mở rộng')}
           </button>
         )}
         {!isCompact && (
@@ -273,7 +284,7 @@ export function App() {
               onShop={() => openPanel('shop')}
               onInventory={() => openPanel('inventory')}
               onCompact={compact}
-              onExit={() => setNotice({ text: 'Nút Thoát' })}
+              onExit={() => setNotice({ text: t('Nút Thoát') })}
             />
             {effect && <PotFeedback key={effect.sequence} effect={effect} />}
             {notice && panel === null && pending === null && (
@@ -307,7 +318,7 @@ export function App() {
           {panel === 'inventory' && <Inventory onClose={closePanel} />}
           {seedPot && (
             <GardenDialog
-              title="Chọn hạt để gieo"
+              title={t('Chọn hạt để gieo')}
               onClose={() => setSeedPot(null)}
             >
               <div className="dialog-actions">
@@ -318,17 +329,22 @@ export function App() {
                     className="trade-button"
                     onClick={() => handlePot(seedPot, id)}
                   >
-                    {PLANTS[id].name}
+                    {t(PLANTS[id].name)}
                   </button>
                 ))}
               </div>
             </GardenDialog>
           )}
           {pending && (
-            <GardenDialog title="Nhổ cây non?" onClose={() => setPending(null)}>
+            <GardenDialog
+              title={t('Nhổ cây non?')}
+              onClose={() => setPending(null)}
+            >
               <p>
-                Chậu sẽ trống và bạn sẽ nhận lại 1 hạt{' '}
-                {PLANTS[pending.pot.plantId].name} trong Túi đồ.
+                {t(
+                  'Chậu sẽ trống và bạn sẽ nhận lại 1 hạt {0} trong Túi đồ.',
+                  t(PLANTS[pending.pot.plantId].name),
+                )}
               </p>
               <div className="dialog-actions">
                 <button
@@ -336,14 +352,14 @@ export function App() {
                   type="button"
                   onClick={() => setPending(null)}
                 >
-                  Giữ cây
+                  {t('Giữ cây')}
                 </button>
                 <button
                   className="trade-button"
                   type="button"
                   onClick={confirmUproot}
                 >
-                  Nhổ cây
+                  {t('Nhổ cây')}
                 </button>
               </div>
             </GardenDialog>
@@ -357,7 +373,7 @@ export function App() {
     <>
       <main className="app">
         <button type="button" className="hud-item mode-button" onClick={expand}>
-          Mở rộng
+          {t('Mở rộng')}
         </button>
       </main>
       {createPortal(garden, widget.document.body)}

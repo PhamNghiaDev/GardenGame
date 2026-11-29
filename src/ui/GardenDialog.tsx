@@ -1,3 +1,4 @@
+import { useTranslation } from './i18n'
 import { useEffect, useId, useRef } from 'react'
 import type { ReactNode } from 'react'
 import { ExitIcon } from '../art/GardenIcons'
@@ -15,6 +16,7 @@ export function GardenDialog({
   children,
   className = '',
 }: GardenDialogProps) {
+  const t = useTranslation()
   const dialog = useRef<HTMLDialogElement>(null)
   const titleId = useId()
 
@@ -44,7 +46,7 @@ export function GardenDialog({
           <button
             className="dialog-close"
             type="button"
-            aria-label="Đóng"
+            aria-label={t('Đóng')}
             onClick={onClose}
           >
             <ExitIcon />

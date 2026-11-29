@@ -638,6 +638,12 @@
   gap: 0.3rem;
   font-weight: 600;
 }
+.language-setting {
+  display: grid;
+  gap: 0.3rem;
+  font-weight: 600;
+}
+.language-setting select,
 .phase-durations input {
   min-width: 0;
   padding: 0.4rem 0.6rem;

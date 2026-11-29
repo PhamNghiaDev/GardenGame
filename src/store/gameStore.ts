@@ -23,6 +23,7 @@ import {
 interface GameStore {
   save: GameSave
   setDaylight: (daylight: GameSave['daylight']) => void
+  setLanguage: (language: GameSave['language']) => void
   setMuted: (muted: boolean) => void
   buyPot: () => GardenResult
   buy: (id: PlantId) => GardenResult
@@ -51,6 +52,8 @@ export const useGameStore = create<GameStore>()(
         save: createInitialSave(),
         setDaylight: (daylight) =>
           set(({ save }) => ({ save: { ...save, daylight } })),
+        setLanguage: (language) =>
+          set(({ save }) => ({ save: { ...save, language } })),
         setMuted: (muted) =>
           set(({ save }) => ({ save: { ...save, audioMuted: muted } })),
         buyPot: () => commit(buyHangingPot(get().save)),
