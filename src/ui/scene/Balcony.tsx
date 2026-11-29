@@ -7,15 +7,7 @@ import { POT_IDS } from '../../game/config/economy'
 import { getPlantStage } from '../../game/systems/growth'
 import type { GameSave } from '../../game/types'
 import { DaylightLayer } from './DaylightLayer'
-import {
-  plantRootY,
-  plantScale,
-  potCenters,
-  potImageY,
-  potSize,
-  stageHeight,
-  stageWidth,
-} from './layout'
+import { potLayout, stageHeight, stageWidth } from './layout'
 
 interface BalconyProps {
   pots: GameSave['pots']
@@ -32,7 +24,11 @@ export function Balcony({ pots, now }: BalconyProps) {
       role="img"
       aria-labelledby={titleId}
     >
-      <title id={titleId}>Ban công với ba chậu cây</title>
+      <title id={titleId}>
+        {pots.hanging === undefined
+          ? 'Ban công với ba chậu cây'
+          : 'Ban công với ba chậu đặt và một chậu treo'}
+      </title>
       <image
         href={background}
         width={stageWidth}
@@ -47,26 +43,37 @@ export function Balcony({ pots, now }: BalconyProps) {
           preserveAspectRatio="none"
         />
 
-        {POT_IDS.map((id) => (
-          <PotArtwork
-            key={id}
-            x={potCenters[id] - potSize / 2}
-            y={potImageY}
-            size={potSize}
-          />
-        ))}
+        {POT_IDS.map((id) => {
+          if (pots[id] === undefined) return null
+          const { x, y, size } = potLayout(id)
+          return (
+            <g key={id}>
+              {id === 'hanging' && (
+                <path
+                  d={`M ${x} 0 V ${y - size * 0.68} L ${x - size * 0.43} ${y + size * 0.17} M ${x} ${y - size * 0.68} L ${x + size * 0.43} ${y + size * 0.17}`}
+                  fill="none"
+                  stroke="var(--color-garden-ink)"
+                  strokeWidth="7"
+                  strokeLinecap="round"
+                />
+              )}
+              <PotArtwork x={x - size / 2} y={y} size={size} />
+            </g>
+          )
+        })}
         {POT_IDS.map((id) => {
           const pot = pots[id]
           if (!pot) return null
+          const { x, rootY, scale } = potLayout(id)
           const stage = getPlantStage(pot, now)
           return (
             <PlantArtwork
               key={`${id}-${stage}`}
               plantId={pot.plantId}
               stage={stage}
-              x={potCenters[id]}
-              y={plantRootY}
-              scale={plantScale}
+              x={x}
+              y={rootY}
+              scale={scale}
             />
           )
         })}

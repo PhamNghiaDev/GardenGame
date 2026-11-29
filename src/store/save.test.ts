@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { PLANTS } from '../game/config/plants'
 import { getGrowthElapsed, getPlantStage } from '../game/systems/growth'
-import { createInitialSave, migrateLegacySave, migrateSave } from './save'
+import {
+  createInitialSave,
+  readGameSave,
+  migrateLegacySave,
+  migrateSave,
+} from './save'
 
 const now = Date.UTC(2026, 0, 1)
 
@@ -48,4 +53,32 @@ describe('save migrations', () => {
       ),
     ).toThrow()
   })
+})
+
+it('migrates a v2 garden with its original three slots and preserves purchased slots on v3 reload', () => {
+  const old = {
+    ...createInitialSave(),
+    coins: 87,
+    seedCounts: { rosie: 3 },
+    harvestCounts: { rosie: 1 },
+    audioMuted: true,
+    pots: {
+      left: {
+        plantId: 'rosie',
+        plantedAt: now,
+        growthCheckpoint: { at: now, elapsedMs: 10 },
+      },
+      center: null,
+      right: null,
+    },
+  }
+  const migrated = migrateSave(old, 2)
+  expect(migrated).toEqual(old)
+  expect(migrated.pots.hanging).toBeUndefined()
+  for (const hanging of [null, old.pots.left]) {
+    const purchased = { ...migrated, pots: { ...migrated.pots, hanging } }
+    expect(readGameSave(JSON.parse(JSON.stringify(purchased)))).toEqual(
+      purchased,
+    )
+  }
 })

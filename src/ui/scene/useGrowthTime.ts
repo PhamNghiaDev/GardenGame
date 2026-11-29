@@ -10,7 +10,7 @@ export function useGrowthTime(pots: GameSave['pots']): number {
   const hasGrowingPlant = POT_IDS.some((id) => {
     const pot = pots[id]
     return (
-      pot !== null &&
+      pot != null &&
       getPlantStage(pot, pot.growthCheckpoint?.at ?? pot.plantedAt) !== 'mature'
     )
   })

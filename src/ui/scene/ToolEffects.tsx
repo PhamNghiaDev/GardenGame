@@ -4,7 +4,7 @@ import { WateringIcon } from '../../art/GardenIcons'
 import drop from '../../art/assets/scene/watering-drop.svg'
 import shovel from '../../art/assets/scene/shovel.svg'
 import type { PotId, Tool } from '../../game/types'
-import { plantRootY, potCenters, stageHeight, stageWidth } from './layout'
+import { potLayout, stageHeight, stageWidth } from './layout'
 
 export function HeldTool({ tool }: { tool: Tool }) {
   const icon = useRef<HTMLDivElement>(null)
@@ -51,13 +51,14 @@ export type PotEffect = {
 }
 
 export function PotFeedback({ effect }: { effect: PotEffect }) {
+  const { x, rootY } = potLayout(effect.id)
   return (
     <div
       className="pot-effect"
       aria-hidden="true"
       style={{
-        left: `${(potCenters[effect.id] / stageWidth) * 100}%`,
-        top: `${(plantRootY / stageHeight) * 100}%`,
+        left: `${(x / stageWidth) * 100}%`,
+        top: `${(rootY / stageHeight) * 100}%`,
       }}
     >
       {effect.kind === 'harvested' ? (

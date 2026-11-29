@@ -21,6 +21,7 @@ type SettledResult = Exclude<GardenResult, { kind: 'confirm-uproot' }>
 type Panel = 'shop' | 'inventory'
 
 function resultMessage(result: SettledResult, tool: Tool | null): string {
+  if (result.kind === 'bought-pot') return 'Đã mở chậu treo trên ban công.'
   if ('save' in result) {
     const name = PLANTS[result.plantId].name
     const messages = {
@@ -35,8 +36,10 @@ function resultMessage(result: SettledResult, tool: Tool | null): string {
   }
 
   const messages = {
+    'already-owned': 'Bạn đã có chậu treo.',
+    'pot-locked': 'Chậu treo chưa mở.',
     locked: 'Loài cây này đang khóa.',
-    'low-coins': 'Chưa đủ vàng để mua hạt.',
+    'low-coins': 'Chưa đủ vàng.',
     'no-harvest': 'Chưa có hoa này trong túi.',
     'no-seeds': 'Chưa có hạt giống. Ghé cửa hàng nhé.',
     empty:
@@ -220,6 +223,10 @@ export function App() {
             <Shop
               notice={notice?.text ?? ''}
               onClose={closePanel}
+              onBuyPot={() => {
+                const result = useGameStore.getState().buyPot()
+                if (result.kind !== 'confirm-uproot') report(result)
+              }}
               onBuy={(id) => trade('buy', id)}
               onSell={(id) => trade('sell', id)}
             />

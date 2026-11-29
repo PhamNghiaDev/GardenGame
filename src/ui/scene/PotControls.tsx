@@ -1,14 +1,7 @@
 import { POT_IDS } from '../../game/config/economy'
 import { getPlantStage } from '../../game/systems/growth'
 import type { GameSave, PotId, Tool } from '../../game/types'
-import {
-  potBaseY,
-  potCenters,
-  potImageY,
-  potSize,
-  stageHeight,
-  stageWidth,
-} from './layout'
+import { potLayout, stageHeight, stageWidth } from './layout'
 
 interface PotControlsProps {
   pots: GameSave['pots']
@@ -32,6 +25,13 @@ export function PotControls({
     >
       {POT_IDS.map((id, index) => {
         const pot = pots[id]
+        if (pot === undefined) return null
+        const {
+          x,
+          y: potImageY,
+          size: potSize,
+          baseY: potBaseY,
+        } = potLayout(id)
         const stage = getPlantStage(pot, now)
         const wet =
           pot?.wetUntil !== undefined &&
@@ -49,9 +49,9 @@ export function PotControls({
             key={id}
             type="button"
             className="pot-button"
-            aria-label={`Chậu ${index + 1}${pot ? `: ${status}` : ''}`}
+            aria-label={`${id === 'hanging' ? 'Chậu treo' : `Chậu ${index + 1}`}${pot ? `: ${status}` : ''}`}
             style={{
-              left: `${(potCenters[id] / stageWidth) * 100}%`,
+              left: `${(x / stageWidth) * 100}%`,
               top: `${((potImageY - potSize * 1.5) / stageHeight) * 100}%`,
               width: `${((potSize * 1.64) / stageWidth) * 100}%`,
               height: `${((potBaseY - potImageY + potSize * 1.5) / stageHeight) * 100}%`,

@@ -6,6 +6,8 @@
 
 ## Xong
 
+- Phase 1 Tier 5 · Shop bán một chậu treo giá 60 vàng. Save v3 giữ vị trí và cây qua lần tải lại. Phần dây leo rũ làm sau.
+
 - M1–M5 cho Cúc Rosie. Scene dùng asset gốc, có mua hạt, gieo, tưới, thu hoạch, Túi đồ và bán hoa.
 - Phase 1 Tier 3 · Xẻng hoàn lại một hạt khi xác nhận nhổ cây non. Túi đồ hiển thị hậu tố `(hạt)` cho hạt giống.
 - Phase 1 Tier 6 · Chu kỳ ngày/đêm 26 phút và ảnh nền đêm chuyển dần theo ánh sáng ở Full và Compact.

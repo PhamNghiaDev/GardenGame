@@ -1,11 +1,15 @@
 import type { PersistStorage } from 'zustand/middleware'
-import { POT_IDS, STARTER_PLANT, STARTING_COINS } from '../game/config/economy'
+import {
+  FLOOR_POT_IDS,
+  STARTER_PLANT,
+  STARTING_COINS,
+} from '../game/config/economy'
 import { isPlantId } from '../game/config/plants'
 import type { GameSave, PlantedPot, PlantQuantities, Pot } from '../game/types'
 
 export const LEGACY_SAVE_KEY = 'balcony-garden-v1'
 export const SAVE_KEY = 'balcony-garden-save'
-export const SAVE_VERSION = 2
+export const SAVE_VERSION = 3
 
 export function createInitialSave(): GameSave {
   return {
@@ -70,7 +74,8 @@ function isGameSave(value: unknown): value is GameSave {
     value.unlockedPlantIds.every(isPlantId) &&
     value.unlockedPlantIds.includes(STARTER_PLANT) &&
     isRecord(pots) &&
-    POT_IDS.every((potId) => isPot(pots[potId])) &&
+    FLOOR_POT_IDS.every((potId) => isPot(pots[potId])) &&
+    (!Object.hasOwn(pots, 'hanging') || isPot(pots.hanging)) &&
     typeof value.audioMuted === 'boolean'
   )
 }
@@ -82,7 +87,14 @@ export function readGameSave(value: unknown): GameSave {
 
 export function migrateSave(saved: unknown, fromVersion: number): GameSave {
   // V1 fields are preserved. A missing wetUntil means the plant starts dry.
-  if (fromVersion === 1) return readGameSave(saved)
+  if (
+    (fromVersion === 1 || fromVersion === 2) &&
+    isRecord(saved) &&
+    isRecord(saved.pots)
+  ) {
+    const { left, center, right } = saved.pots
+    return readGameSave({ ...saved, pots: { left, center, right } })
+  }
   throw new Error(`Phiên bản save ${fromVersion} chưa được hỗ trợ.`)
 }
 
@@ -119,7 +131,7 @@ export function migrateLegacySave(
     !isRecord(value) ||
     !isNonnegativeInteger(value.coins) ||
     !Array.isArray(value.pots) ||
-    value.pots.length !== POT_IDS.length
+    value.pots.length !== FLOOR_POT_IDS.length
   ) {
     throw new Error('Save prototype không đúng định dạng.')
   }
@@ -146,7 +158,7 @@ function isScaffoldSave(save: GameSave): boolean {
   return (
     save.coins === STARTING_COINS &&
     save.unlockedPlantIds.length === 1 &&
-    POT_IDS.every((id) => save.pots[id] === null) &&
+    FLOOR_POT_IDS.every((id) => save.pots[id] === null) &&
     Object.values(save.seedCounts).every((count) => count === 0) &&
     Object.values(save.harvestCounts).every((count) => count === 0)
   )

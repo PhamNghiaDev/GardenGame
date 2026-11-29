@@ -6,15 +6,20 @@ import type { PlantId } from '../../game/config/plants'
 import { useGameStore } from '../../store/gameStore'
 import { GardenDialog } from '../GardenDialog'
 
+import potArt from '../../art/assets/scene/pot.png'
+import { HANGING_POT_PRICE } from '../../game/config/economy'
+
 interface ShopProps {
   notice: string
+  onBuyPot: () => void
   onClose: () => void
   onBuy: (id: PlantId) => void
   onSell: (id: PlantId) => void
 }
 
-export function Shop({ notice, onClose, onBuy, onSell }: ShopProps) {
+export function Shop({ notice, onClose, onBuyPot, onBuy, onSell }: ShopProps) {
   const [tab, setTab] = useState<'buy' | 'sell'>('buy')
+  const [category, setCategory] = useState<'seed' | 'pot'>('seed')
   const save = useGameStore((state) => state.save)
   const flowers = PLANT_IDS.filter((id) => (save.harvestCounts[id] ?? 0) > 0)
 
@@ -29,7 +34,7 @@ export function Shop({ notice, onClose, onBuy, onSell }: ShopProps) {
           aria-pressed={tab === 'buy'}
           onClick={() => setTab('buy')}
         >
-          Mua hạt giống
+          Mua
         </button>
         <button
           type="button"
@@ -40,7 +45,56 @@ export function Shop({ notice, onClose, onBuy, onSell }: ShopProps) {
         </button>
       </div>
 
-      {tab === 'buy' ? (
+      {tab === 'buy' && (
+        <div className="shop-tabs" role="group" aria-label="Danh mục mua">
+          <button
+            type="button"
+            aria-pressed={category === 'seed'}
+            onClick={() => setCategory('seed')}
+          >
+            Hạt giống
+          </button>
+          <button
+            type="button"
+            aria-pressed={category === 'pot'}
+            onClick={() => setCategory('pot')}
+          >
+            Kiểu chậu
+          </button>
+        </div>
+      )}
+      {tab === 'buy' && category === 'pot' ? (
+        <ul className="shop-list">
+          <li className="shop-row">
+            <img src={potArt} alt="" />
+            <div className="min-w-0 flex-1">
+              <strong>Chậu đặt</strong>
+              <p>Có sẵn 3 chậu trên ban công.</p>
+            </div>
+          </li>
+          <li className="shop-row">
+            <img src={potArt} alt="" />
+            <div className="min-w-0 flex-1">
+              <strong>Chậu treo</strong>
+              <p>Mở thêm một vị trí trồng phía trên ban công.</p>
+            </div>
+            {save.pots.hanging !== undefined ? (
+              <span className="shop-locked">Đã sở hữu</span>
+            ) : (
+              <button
+                type="button"
+                className="trade-button"
+                aria-label={`Mua chậu treo, ${HANGING_POT_PRICE} vàng`}
+                disabled={save.coins < HANGING_POT_PRICE}
+                onClick={onBuyPot}
+              >
+                <CoinIcon />
+                {HANGING_POT_PRICE}
+              </button>
+            )}
+          </li>
+        </ul>
+      ) : tab === 'buy' ? (
         <ul className="shop-list">
           {PLANT_IDS.map((id) => {
             const plant = PLANTS[id]

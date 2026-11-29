@@ -3,9 +3,26 @@ import type { PlantId } from '../config/plants'
 import type { GameSave, PlantedPot, PotId, Tool } from '../types'
 import { getPlantStage, waterPlant } from './growth'
 
+import { HANGING_POT_PRICE } from '../config/economy'
+
+export function buyHangingPot(save: GameSave): GardenResult {
+  if (save.pots.hanging !== undefined) return { kind: 'already-owned' }
+  if (save.coins < HANGING_POT_PRICE) return { kind: 'low-coins' }
+  return {
+    kind: 'bought-pot',
+    save: {
+      ...save,
+      coins: save.coins - HANGING_POT_PRICE,
+      pots: { ...save.pots, hanging: null },
+    },
+  }
+}
+
 type Changed =
   'bought' | 'sold' | 'planted' | 'watered' | 'harvested' | 'uprooted'
 type Rejected =
+  | 'already-owned'
+  | 'pot-locked'
   | 'locked'
   | 'low-coins'
   | 'no-harvest'
@@ -16,6 +33,7 @@ type Rejected =
   | 'pot-changed'
 
 export type GardenResult =
+  | { kind: 'bought-pot'; save: GameSave }
   | { kind: Changed; save: GameSave; plantId: PlantId }
   | { kind: Rejected }
   | { kind: 'confirm-uproot'; pot: PlantedPot }
@@ -61,6 +79,7 @@ export function usePot(
   now: number,
 ): GardenResult {
   const pot = save.pots[id]
+  if (pot === undefined) return { kind: 'pot-locked' }
   const stage = getPlantStage(pot, now)
 
   if (tool === 'water') {

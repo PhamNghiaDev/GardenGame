@@ -1,8 +1,18 @@
 import { describe, expect, it } from 'vitest'
-import { STARTER_PLANT, STARTING_COINS } from '../config/economy'
+import {
+  HANGING_POT_PRICE,
+  STARTER_PLANT,
+  STARTING_COINS,
+} from '../config/economy'
 import { PLANTS } from '../config/plants'
 import type { GameSave } from '../types'
-import { buySeed, sellFlower, uprootPlant, usePot } from './garden'
+import {
+  buyHangingPot,
+  buySeed,
+  sellFlower,
+  uprootPlant,
+  usePot,
+} from './garden'
 import type { GardenResult } from './garden'
 
 const rosie = PLANTS.rosie
@@ -100,4 +110,30 @@ describe('garden transactions', () => {
       })
     },
   )
+})
+
+describe('hanging pot', () => {
+  it('opens one plantable slot for the exact price and charges only once', () => {
+    const initial = {
+      ...fresh(),
+      coins: HANGING_POT_PRICE,
+      seedCounts: { rosie: 1 },
+    }
+    expect(usePot(initial, 'hanging', null, now).kind).toBe('pot-locked')
+    const purchased = changed(buyHangingPot(initial))
+    expect(purchased.coins).toBe(0)
+    expect(purchased.pots).toEqual({ ...initial.pots, hanging: null })
+    expect(buyHangingPot(purchased)).toEqual({ kind: 'already-owned' })
+    const planted = changed(usePot(purchased, 'hanging', null, now))
+    const harvested = changed(
+      usePot(planted, 'hanging', 'shovel', now + rosie.matureAfterMs),
+    )
+    expect(harvested.pots.hanging).toBeNull()
+    expect(harvested.harvestCounts.rosie).toBe(1)
+  })
+  it('rejects a purchase with insufficient coins', () => {
+    expect(buyHangingPot({ ...fresh(), coins: HANGING_POT_PRICE - 1 })).toEqual(
+      { kind: 'low-coins' },
+    )
+  })
 })

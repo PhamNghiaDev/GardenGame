@@ -8,7 +8,7 @@ Balcony Garden là game làm vườn thư giãn, zero-stress. Bối cảnh là b
 
 ## Vòng lặp chính
 
-1. Mua hạt giống ở Shop và gieo vào một trong ba chậu.
+1. Mua hạt giống ở Shop và gieo vào chậu trống. Có sẵn ba chậu đặt. Trong Shop → Mua → Kiểu chậu, mua chậu treo với 60 vàng để mở vĩnh viễn một vị trí trồng phía trên ban công.
 2. Tưới và để cây lớn theo thời gian.
 3. Khi trưởng thành, thu hoạch cây vào Túi đồ.
 4. Bán cây trong Shop lấy vàng.
