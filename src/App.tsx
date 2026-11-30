@@ -12,6 +12,7 @@ import { useGameStore } from './store/gameStore'
 import { SAVE_KEY } from './store/save'
 import { useUiStore } from './store/uiStore'
 import { GardenDialog } from './ui/GardenDialog'
+import { MailboxDialog } from './ui/friends/MailboxDialog'
 import { Hud } from './ui/hud/Hud'
 import { Inventory } from './ui/inventory/Inventory'
 import { Balcony } from './ui/scene/Balcony'
@@ -23,7 +24,7 @@ import { SettingsDialog } from './ui/SettingsDialog'
 import { Shop } from './ui/shop/Shop'
 
 type SettledResult = Exclude<GardenResult, { kind: 'confirm-uproot' }>
-type Panel = 'shop' | 'inventory' | 'settings'
+type Panel = 'shop' | 'inventory' | 'settings' | 'mailbox'
 
 function resultMessage(
   result: SettledResult,
@@ -112,7 +113,8 @@ export function App() {
         event.ctrlKey ||
         event.metaKey ||
         event.altKey ||
-        event.repeat
+        event.repeat ||
+        document.querySelector('dialog[open]')
       )
         return
       const ui = useUiStore.getState()
@@ -311,6 +313,7 @@ export function App() {
           onSettings={() => openPanel('settings')}
           onShop={() => openPanel('shop')}
           onInventory={() => openPanel('inventory')}
+          onMailbox={() => openPanel('mailbox')}
           onCompact={compact}
           onExit={() => setNotice({ text: t('Nút Thoát') })}
         >
@@ -342,6 +345,7 @@ export function App() {
             <SettingsDialog onClose={closePanel} onRestart={finishRestart} />
           )}
           {panel === 'inventory' && <Inventory onClose={closePanel} />}
+          {panel === 'mailbox' && <MailboxDialog onClose={closePanel} />}
           {seedPot && (
             <GardenDialog
               title={t('Chọn hạt để gieo')}

@@ -6,6 +6,8 @@
 
 ## Xong
 
+- Phase 4 Tier 1 · Hộp thư tạo ID, tìm người chơi, gửi và phản hồi lời mời qua Supabase. Đã áp dụng migration lên GardenGame Cloud và kiểm tra hai phiên độc lập trên cả local lẫn cloud. Kiểm tra đã bao gồm quyền truy cập, tải lại và giữ save vườn. [Thiết lập multiplayer](multiplayer.md)
+
 - Phase 2 Tier 2 · Chơi lại từ đầu trong Cài đặt. Xác nhận trước khi đưa vườn và tùy chọn về mặc định. Đã kiểm tra Hủy, lỗi ghi dữ liệu, tải lại và đồng bộ với một tab Compact đang mở.
 
 - Phase 2 Tier 2 · Cài đặt độ phân giải Full với Tự động, 640 × 480, 960 × 720 và 1280 × 960. Đổi kích thước và lưu ngay. Đã kiểm tra khung 4:3 trên màn hình nhỏ, chuyển Compact và tải lại save v7 cùng tiến độ.

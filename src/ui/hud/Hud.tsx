@@ -3,6 +3,7 @@ import {
   CoinIcon,
   ExitIcon,
   InventoryIcon,
+  MailboxIcon,
   ShopIcon,
 } from '../../art/GardenIcons'
 import { ShovelIcon, WateringCanIcon } from '../../art/GardenTools'
@@ -20,6 +21,7 @@ interface HudProps {
   onSettings: () => void
   onShop: () => void
   onInventory: () => void
+  onMailbox: () => void
   onCompact: () => void
   onExit: () => void
 }
@@ -33,6 +35,7 @@ export function Hud({
   onSettings,
   onShop,
   onInventory,
+  onMailbox,
   onCompact,
   onExit,
 }: HudProps) {
@@ -80,6 +83,15 @@ export function Hud({
                 {itemCount}
               </span>
             )}
+          </button>
+          <button
+            className="hud-item hud-button hud-mailbox"
+            type="button"
+            aria-label={t('Hộp thư')}
+            title={t('Hộp thư')}
+            onClick={onMailbox}
+          >
+            <MailboxIcon />
           </button>
         </div>
 

@@ -99,6 +99,11 @@
   width: 1.5rem;
 }
 
+.garden-frame .hud-mailbox {
+  --hud-fill: var(--color-garden-sage);
+  --hud-edge: var(--color-garden-sage-edge);
+}
+
 .garden-frame .hud-exit {
   --hud-fill: var(--color-garden-exit);
   --hud-edge: var(--color-garden-exit-edge);
@@ -245,5 +250,21 @@
 @container (max-width: 450px) {
   .hud-compact span {
     display: none;
+  }
+}
+
+@container (max-width: 360px) {
+  .garden-topbar,
+  .garden-wallet,
+  .garden-options {
+    gap: 3px;
+  }
+
+  .hud-button {
+    min-width: 37px;
+  }
+
+  .garden-frame .hud-counter {
+    padding-inline: 0.35rem;
   }
 }

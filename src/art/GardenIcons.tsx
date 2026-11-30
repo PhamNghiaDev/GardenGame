@@ -51,6 +51,30 @@ export function InventoryIcon() {
   )
 }
 
+export function MailboxIcon() {
+  return (
+    <svg viewBox="0 0 32 32" aria-hidden="true" fill="none">
+      <rect
+        x="3"
+        y="7"
+        width="26"
+        height="18"
+        rx="4"
+        fill="var(--color-garden-paper)"
+        stroke="var(--color-tool-green-ink)"
+        strokeWidth="2"
+      />
+      <path
+        d="m4 10 10.1 7.5a3 3 0 0 0 3.8 0L28 10"
+        fill="var(--color-tool-green)"
+        stroke="var(--color-tool-green-ink)"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+    </svg>
+  )
+}
+
 export function ExitIcon() {
   return (
     <svg viewBox="0 0 32 32" aria-hidden="true">
