@@ -4,6 +4,7 @@ import type { GameSave, PlantedPot, PotId, Tool } from '../types'
 import { getPlantStage, waterPlant } from './growth'
 
 import {
+  canPlantInPot,
   HANGING_POT_PRICE,
   HANGING_IDS,
   isHanging,
@@ -53,6 +54,7 @@ type Rejected =
   | 'growing'
   | 'mature'
   | 'pot-changed'
+  | 'gift-pending'
 
 export type GardenResult =
   | { kind: 'bought-pot'; save: GameSave }
@@ -69,8 +71,7 @@ export function isSeedUnlocked(save: GameSave, id: PlantId) {
 
 export function seedsForPot(counts: GameSave['seedCounts'], id: PotId) {
   return PLANT_IDS.filter(
-    (plant) =>
-      (counts[plant] ?? 0) > 0 && (plant !== 'pothos' || isHanging(id)),
+    (plant) => (counts[plant] ?? 0) > 0 && canPlantInPot(plant, id),
   )
 }
 
@@ -115,6 +116,7 @@ export function usePot(
   now: number,
   selectedSeed?: PlantId,
 ): GardenResult {
+  if (save.giftTransfer?.potId === id) return { kind: 'gift-pending' }
   const pot = save.pots[id]
   if (pot === undefined) return { kind: 'pot-locked' }
   const stage = getPlantStage(pot, now)
@@ -177,6 +179,7 @@ export function uprootPlant(
   expected: PlantedPot,
   now: number,
 ): GardenResult {
+  if (save.giftTransfer?.potId === id) return { kind: 'gift-pending' }
   const pot = save.pots[id]
   if (pot?.plantId !== expected.plantId || pot.plantedAt !== expected.plantedAt)
     return { kind: 'pot-changed' }

@@ -70,6 +70,8 @@ Bình minh và ban ngày, từ ba cây trưởng thành trở lên có một lư
 
 **Phase 4 Tier 2** chia Hộp thư thành Thông báo và Bạn bè. Thông báo hiển thị lời mời đến và đã gửi. Trong Bạn bè, người chơi tìm theo ID và có thể xóa một người bạn sau khi xác nhận. Quan hệ được xóa khỏi danh sách của cả hai.
 
+**Phase 4 Tier 3** cho phép chọn một cây trưởng thành còn trong chậu để tặng từ tab Bạn bè. Gửi thành công giải phóng chậu của người gửi. Trong Thông báo, người nhận thu hoạch cây vào Túi đồ hoặc chọn chậu trống phù hợp để trồng lại ở giai đoạn trưởng thành. Trầu bà lá tim cần chậu treo đã mở.
+
 Bản web dùng Vite, TypeScript strict, React 19, Tailwind CSS 4 và scene SVG. Zustand lưu save có phiên bản vào localStorage. Adapter cửa sổ nổi dành cho Document PiP và wrapper âm thanh dùng Howler. Vitest, ESLint và Prettier dùng để kiểm tra và định dạng code.
 
 ## Quyết định còn mở

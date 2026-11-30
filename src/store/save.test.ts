@@ -11,6 +11,8 @@ import {
   LEGACY_SAVE_KEY,
   SAVE_KEY,
   SAVE_VERSION,
+  saveStorage,
+  writeGiftSave,
   writeRestartedSave,
 } from './save'
 
@@ -306,3 +308,74 @@ it.each([1920, '640', '720p', null])(
     expect(() => readGameSave({ ...createInitialSave(), resolution })).toThrow()
   },
 )
+
+it('preserves the v8 resolution, garden, and audio when adding gift transfers', () => {
+  const v8 = {
+    ...createInitialSave(),
+    resolution: 640,
+    coins: 280,
+    language: 'en',
+    audio: { musicVolume: 0, effectsVolume: 12 },
+    pots: { left: null, center: null, right: null, hanging: null },
+    lamps: ['right'],
+    harvestCounts: { rosie: 3 },
+  }
+  expect(migrateSave(v8, 8)).toEqual(v8)
+})
+
+it('restores a pending gift with its operation ID', () => {
+  const pending = {
+    ...createInitialSave(),
+    giftRevision: '10000000-0000-4000-8000-000000000001',
+    giftTransfer: {
+      kind: 'claim',
+      operationId: '10000000-0000-4000-8000-000000000001',
+      accountCode: 'AAAAAAAAAAAA',
+      giftId: '20000000-0000-4000-8000-000000000001',
+      plantId: 'pothos',
+      potId: null,
+    },
+  }
+  expect(readGameSave(JSON.parse(JSON.stringify(pending)))).toEqual(pending)
+  expect(() =>
+    readGameSave({
+      ...pending,
+      giftTransfer: { ...pending.giftTransfer, potId: 'hanging' },
+    }),
+  ).toThrow()
+})
+
+it('keeps a gift reservation when a stale tab tries to save', () => {
+  const initial = createInitialSave()
+  const values = new Map<string, string>()
+  vi.stubGlobal('window', {
+    localStorage: {
+      getItem: (key: string) => values.get(key) ?? null,
+      setItem: (key: string, value: string) => values.set(key, value),
+    },
+  })
+  try {
+    const revision = '10000000-0000-4000-8000-000000000001'
+    const pending = {
+      ...initial,
+      giftRevision: revision,
+      giftTransfer: {
+        kind: 'claim',
+        operationId: revision,
+        giftId: '20000000-0000-4000-8000-000000000001',
+        accountCode: 'AAAAAAAAAAAA',
+        plantId: 'rosie',
+        potId: null,
+      } as const,
+    }
+    writeGiftSave(pending, initial)
+    saveStorage.setItem(SAVE_KEY, { state: initial, version: SAVE_VERSION })
+    expect(saveStorage.getItem(SAVE_KEY)).toEqual({
+      state: pending,
+      version: SAVE_VERSION,
+    })
+    expect(() => writeGiftSave(initial, initial)).toThrow('Garden save changed')
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})

@@ -65,6 +65,7 @@ function resultMessage(
         ? t('Cây đã trưởng thành, không cần tưới nữa.')
         : t('Cây đã trưởng thành. Dùng xẻng để thu hoạch.'),
     'pot-changed': t('Chậu đã thay đổi. Chạm lại để tiếp tục.'),
+    'gift-pending': t('Chậu đang chờ giao dịch quà. Mở Hộp thư để thử lại.'),
   }
   return messages[result.kind]
 }
@@ -222,6 +223,7 @@ export function App() {
     if (
       !tool &&
       !seed &&
+      save.giftTransfer?.potId !== id &&
       save.pots[id] === null &&
       seedsForPot(save.seedCounts, id).length > 1
     ) {
@@ -345,7 +347,9 @@ export function App() {
             <SettingsDialog onClose={closePanel} onRestart={finishRestart} />
           )}
           {panel === 'inventory' && <Inventory onClose={closePanel} />}
-          {panel === 'mailbox' && <MailboxDialog onClose={closePanel} />}
+          {panel === 'mailbox' && (
+            <MailboxDialog onClose={closePanel} now={now} />
+          )}
           {seedPot && (
             <GardenDialog
               title={t('Chọn hạt để gieo')}

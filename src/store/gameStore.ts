@@ -17,17 +17,20 @@ import { recordGrowth } from '../game/systems/growth'
 import { clearButterflyVisit } from './butterflyVisit'
 import {
   createInitialSave,
+  giftRevisionIsCurrent,
   migrateSave,
   readGameSave,
   SAVE_KEY,
   SAVE_VERSION,
   saveStorage,
+  writeGiftSave,
   writeRestartedSave,
 } from './save'
 
 interface GameStore {
   save: GameSave
   restartGarden: () => boolean
+  updateGift: (update: (save: GameSave) => GameSave | undefined) => boolean
   setDaylight: (daylight: GameSave['daylight']) => void
   setLanguage: (language: GameSave['language']) => void
   setResolution: (resolution: Resolution) => void
@@ -52,6 +55,11 @@ let canWriteSave = false
 export const useGameStore = create<GameStore>()(
   persist(
     (set, get) => {
+      function syncGiftRevision() {
+        if (!giftRevisionIsCurrent(get().save))
+          void useGameStore.persist.rehydrate()
+      }
+
       function commit(result: GardenResult) {
         if ('save' in result) set({ save: result.save })
         return result
@@ -60,6 +68,8 @@ export const useGameStore = create<GameStore>()(
       return {
         save: createInitialSave(),
         restartGarden: () => {
+          syncGiftRevision()
+          if (get().save.giftTransfer) return false
           const save = createInitialSave()
           try {
             writeRestartedSave(save)
@@ -70,6 +80,16 @@ export const useGameStore = create<GameStore>()(
           clearButterflyVisit()
           // Explicit restart can replace a save that failed validation on load.
           canWriteSave = true
+          set({ save })
+          return true
+        },
+        updateGift: (update) => {
+          syncGiftRevision()
+          if (!canWriteSave) throw new Error('Garden save cannot be written')
+          const current = get().save
+          const save = update(current)
+          if (!save) return false
+          writeGiftSave(save, current)
           set({ save })
           return true
         },
@@ -97,10 +117,18 @@ export const useGameStore = create<GameStore>()(
         buyLamp: (hook) => commit(buyLamp(get().save, hook)),
         buyPot: () => commit(buyHangingPot(get().save)),
         buy: (id) => commit(buySeed(get().save, id)),
-        sell: (id) => commit(sellFlower(get().save, id)),
-        interact: (id, tool, now, seed) =>
-          commit(usePot(get().save, id, tool, now, seed)),
-        uproot: (id, pot, now) => commit(uprootPlant(get().save, id, pot, now)),
+        sell: (id) => {
+          syncGiftRevision()
+          return commit(sellFlower(get().save, id))
+        },
+        interact: (id, tool, now, seed) => {
+          syncGiftRevision()
+          return commit(usePot(get().save, id, tool, now, seed))
+        },
+        uproot: (id, pot, now) => {
+          syncGiftRevision()
+          return commit(uprootPlant(get().save, id, pot, now))
+        },
         checkpoint: (now, force = false) => {
           const current = get().save
           const save = recordGrowth(current, now, force)

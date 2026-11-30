@@ -30,6 +30,15 @@ export type PlantQuantities = Partial<Record<PlantId, number>>
 
 export type Language = 'vi' | 'en'
 
+export type GiftTransfer = {
+  operationId: string
+  accountCode: string
+  plantId: PlantId
+} & (
+  | { kind: 'send'; friendshipId: string; potId: PotId; plantedAt: number }
+  | { kind: 'claim'; giftId: string; potId: PotId | null }
+)
+
 export interface GameSave {
   language: Language
   resolution: Resolution
@@ -43,4 +52,6 @@ export interface GameSave {
   lamps: LampHook[]
   audio: AudioSettings
   audioMuted: boolean
+  giftTransfer?: GiftTransfer
+  giftRevision?: string
 }

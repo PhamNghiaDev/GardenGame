@@ -23,7 +23,39 @@ const english = {
   'Cài đặt': 'Settings',
   'Hộp thư': 'Mailbox',
   'Thông báo': 'Notifications',
-  'Thông báo, {0} lời mời đến': 'Notifications, {0} incoming invites',
+  'Thông báo, {0} mục đến': 'Notifications, {0} incoming items',
+  'Tặng cây': 'Gift a plant',
+  'Tặng cây cho {0}': 'Gift a plant to {0}',
+  'Chọn cây trưởng thành': 'Select a fully grown plant',
+  'Chọn cây trong chậu': 'Select a potted plant',
+  'Bạn chưa có cây trưởng thành trong chậu để tặng.':
+    'You have no fully grown potted plants to give.',
+  'Gửi cây': 'Send plant',
+  'Cây sẽ rời chậu của bạn khi gửi thành công.':
+    'The plant leaves your pot once the gift is sent.',
+  'Đã tặng {0} cho {1}.': 'Sent {0} to {1}.',
+  'Quà từ bạn bè': 'Gifts from friends',
+  'Từ {0} · Trưởng thành': 'From {0} · Fully grown',
+  'Thu hoạch vào Túi đồ': 'Harvest to inventory',
+  'Chọn chậu trống phù hợp': 'Select an eligible empty pot',
+  'Trồng lại': 'Replant',
+  'Chưa có chậu trống phù hợp.': 'There is no eligible empty pot.',
+  'Đã thu hoạch {0} vào Túi đồ.': 'Harvested {0} to your inventory.',
+  'Đã trồng lại {0} trưởng thành.': 'Replanted a fully grown {0}.',
+  'Có giao dịch quà đang chờ hoàn tất.':
+    'A gift transfer is waiting to finish.',
+  'Thử lại giao dịch': 'Retry transfer',
+  'Đã hoàn tất giao dịch quà.': 'Gift transfer completed.',
+  'Cây, chậu hoặc lượt tặng này đã thay đổi. Hãy làm mới Hộp thư.':
+    'The plant, pot, or gift has changed. Refresh your mailbox.',
+  'Hãy mở lại phiên người chơi đã bắt đầu giao dịch quà.':
+    'Open the player session that started this gift transfer.',
+  'Chưa thể ghi giao dịch quà vào vườn. Hãy thử lại.':
+    'The gift transfer could not be saved. Try again.',
+  'Chậu đang chờ giao dịch quà. Mở Hộp thư để thử lại.':
+    'This pot is reserved for a gift. Open your mailbox to retry.',
+  'Hoàn tất giao dịch quà trong Hộp thư trước khi chơi lại.':
+    'Finish the pending gift in your mailbox before starting over.',
   'Danh sách bạn bè': 'Friends list',
   'Xóa bạn': 'Remove friend',
   'Xóa bạn {0}': 'Remove friend {0}',

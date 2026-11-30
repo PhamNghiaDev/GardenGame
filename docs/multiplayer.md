@@ -4,6 +4,14 @@ Người chơi mở Hộp thư trong Full để tạo phiên Supabase Auth ẩn 
 
 Sau khi một người xác nhận **Xóa bạn**, danh sách của cả hai sẽ cập nhật. Người chơi có thể gửi lời mời mới nếu muốn kết bạn lại.
 
+## Tặng cây
+
+Trong **Bạn bè**, bấm **Tặng cây**, chọn cây trưởng thành còn trong chậu và bấm **Gửi cây**. Khi gửi thành công, chậu đó trống và người nhận thấy cây trong **Thông báo → Quà từ bạn bè**. Người nhận có thể thu hoạch vào Túi đồ hoặc chọn chậu trống phù hợp để trồng lại. Cây giữ giai đoạn trưởng thành. Trầu bà lá tim cần chậu treo đã mở.
+
+Save v9 ghi giao dịch đang chờ trước khi gọi Supabase. Nếu mất mạng hoặc tải lại giữa chừng, mở Hộp thư và bấm **Thử lại giao dịch**. Supabase xác nhận lại cùng một giao dịch, và game hoàn tất phần lưu vườn một lần. Chậu đang dùng trong giao dịch được giữ chỗ trong lúc chờ.
+
+Supabase kiểm tra quan hệ bạn bè và người nhận, đồng thời ghi nhận mỗi quà một lần. Tuổi và quyền sở hữu cây được kiểm tra từ save cục bộ. Kiểm chứng quyền sở hữu trên máy chủ cần đồng bộ vườn lên server.
+
 Mã và danh sách bạn bè gắn với phiên Supabase. Tải lại trên cùng địa chỉ web giữ phiên hiện tại. Khi xóa dữ liệu trình duyệt hoặc đổi thiết bị, tài khoản ẩn danh cần được liên kết với một phương thức đăng nhập mới có thể truy cập lại. Tiến độ vườn dùng save cục bộ như trước. Chơi lại từ đầu đặt lại vườn, còn Hộp thư dùng phiên Supabase riêng.
 
 ## Chạy cục bộ trên Windows

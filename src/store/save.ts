@@ -3,7 +3,9 @@ import { DEFAULT_AUDIO, validVolume } from '../game/config/audio'
 import { DEFAULT_RESOLUTION, validResolution } from '../game/config/display'
 import type { PersistStorage } from 'zustand/middleware'
 import {
+  canPlantInPot,
   HANGING_IDS,
+  POT_IDS,
   LAMP_HOOKS,
   FLOOR_POT_IDS,
   STARTER_PLANT,
@@ -14,7 +16,7 @@ import type { GameSave, PlantedPot, PlantQuantities, Pot } from '../game/types'
 
 export const LEGACY_SAVE_KEY = 'balcony-garden-v1'
 export const SAVE_KEY = 'balcony-garden-save'
-export const SAVE_VERSION = 8
+export const SAVE_VERSION = 9
 
 export function createInitialSave(): GameSave {
   return {
@@ -47,12 +49,75 @@ export function writeRestartedSave(save: GameSave) {
   }
 }
 
+export function writeGiftSave(save: GameSave, current: GameSave) {
+  const storage = window.localStorage
+  const raw = storage.getItem(SAVE_KEY)
+  if (
+    raw !== null &&
+    JSON.stringify(JSON.parse(raw).state) !== JSON.stringify(current)
+  ) {
+    throw new Error('Garden save changed in another tab')
+  }
+  storage.setItem(
+    SAVE_KEY,
+    JSON.stringify({ state: save, version: SAVE_VERSION }),
+  )
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
+export function giftRevisionIsCurrent(save: { giftRevision?: unknown }) {
+  try {
+    const raw = window.localStorage.getItem(SAVE_KEY)
+    const stored = raw === null ? null : JSON.parse(raw)
+    return stored?.state?.giftRevision === save.giftRevision
+  } catch {
+    return true
+  }
+}
+
 function isNonnegativeInteger(value: unknown): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0
+}
+
+function isUuid(value: unknown): value is string {
+  return (
+    typeof value === 'string' &&
+    /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(value)
+  )
+}
+
+function validGiftTransfer(value: unknown, pots: Record<string, unknown>) {
+  if (value === undefined) return true
+  if (
+    !isRecord(value) ||
+    !isUuid(value.operationId) ||
+    typeof value.accountCode !== 'string' ||
+    !/^[A-F0-9]{12}$/.test(value.accountCode) ||
+    !isPlantId(value.plantId)
+  )
+    return false
+
+  const potId = POT_IDS.find((id) => id === value.potId)
+  if (value.kind === 'send') {
+    const pot = potId && pots[potId]
+    return (
+      isUuid(value.friendshipId) &&
+      isRecord(pot) &&
+      pot.plantId === value.plantId &&
+      pot.plantedAt === value.plantedAt
+    )
+  }
+  return (
+    value.kind === 'claim' &&
+    isUuid(value.giftId) &&
+    (value.potId === null ||
+      (potId !== undefined &&
+        pots[potId] === null &&
+        canPlantInPot(value.plantId, potId)))
+  )
 }
 
 function isPlantQuantities(value: unknown): value is PlantQuantities {
@@ -107,6 +172,12 @@ function isGameSave(value: unknown): value is GameSave {
     isRecord(pots) &&
     FLOOR_POT_IDS.every((potId) => isPot(pots[potId])) &&
     HANGING_IDS.every((id) => !Object.hasOwn(pots, id) || isPot(pots[id])) &&
+    validGiftTransfer(value.giftTransfer, pots) &&
+    (value.giftRevision === undefined ||
+      typeof value.giftRevision === 'string') &&
+    (value.giftTransfer === undefined ||
+      (isRecord(value.giftTransfer) &&
+        value.giftRevision === value.giftTransfer.operationId)) &&
     Array.isArray(value.lamps) &&
     value.lamps.every((hook) => LAMP_HOOKS.some((id) => id === hook)) &&
     new Set(value.lamps).size === value.lamps.length &&
@@ -129,7 +200,8 @@ export function migrateSave(saved: unknown, fromVersion: number): GameSave {
     fromVersion >= 1 &&
     fromVersion < SAVE_VERSION
   ) {
-    const next = { ...saved, resolution: DEFAULT_RESOLUTION }
+    const next = { ...saved }
+    if (fromVersion < 8) Object.assign(next, { resolution: DEFAULT_RESOLUTION })
     if (fromVersion < 7) Object.assign(next, { audio: { ...DEFAULT_AUDIO } })
     if (fromVersion < 6) Object.assign(next, { lamps: [] })
     if (fromVersion < 5) Object.assign(next, { language: 'vi' })
@@ -254,6 +326,8 @@ export const saveStorage: PersistStorage<unknown> = {
   },
   setItem(name, value) {
     try {
+      // A tab that has not caught up yet must not write back a transferred plant.
+      if (isRecord(value.state) && !giftRevisionIsCurrent(value.state)) return
       window.localStorage.setItem(name, JSON.stringify(value))
     } catch (error) {
       console.warn(

@@ -4,6 +4,7 @@ import { seedsForPot } from '../../game/systems/garden'
 import { getPlantStage } from '../../game/systems/growth'
 import type { GameSave, PotId, Tool } from '../../game/types'
 import { potLayout, stageHeight, stageWidth } from './layout'
+import { potLabel } from './potLabel'
 
 interface PotControlsProps {
   pots: GameSave['pots']
@@ -26,7 +27,7 @@ export function PotControls({
       className="pot-controls absolute inset-0"
       data-tool={tool ?? undefined}
     >
-      {POT_IDS.map((id, index) => {
+      {POT_IDS.map((id) => {
         const pot = pots[id]
         if (pot === undefined) return null
         const {
@@ -57,7 +58,7 @@ export function PotControls({
             className="pot-button"
             data-hanging={isHanging(id) || undefined}
             title={pot && tool === null ? status : undefined}
-            aria-label={`${id === 'hangingLeft' ? t('Chậu treo trái') : id === 'hangingRight' ? t('Chậu treo phải') : id === 'hanging' ? t('Chậu treo') : t('Chậu {0}', index + 1)}${pot ? `: ${status}` : ''}`}
+            aria-label={`${potLabel(id, t)}${pot ? `: ${status}` : ''}`}
             style={{
               left: `${(x / stageWidth) * 100}%`,
               top: `${((potImageY - potSize * 1.5) / stageHeight) * 100}%`,

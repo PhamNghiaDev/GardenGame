@@ -4,8 +4,10 @@ import {
   type FriendEntry,
 } from '../../multiplayer/friendsApi'
 import { useFriendsStore } from '../../store/friendsStore'
+import { useGameStore } from '../../store/gameStore'
 import { GardenDialog } from '../GardenDialog'
 import { useTranslation } from '../i18n'
+import { GiftInbox, GiftOffer } from './PlantGifts'
 import './mailbox.css'
 
 const refreshInterval = 10_000
@@ -74,17 +76,36 @@ function MailboxInvites({ entries }: { entries: FriendEntry[] }) {
   )
 }
 
-export function MailboxDialog({ onClose }: { onClose: () => void }) {
+export function MailboxDialog({
+  onClose,
+  now,
+}: {
+  onClose: () => void
+  now: number
+}) {
   const t = useTranslation()
   const searchId = useId()
   const tabsId = useId()
-  const { mailbox, match, busy, error, refresh, find, send, remove } =
-    useFriendsStore()
+  const {
+    mailbox,
+    gifts,
+    match,
+    busy,
+    error,
+    refresh,
+    find,
+    send,
+    remove,
+    retryGift,
+  } = useFriendsStore()
+  const pendingGift = useGameStore((state) => state.save.giftTransfer)
   const [activeTab, setActiveTab] = useState<MailboxTab>('notifications')
   const [query, setQuery] = useState('')
   const [copyState, setCopyState] = useState<'copied' | 'failed' | null>(null)
   const [confirming, setConfirming] = useState<string | null>(null)
   const [removedCode, setRemovedCode] = useState<string | null>(null)
+  const [offering, setOffering] = useState<string | null>(null)
+  const [giftNotice, setGiftNotice] = useState<string | null>(null)
 
   useEffect(() => {
     void refresh()
@@ -118,6 +139,11 @@ export function MailboxDialog({ onClose }: { onClose: () => void }) {
     'not-configured': t('Máy chủ kết bạn chưa được cấu hình.'),
     'bad-code': t('Nhập ID gồm 12 ký tự từ 0–9 và A–F.'),
     connection: t('Chưa thể đồng bộ Hộp thư. Hãy thử lại.'),
+    'gift-unavailable': t(
+      'Cây, chậu hoặc lượt tặng này đã thay đổi. Hãy làm mới Hộp thư.',
+    ),
+    'gift-account': t('Hãy mở lại phiên người chơi đã bắt đầu giao dịch quà.'),
+    'gift-storage': t('Chưa thể ghi giao dịch quà vào vườn. Hãy thử lại.'),
   }
   const matchLabels = {
     available: t('Tìm thấy người chơi {0}.', match?.code ?? ''),
@@ -131,12 +157,15 @@ export function MailboxDialog({ onClose }: { onClose: () => void }) {
   const disabled = busy !== null
   const friends = mailbox?.entries.filter(({ kind }) => kind === 'friend') ?? []
   const incomingCount =
-    mailbox?.entries.filter(({ kind }) => kind === 'incoming').length ?? 0
+    (mailbox?.entries.filter(({ kind }) => kind === 'incoming').length ?? 0) +
+    gifts.length
 
   function selectTab(tab: MailboxTab) {
     setActiveTab(tab)
     setConfirming(null)
     setRemovedCode(null)
+    setOffering(null)
+    setGiftNotice(null)
   }
 
   async function confirmRemoval({ id, code }: FriendEntry) {
@@ -172,6 +201,28 @@ export function MailboxDialog({ onClose }: { onClose: () => void }) {
         )}
         {mailbox && (
           <>
+            {pendingGift && (
+              <div className="mailbox-gift-pending">
+                <p role="status">{t('Có giao dịch quà đang chờ hoàn tất.')}</p>
+                <button
+                  className="trade-button"
+                  type="button"
+                  disabled={disabled}
+                  onClick={() => {
+                    void retryGift().then((done) => {
+                      if (done) setGiftNotice(t('Đã hoàn tất giao dịch quà.'))
+                    })
+                  }}
+                >
+                  {t('Thử lại giao dịch')}
+                </button>
+              </div>
+            )}
+            {giftNotice && (
+              <p className="mailbox-gift-notice" role="status">
+                {giftNotice}
+              </p>
+            )}
             <section className="mailbox-id" aria-label={t('ID của bạn')}>
               <div>
                 <p>{t('ID của bạn')}</p>
@@ -206,7 +257,7 @@ export function MailboxDialog({ onClose }: { onClose: () => void }) {
                     aria-controls={`${tabsId}-${id}-panel`}
                     aria-label={
                       id === 'notifications' && incomingCount
-                        ? t('Thông báo, {0} lời mời đến', incomingCount)
+                        ? t('Thông báo, {0} mục đến', incomingCount)
                         : undefined
                     }
                     tabIndex={activeTab === id ? 0 : -1}
@@ -252,7 +303,10 @@ export function MailboxDialog({ onClose }: { onClose: () => void }) {
               hidden={activeTab !== 'notifications'}
               tabIndex={0}
             >
-              <MailboxInvites entries={mailbox.entries} />
+              <div className="mailbox-lists">
+                <GiftInbox onClaimed={setGiftNotice} />
+                <MailboxInvites entries={mailbox.entries} />
+              </div>
             </section>
             <section
               className="mailbox-friends-panel"
@@ -318,23 +372,53 @@ export function MailboxDialog({ onClose }: { onClose: () => void }) {
                       return (
                         <li key={entry.id}>
                           <code>{entry.code}</code>
-                          <button
-                            id={triggerId}
-                            className="trade-button mailbox-remove"
-                            type="button"
-                            aria-label={t('Xóa bạn {0}', entry.code)}
-                            aria-expanded={expanded}
-                            aria-controls={
-                              expanded ? `${triggerId}-confirm` : undefined
-                            }
-                            disabled={disabled}
-                            onClick={() => {
-                              setRemovedCode(null)
-                              setConfirming(expanded ? null : entry.id)
-                            }}
-                          >
-                            {t('Xóa bạn')}
-                          </button>
+                          <div className="mailbox-reply mailbox-friend-actions">
+                            <button
+                              className="trade-button"
+                              type="button"
+                              aria-label={t('Tặng cây cho {0}', entry.code)}
+                              aria-expanded={offering === entry.id}
+                              disabled={disabled || !!pendingGift}
+                              onClick={() => {
+                                setOffering((current) =>
+                                  current === entry.id ? null : entry.id,
+                                )
+                                setConfirming(null)
+                                setGiftNotice(null)
+                              }}
+                            >
+                              {t('Tặng cây')}
+                            </button>
+                            <button
+                              id={triggerId}
+                              className="trade-button mailbox-remove"
+                              type="button"
+                              aria-label={t('Xóa bạn {0}', entry.code)}
+                              aria-expanded={expanded}
+                              aria-controls={
+                                expanded ? `${triggerId}-confirm` : undefined
+                              }
+                              disabled={disabled}
+                              onClick={() => {
+                                setRemovedCode(null)
+                                setOffering(null)
+                                setConfirming(expanded ? null : entry.id)
+                              }}
+                            >
+                              {t('Xóa bạn')}
+                            </button>
+                          </div>
+                          {offering === entry.id && (
+                            <GiftOffer
+                              friend={entry}
+                              now={now}
+                              onCancel={() => setOffering(null)}
+                              onSent={(message) => {
+                                setOffering(null)
+                                setGiftNotice(message)
+                              }}
+                            />
+                          )}
                           {expanded && (
                             <div
                               id={`${triggerId}-confirm`}

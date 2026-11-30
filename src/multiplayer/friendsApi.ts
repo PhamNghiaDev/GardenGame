@@ -1,4 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
+import type { PlantId } from '../game/config/plants'
+import type { GiftTransfer } from '../game/types'
 
 export type FriendKind = 'incoming' | 'outgoing' | 'friend'
 export type LookupKind = FriendKind | 'available' | 'self' | 'not-found'
@@ -12,6 +14,12 @@ export interface FriendEntry {
 export interface Mailbox {
   code: string
   entries: FriendEntry[]
+}
+
+export interface PlantGift {
+  id: string
+  plantId: PlantId
+  senderCode: string
 }
 
 const url = import.meta.env.VITE_SUPABASE_URL?.trim()
@@ -89,4 +97,26 @@ export function respondToInvite(id: string, accept: boolean) {
 
 export function removeFriend(id: string) {
   return rpc<null>('remove_garden_friend', { friendship_id: id })
+}
+
+export function readPlantGifts() {
+  return rpc<PlantGift[]>('garden_plant_gifts')
+}
+
+export function transferPlantGift(transfer: GiftTransfer) {
+  const common = {
+    request_id: transfer.operationId,
+    account_code: transfer.accountCode,
+    gift_plant: transfer.plantId,
+  }
+  type Receipt = 'done' | 'unavailable' | 'wrong-account'
+  return transfer.kind === 'send'
+    ? rpc<Receipt>('send_garden_plant_gift', {
+        ...common,
+        target_friendship_id: transfer.friendshipId,
+      })
+    : rpc<Receipt>('claim_garden_plant_gift', {
+        ...common,
+        target_gift_id: transfer.giftId,
+      })
 }

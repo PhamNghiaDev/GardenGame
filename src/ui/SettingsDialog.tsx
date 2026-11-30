@@ -27,6 +27,9 @@ export function SettingsDialog({
   const resolutionHintId = useId()
   const restartDescriptionId = useId()
   const restartGarden = useGameStore((state) => state.restartGarden)
+  const pendingGift = useGameStore(
+    (state) => state.save.giftTransfer !== undefined,
+  )
   const language = useGameStore((state) => state.save.language)
   const setLanguage = useGameStore((state) => state.setLanguage)
   const resolution = useGameStore((state) => state.save.resolution)
@@ -226,10 +229,14 @@ export function SettingsDialog({
         </button>
       </form>
       <div className="restart-settings">
+        {pendingGift && (
+          <p>{t('Hoàn tất giao dịch quà trong Hộp thư trước khi chơi lại.')}</p>
+        )}
         <button
           autoFocus={restartStep === 'cancelled'}
           className="trade-button restart-button"
           type="button"
+          disabled={pendingGift}
           onClick={() => {
             setRestartFailed(false)
             setRestartStep('confirm')
