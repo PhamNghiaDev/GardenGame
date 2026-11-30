@@ -500,12 +500,46 @@
   max-width: 400px;
 }
 
-.daylight-settings {
+.garden-settings {
   display: grid;
   gap: 1rem;
 }
-.daylight-settings .trade-button {
+.garden-settings .trade-button {
   justify-self: end;
+}
+.audio-settings {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 0.25rem 0.8rem 0.55rem;
+  border: 1px solid var(--color-garden-button-edge);
+  border-radius: 0.85rem;
+  background: var(--color-garden-inventory-item);
+}
+.audio-settings legend {
+  padding: 0 0.3rem;
+  font-weight: 700;
+}
+.audio-settings p {
+  font-size: 0.875rem;
+}
+.volume-control {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  font-weight: 600;
+}
+.volume-control span {
+  color: var(--color-tool-green-ink);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+.volume-control input {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 1.75rem;
+  accent-color: var(--color-vine-stem);
+  cursor: pointer;
 }
 .cycle-toggle {
   display: flex;

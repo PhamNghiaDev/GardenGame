@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { DEFAULT_AUDIO } from '../game/config/audio'
 import { PLANTS } from '../game/config/plants'
 import { getGrowthElapsed, getPlantStage } from '../game/systems/growth'
 import {
@@ -12,9 +13,13 @@ const now = Date.UTC(2026, 0, 1)
 
 describe('save migrations', () => {
   it('keeps v1 game data and audio settings', () => {
-    const save = { ...createInitialSave(), coins: 140, audioMuted: true }
-    expect(migrateSave(save, 1)).toEqual(save)
-    expect(() => migrateSave(save, 99)).toThrow()
+    const { audio, ...v1 } = {
+      ...createInitialSave(),
+      coins: 140,
+      audioMuted: true,
+    }
+    expect(migrateSave(v1, 1)).toEqual({ ...v1, audio })
+    expect(() => migrateSave(v1, 99)).toThrow()
   })
 
   it('imports legacy balances, inventories, wet progress and plantedAt-only pots', () => {
@@ -37,6 +42,7 @@ describe('save migrations', () => {
     expect(save.seedCounts.rosie).toBe(2)
     expect(save.harvestCounts.rosie).toBe(3)
     expect(save.audioMuted).toBe(true)
+    expect(save.audio).toEqual(DEFAULT_AUDIO)
     expect(save.pots.right).toBeNull()
     const wet = save.pots.left
     if (!wet) throw new Error('Missing migrated plant')
@@ -56,7 +62,7 @@ describe('save migrations', () => {
 })
 
 it('migrates a v2 garden with its original three slots and preserves purchased slots on v3 reload', () => {
-  const old = {
+  const { audio, ...old } = {
     ...createInitialSave(),
     coins: 87,
     seedCounts: { rosie: 3 },
@@ -73,7 +79,7 @@ it('migrates a v2 garden with its original three slots and preserves purchased s
     },
   }
   const migrated = migrateSave(old, 2)
-  expect(migrated).toEqual(old)
+  expect(migrated).toEqual({ ...old, audio })
   expect(migrated.pots.hanging).toBeUndefined()
   for (const hanging of [null, old.pots.left]) {
     const purchased = { ...migrated, pots: { ...migrated.pots, hanging } }
@@ -101,6 +107,7 @@ it('upgrades v3 without losing hanging plants and round-trips disabled custom li
   expect(migrated).toEqual({
     ...v3,
     lamps: [],
+    audio: DEFAULT_AUDIO,
     language: 'vi',
     daylight: { enabled: true, dayMinutes: 15, nightMinutes: 10 },
   })
@@ -132,12 +139,11 @@ it('defaults a v4 garden to Vietnamese and restores English without changing pro
     },
     audioMuted: true,
   }
-  expect(migrateSave(v4, 4)).toEqual({ ...v4, lamps: [], language: 'vi' })
+  const migrated = { ...v4, lamps: [], language: 'vi', audio: DEFAULT_AUDIO }
+  expect(migrateSave(v4, 4)).toEqual(migrated)
   expect(
-    readGameSave(
-      JSON.parse(JSON.stringify({ ...v4, lamps: [], language: 'en' })),
-    ),
-  ).toEqual({ ...v4, lamps: [], language: 'en' })
+    readGameSave(JSON.parse(JSON.stringify({ ...migrated, language: 'en' }))),
+  ).toEqual({ ...migrated, language: 'en' })
 })
 
 it('preserves the v5 hanging plant and restores expanded slots and selected lamps', () => {
@@ -148,18 +154,54 @@ it('preserves the v5 hanging plant and restores expanded slots and selected lamp
     hangingLeft: vine,
     hangingRight: vine,
   }
-  const old = {
+  const { audio, lamps, ...v5 } = {
     ...createInitialSave(),
     pots: { ...createInitialSave().pots, hanging: vine },
     language: 'en',
   }
-  const v5 = Object.fromEntries(
-    Object.entries(old).filter(([key]) => key !== 'lamps'),
-  )
-  expect(migrateSave(v5, 5)).toEqual({ ...v5, lamps: [] })
-  const expanded = { ...old, pots, lamps: ['right', 'left', 'center'] }
+  expect(migrateSave(v5, 5)).toEqual({ ...v5, lamps, audio })
+  const expanded = { ...v5, audio, pots, lamps: ['right', 'left', 'center'] }
   expect(readGameSave(JSON.parse(JSON.stringify(expanded)))).toEqual(expanded)
   expect(() =>
     readGameSave({ ...expanded, lamps: ['right', 'right'] }),
   ).toThrow()
 })
+
+it('adds independent audio defaults to v6 without changing mute or garden progress', () => {
+  const { audio, ...defaults } = createInitialSave()
+  const v6 = {
+    ...defaults,
+    coins: 247,
+    audioMuted: true,
+    language: 'en',
+    daylight: { enabled: false, dayMinutes: 2, nightMinutes: 4 },
+    pots: {
+      ...defaults.pots,
+      hanging: {
+        plantId: 'pothos',
+        plantedAt: now,
+        growthCheckpoint: { at: now + 1000, elapsedMs: 1000 },
+      },
+    },
+    lamps: ['right'],
+    seedCounts: { rosie: 2 },
+    harvestCounts: { pothos: 1 },
+    unlockedPlantIds: ['rosie', 'pothos'],
+  }
+  const migrated = migrateSave(v6, 6)
+  expect(migrated).toEqual({ ...v6, audio })
+  const custom = { ...migrated, audio: { musicVolume: 0, effectsVolume: 100 } }
+  expect(readGameSave(JSON.parse(JSON.stringify(custom)))).toEqual(custom)
+})
+
+it.each([-1, 101, 12.5, NaN, '65'])(
+  'rejects invalid audio settings (%s)',
+  (volume) => {
+    const save = createInitialSave()
+    for (const channel of ['musicVolume', 'effectsVolume'] as const) {
+      expect(() =>
+        readGameSave({ ...save, audio: { ...save.audio, [channel]: volume } }),
+      ).toThrow()
+    }
+  },
+)

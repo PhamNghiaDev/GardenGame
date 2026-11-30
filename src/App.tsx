@@ -1,6 +1,7 @@
 import { useTranslation, type Translate } from './ui/i18n'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { playGardenEffect, startGardenMusic } from './audio/gardenAudio'
 import { openCompactWindow } from './platform/pip'
 import { WATER_BONUS_PERCENT } from './game/config/growth'
 import { PLANTS } from './game/config/plants'
@@ -18,7 +19,7 @@ import { PotControls } from './ui/scene/PotControls'
 import { HeldTool, PotFeedback } from './ui/scene/ToolEffects'
 import type { PotEffect } from './ui/scene/ToolEffects'
 import { useGrowthTime } from './ui/scene/useGrowthTime'
-import { DaylightSettingsDialog } from './ui/DaylightSettingsDialog'
+import { SettingsDialog } from './ui/SettingsDialog'
 import { Shop } from './ui/shop/Shop'
 
 type SettledResult = Exclude<GardenResult, { kind: 'confirm-uproot' }>
@@ -83,6 +84,7 @@ export function App() {
     (PotEffect & { sequence: number }) | null
   >(null)
   const save = useGameStore((state) => state.save)
+  useEffect(startGardenMusic, [])
   useEffect(() => {
     document.documentElement.lang = save.language
     if (widget) widget.document.documentElement.lang = save.language
@@ -200,6 +202,7 @@ export function App() {
   }
 
   function report(result: SettledResult) {
+    playGardenEffect(result.kind)
     setNotice({ text: resultMessage(result, tool, t) })
   }
 
@@ -325,9 +328,7 @@ export function App() {
               onSell={(id) => trade('sell', id)}
             />
           )}
-          {panel === 'settings' && (
-            <DaylightSettingsDialog onClose={closePanel} />
-          )}
+          {panel === 'settings' && <SettingsDialog onClose={closePanel} />}
           {panel === 'inventory' && <Inventory onClose={closePanel} />}
           {seedPot && (
             <GardenDialog

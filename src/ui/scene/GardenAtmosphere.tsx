@@ -115,9 +115,11 @@ export function GardenAtmosphere({
     const timer = sceneWindow.setTimeout(() => setVisit(null), remaining)
     return () => sceneWindow.clearTimeout(timer)
   }, [day, wildlife.butterflies, sceneWindow])
+  const playBirds =
+    wildlife.birds && !save.audioMuted && save.audio.effectsVolume > 0
   useEffect(() => {
-    if (wildlife.birds && !save.audioMuted) return startBirdsong(sceneWindow)
-  }, [wildlife.birds, save.audioMuted, sceneWindow])
+    if (playBirds) return startBirdsong(sceneWindow)
+  }, [playBirds, sceneWindow])
   return (
     <g pointerEvents="none" aria-hidden="true">
       {save.lamps.map((hook) => (

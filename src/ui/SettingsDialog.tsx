@@ -1,13 +1,23 @@
 import { useTranslation } from './i18n'
-import { useState } from 'react'
+import { useId, useState } from 'react'
+import { MAX_VOLUME } from '../game/config/audio'
 import { MAX_PHASE_MINUTES, validMinutes } from '../game/config/daylight'
 import { useGameStore } from '../store/gameStore'
 import { GardenDialog } from './GardenDialog'
 
-export function DaylightSettingsDialog({ onClose }: { onClose: () => void }) {
+const volumeControls = [
+  { channel: 'musicVolume', label: 'Nhạc nền' },
+  { channel: 'effectsVolume', label: 'Hiệu ứng âm thanh' },
+] as const
+
+export function SettingsDialog({ onClose }: { onClose: () => void }) {
   const t = useTranslation()
+  const volumeId = useId()
   const language = useGameStore((state) => state.save.language)
   const setLanguage = useGameStore((state) => state.setLanguage)
+  const audio = useGameStore((state) => state.save.audio)
+  const muted = useGameStore((state) => state.save.audioMuted)
+  const setVolume = useGameStore((state) => state.setVolume)
   const saved = useGameStore((state) => state.save.daylight)
   const apply = useGameStore((state) => state.setDaylight)
   const [enabled, setEnabled] = useState(saved.enabled)
@@ -16,7 +26,7 @@ export function DaylightSettingsDialog({ onClose }: { onClose: () => void }) {
   return (
     <GardenDialog title={t('Cài đặt')} onClose={onClose}>
       <form
-        className="daylight-settings"
+        className="garden-settings"
         onSubmit={(event) => {
           event.preventDefault()
           const dayMinutes = Number(day),
@@ -42,6 +52,37 @@ export function DaylightSettingsDialog({ onClose }: { onClose: () => void }) {
             </option>
           </select>
         </label>
+        <fieldset className="audio-settings">
+          <legend>{t('Âm thanh')}</legend>
+          {volumeControls.map(({ channel, label }) => {
+            const id = `${volumeId}-${channel}`
+            const percent = `${audio[channel]}%`
+            return (
+              <div className="volume-control" key={channel}>
+                <label htmlFor={id}>{t(label)}</label>
+                <span aria-hidden="true">{percent}</span>
+                <input
+                  id={id}
+                  type="range"
+                  min={0}
+                  max={MAX_VOLUME}
+                  value={audio[channel]}
+                  aria-valuetext={percent}
+                  onChange={(event) =>
+                    setVolume(channel, event.currentTarget.valueAsNumber)
+                  }
+                />
+              </div>
+            )
+          })}
+          <p>
+            {muted
+              ? t(
+                  'Đang tắt tiếng. Dùng nút loa trên thanh điều khiển để bật lại.',
+                )
+              : t('Âm lượng được lưu ngay khi chỉnh.')}
+          </p>
+        </fieldset>
         <label className="cycle-toggle">
           <input
             type="checkbox"

@@ -52,7 +52,7 @@ Ngôn ngữ mặc định là Tiếng Việt. Chọn English hoặc Tiếng Vi�
 
 Trong Full, mở Cài đặt để chỉnh số phút ngày và đêm hoặc tắt chu kỳ. Bấm Lưu cài đặt để áp dụng cho Full và Compact. Khi tắt, ban công luôn sáng ban ngày.
 
-**Âm thanh** gồm nhạc nền và SFX tưới, thu hoạch, mua, bán. Tải khi cần và lưu tùy chọn tắt/bật tiếng. Hiện có nút lưu tùy chọn. Nhạc và SFX đi vào M8.
+**Âm thanh** gồm nhạc piano điện lặp nhẹ và tiếng tưới, thu hoạch, mua, bán. Nhạc bắt đầu sau tương tác đầu tiên và tiếp tục khi chuyển giữa Full và Compact. Trong Cài đặt, hai thanh Nhạc nền và Hiệu ứng âm thanh chỉnh từ 0–100% và lưu ngay khi thay đổi. Mặc định là 32% cho nhạc và 65% cho hiệu ứng. Tiếng chim dùng cùng mức hiệu ứng. Nút loa tắt hoặc bật cả hai mà vẫn giữ mức đã chọn.
 
 ## Chuyển động và sinh vật trên ban công
 

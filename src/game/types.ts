@@ -1,4 +1,5 @@
 import type { DaylightSettings } from './config/daylight'
+import type { AudioSettings } from './config/audio'
 import type {
   FLOOR_POT_IDS,
   POT_IDS,
@@ -38,5 +39,6 @@ export interface GameSave {
   pots: Record<(typeof FLOOR_POT_IDS)[number], Pot> &
     Partial<Record<(typeof HANGING_IDS)[number], Pot>>
   lamps: LampHook[]
+  audio: AudioSettings
   audioMuted: boolean
 }

@@ -1,4 +1,5 @@
 import { DEFAULT_DAYLIGHT, validMinutes } from '../game/config/daylight'
+import { DEFAULT_AUDIO, validVolume } from '../game/config/audio'
 import type { PersistStorage } from 'zustand/middleware'
 import {
   HANGING_IDS,
@@ -12,7 +13,7 @@ import type { GameSave, PlantedPot, PlantQuantities, Pot } from '../game/types'
 
 export const LEGACY_SAVE_KEY = 'balcony-garden-v1'
 export const SAVE_KEY = 'balcony-garden-save'
-export const SAVE_VERSION = 6
+export const SAVE_VERSION = 7
 
 export function createInitialSave(): GameSave {
   return {
@@ -24,6 +25,7 @@ export function createInitialSave(): GameSave {
     harvestCounts: {},
     unlockedPlantIds: [STARTER_PLANT],
     pots: { left: null, center: null, right: null },
+    audio: { ...DEFAULT_AUDIO },
     audioMuted: false,
   }
 }
@@ -90,6 +92,9 @@ function isGameSave(value: unknown): value is GameSave {
     Array.isArray(value.lamps) &&
     value.lamps.every((hook) => LAMP_HOOKS.some((id) => id === hook)) &&
     new Set(value.lamps).size === value.lamps.length &&
+    isRecord(value.audio) &&
+    validVolume(value.audio.musicVolume) &&
+    validVolume(value.audio.effectsVolume) &&
     typeof value.audioMuted === 'boolean'
   )
 }
@@ -100,31 +105,22 @@ export function readGameSave(value: unknown): GameSave {
 }
 
 export function migrateSave(saved: unknown, fromVersion: number): GameSave {
-  if (fromVersion === 5 && isRecord(saved))
-    return readGameSave({ ...saved, lamps: [] })
-  if (fromVersion === 4 && isRecord(saved))
-    return readGameSave({ ...saved, lamps: [], language: 'vi' })
-  if (fromVersion === 3 && isRecord(saved))
-    return readGameSave({
-      ...saved,
-      lamps: [],
-      language: 'vi',
-      daylight: DEFAULT_DAYLIGHT,
-    })
-  // V1 fields are preserved. A missing wetUntil means the plant starts dry.
   if (
-    (fromVersion === 1 || fromVersion === 2) &&
     isRecord(saved) &&
-    isRecord(saved.pots)
+    Number.isInteger(fromVersion) &&
+    fromVersion >= 1 &&
+    fromVersion <= 6
   ) {
-    const { left, center, right } = saved.pots
-    return readGameSave({
-      ...saved,
-      lamps: [],
-      language: 'vi',
-      daylight: DEFAULT_DAYLIGHT,
-      pots: { left, center, right },
-    })
+    const next = { ...saved, audio: { ...DEFAULT_AUDIO } }
+    if (fromVersion < 6) Object.assign(next, { lamps: [] })
+    if (fromVersion < 5) Object.assign(next, { language: 'vi' })
+    if (fromVersion < 4) Object.assign(next, { daylight: DEFAULT_DAYLIGHT })
+    if (fromVersion < 3 && isRecord(saved.pots)) {
+      // V1 and v2 only had floor pots. A missing wetUntil means a dry plant.
+      const { left, center, right } = saved.pots
+      Object.assign(next, { pots: { left, center, right } })
+    }
+    return readGameSave(next)
   }
   throw new Error(`Phiên bản save ${fromVersion} chưa được hỗ trợ.`)
 }

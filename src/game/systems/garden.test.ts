@@ -1,4 +1,5 @@
 import { DEFAULT_DAYLIGHT } from '../config/daylight'
+import { DEFAULT_AUDIO } from '../config/audio'
 import { describe, expect, it } from 'vitest'
 import {
   HANGING_POT_PRICE,
@@ -30,6 +31,7 @@ function fresh(): GameSave {
     daylight: DEFAULT_DAYLIGHT,
     language: 'vi',
     lamps: [],
+    audio: DEFAULT_AUDIO,
     audioMuted: false,
   }
 }

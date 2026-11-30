@@ -6,6 +6,8 @@
 
 ## Xong
 
+- M8 · Nhạc piano điện, tiếng tưới, thu hoạch, mua và bán. Cài đặt lưu riêng âm lượng nhạc và hiệu ứng trong save v7. Tiếng chim dùng mức hiệu ứng. Đã kiểm tra phát âm thanh, tắt tiếng chung, tải lại save v6 và chuyển Full/Compact trên bản build.
+
 - Phase 3 Tier 1 · Vẽ lại bình tưới, xẻng và icon Cửa hàng, dùng dấu tích và viền đậm cho dụng cụ đang chọn. Các nút và phản hồi nằm ngoài khung cảnh Full. Đã kiểm tra Full rộng 320 px với ba chậu treo và ba đèn, cùng luồng Compact 400 × 300 quay về Full.
 
 - Phase 3 Tier 2–3 · Cây đung đưa, bướm ghé, tiếng chim và đom đóm ở Full/Compact. Mở rộng đến ba chậu treo, mua đèn vào móc tự chọn; save v6 giữ vị trí.
@@ -30,7 +32,6 @@
 
 - M6 · Mở khóa vĩnh viễn bốn loài và hiển thị đủ các giai đoạn của mỗi loài.
 
-- M8 · Nhạc và hiệu ứng âm thanh.
 - M9 · Mua và đặt vật trang trí.
 
 ## Quyết định mới

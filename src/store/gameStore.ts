@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
+import { validVolume, type AudioChannel } from '../game/config/audio'
 import type { PlantId } from '../game/config/plants'
 import type { GameSave, PlantedPot, PotId, Tool } from '../game/types'
 import {
@@ -26,6 +27,7 @@ interface GameStore {
   setDaylight: (daylight: GameSave['daylight']) => void
   setLanguage: (language: GameSave['language']) => void
   setMuted: (muted: boolean) => void
+  setVolume: (channel: AudioChannel, volume: number) => void
   buyLamp: (hook: GameSave['lamps'][number]) => GardenResult
   buyPot: () => GardenResult
   buy: (id: PlantId) => GardenResult
@@ -58,6 +60,13 @@ export const useGameStore = create<GameStore>()(
           set(({ save }) => ({ save: { ...save, language } })),
         setMuted: (muted) =>
           set(({ save }) => ({ save: { ...save, audioMuted: muted } })),
+        setVolume: (channel, volume) => {
+          if (!validVolume(volume) || get().save.audio[channel] === volume)
+            return
+          set(({ save }) => ({
+            save: { ...save, audio: { ...save.audio, [channel]: volume } },
+          }))
+        },
         buyLamp: (hook) => commit(buyLamp(get().save, hook)),
         buyPot: () => commit(buyHangingPot(get().save)),
         buy: (id) => commit(buySeed(get().save, id)),

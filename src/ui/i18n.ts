@@ -21,6 +21,13 @@ const english = {
   'Chậu treo phải': 'Right hanging pot',
   'Đã mở {0}/3 chậu treo': '{0}/3 hanging pots unlocked',
   'Cài đặt': 'Settings',
+  'Âm thanh': 'Audio',
+  'Nhạc nền': 'Background music',
+  'Hiệu ứng âm thanh': 'Sound effects',
+  'Âm lượng được lưu ngay khi chỉnh.':
+    'Volume changes save as you adjust them.',
+  'Đang tắt tiếng. Dùng nút loa trên thanh điều khiển để bật lại.':
+    'Audio is muted. Use the speaker button to unmute.',
   'Ngôn ngữ': 'Language',
   'Chu kỳ ngày đêm': 'Day-night cycle',
   'Bình minh và hoàng hôn kéo dài 30 giây mỗi lần.':
