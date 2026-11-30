@@ -68,6 +68,8 @@ Bình minh và ban ngày, từ ba cây trưởng thành trở lên có một lư
 
 **Phase 4 Tier 1** thêm Hộp thư cạnh Túi đồ trong Full. Supabase Auth cấp ID khi mở Hộp thư lần đầu. PostgreSQL lưu lời mời và danh sách bạn bè. Người chơi tìm theo ID, gửi lời mời và chấp nhận hoặc từ chối lời mời đến. Cây, vàng và Túi đồ tiếp tục dùng save cục bộ. [Thiết lập và kiểm tra multiplayer](multiplayer.md)
 
+**Phase 4 Tier 2** chia Hộp thư thành Thông báo và Bạn bè. Thông báo hiển thị lời mời đến và đã gửi. Trong Bạn bè, người chơi tìm theo ID và có thể xóa một người bạn sau khi xác nhận. Quan hệ được xóa khỏi danh sách của cả hai.
+
 Bản web dùng Vite, TypeScript strict, React 19, Tailwind CSS 4 và scene SVG. Zustand lưu save có phiên bản vào localStorage. Adapter cửa sổ nổi dành cho Document PiP và wrapper âm thanh dùng Howler. Vitest, ESLint và Prettier dùng để kiểm tra và định dạng code.
 
 ## Quyết định còn mở

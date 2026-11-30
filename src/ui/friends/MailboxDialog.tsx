@@ -1,24 +1,90 @@
 import { useEffect, useId, useState } from 'react'
-import { normalizeFriendCode } from '../../multiplayer/friendsApi'
+import {
+  normalizeFriendCode,
+  type FriendEntry,
+} from '../../multiplayer/friendsApi'
 import { useFriendsStore } from '../../store/friendsStore'
 import { GardenDialog } from '../GardenDialog'
 import { useTranslation } from '../i18n'
 import './mailbox.css'
 
 const refreshInterval = 10_000
-const groups = [
-  { kind: 'incoming', title: 'Lời mời đến', empty: 'Chưa có lời mời đến.' },
-  { kind: 'outgoing', title: 'Lời mời đã gửi' },
-  { kind: 'friend', title: 'Bạn bè', empty: 'Chưa có bạn bè.' },
+const tabs = [
+  { id: 'notifications', label: 'Thông báo' },
+  { id: 'friends', label: 'Bạn bè' },
 ] as const
+type MailboxTab = (typeof tabs)[number]['id']
+
+function MailboxInvites({ entries }: { entries: FriendEntry[] }) {
+  const t = useTranslation()
+  const busy = useFriendsStore((state) => state.busy)
+  const respond = useFriendsStore((state) => state.respond)
+  const incoming = entries.filter(({ kind }) => kind === 'incoming')
+  const outgoing = entries.filter(({ kind }) => kind === 'outgoing')
+
+  return (
+    <div className="mailbox-lists">
+      <section className="mailbox-list">
+        <h3>{t('Lời mời đến')}</h3>
+        {incoming.length ? (
+          <ul>
+            {incoming.map(({ id, code }) => (
+              <li key={id}>
+                <code>{code}</code>
+                <div className="mailbox-reply">
+                  <button
+                    className="trade-button"
+                    type="button"
+                    aria-label={t('Chấp nhận lời mời của {0}', code)}
+                    disabled={busy !== null}
+                    onClick={() => void respond(id, true)}
+                  >
+                    {t('Chấp nhận')}
+                  </button>
+                  <button
+                    className="trade-button mailbox-neutral"
+                    type="button"
+                    aria-label={t('Từ chối lời mời của {0}', code)}
+                    disabled={busy !== null}
+                    onClick={() => void respond(id, false)}
+                  >
+                    {t('Từ chối')}
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mailbox-empty">{t('Chưa có lời mời đến.')}</p>
+        )}
+      </section>
+      {outgoing.length > 0 && (
+        <section className="mailbox-list">
+          <h3>{t('Lời mời đã gửi')}</h3>
+          <ul>
+            {outgoing.map(({ id, code }) => (
+              <li key={id}>
+                <code>{code}</code>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  )
+}
 
 export function MailboxDialog({ onClose }: { onClose: () => void }) {
   const t = useTranslation()
   const searchId = useId()
-  const { mailbox, match, busy, error, refresh, find, send, respond } =
+  const tabsId = useId()
+  const { mailbox, match, busy, error, refresh, find, send, remove } =
     useFriendsStore()
+  const [activeTab, setActiveTab] = useState<MailboxTab>('notifications')
   const [query, setQuery] = useState('')
   const [copyState, setCopyState] = useState<'copied' | 'failed' | null>(null)
+  const [confirming, setConfirming] = useState<string | null>(null)
+  const [removedCode, setRemovedCode] = useState<string | null>(null)
 
   useEffect(() => {
     void refresh()
@@ -63,6 +129,23 @@ export function MailboxDialog({ onClose }: { onClose: () => void }) {
   }
   const visibleMatch = match?.code === normalizeFriendCode(query) ? match : null
   const disabled = busy !== null
+  const friends = mailbox?.entries.filter(({ kind }) => kind === 'friend') ?? []
+  const incomingCount =
+    mailbox?.entries.filter(({ kind }) => kind === 'incoming').length ?? 0
+
+  function selectTab(tab: MailboxTab) {
+    setActiveTab(tab)
+    setConfirming(null)
+    setRemovedCode(null)
+  }
+
+  async function confirmRemoval({ id, code }: FriendEntry) {
+    if (!(await remove(id))) return
+    setConfirming((current) => (current === id ? null : current))
+    setRemovedCode(code)
+    const friendsTab = document.getElementById(`${tabsId}-friends`)
+    if (friendsTab?.getAttribute('aria-selected') === 'true') friendsTab.focus()
+  }
 
   return (
     <GardenDialog
@@ -107,112 +190,197 @@ export function MailboxDialog({ onClose }: { onClose: () => void }) {
                 </p>
               )}
             </section>
-            <form
-              className="mailbox-search"
-              onSubmit={(event) => {
-                event.preventDefault()
-                void find(query)
-              }}
-            >
-              <label htmlFor={searchId}>{t('Tìm bạn theo ID')}</label>
-              <div className="mailbox-search-controls">
-                <input
-                  id={searchId}
-                  value={query}
-                  autoCapitalize="characters"
-                  autoComplete="off"
-                  spellCheck={false}
-                  maxLength={32}
-                  onChange={(event) => setQuery(event.currentTarget.value)}
-                />
-                <button
-                  className="trade-button"
-                  type="submit"
-                  disabled={disabled || !query.trim()}
-                >
-                  {t('Tìm')}
-                </button>
+            <div className="mailbox-navigation">
+              <div
+                className="mailbox-tabs"
+                role="tablist"
+                aria-label={t('Hộp thư')}
+              >
+                {tabs.map(({ id, label }) => (
+                  <button
+                    key={id}
+                    id={`${tabsId}-${id}`}
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === id}
+                    aria-controls={`${tabsId}-${id}-panel`}
+                    aria-label={
+                      id === 'notifications' && incomingCount
+                        ? t('Thông báo, {0} lời mời đến', incomingCount)
+                        : undefined
+                    }
+                    tabIndex={activeTab === id ? 0 : -1}
+                    onClick={() => selectTab(id)}
+                    onKeyDown={(event) => {
+                      let next: MailboxTab
+                      if (event.key === 'Home') next = 'notifications'
+                      else if (event.key === 'End') next = 'friends'
+                      else if (
+                        event.key === 'ArrowLeft' ||
+                        event.key === 'ArrowRight'
+                      ) {
+                        next =
+                          id === 'notifications' ? 'friends' : 'notifications'
+                      } else return
+                      event.preventDefault()
+                      selectTab(next)
+                      document.getElementById(`${tabsId}-${next}`)?.focus()
+                    }}
+                  >
+                    {t(label)}
+                    {id === 'notifications' && incomingCount > 0 && (
+                      <span className="mailbox-tab-count" aria-hidden="true">
+                        {incomingCount}
+                      </span>
+                    )}
+                  </button>
+                ))}
               </div>
-              {visibleMatch && (
-                <div className="mailbox-match">
-                  <p role="status">{matchLabels[visibleMatch.kind]}</p>
-                  {visibleMatch.kind === 'available' && (
-                    <button
-                      className="trade-button"
-                      type="button"
-                      disabled={disabled}
-                      onClick={() => void send(visibleMatch.code)}
-                    >
-                      {t('Gửi lời mời')}
-                    </button>
-                  )}
+              <button
+                className="trade-button mailbox-refresh"
+                type="button"
+                onClick={() => void refresh()}
+                disabled={disabled}
+              >
+                {t('Làm mới')}
+              </button>
+            </div>
+            <section
+              id={`${tabsId}-notifications-panel`}
+              role="tabpanel"
+              aria-labelledby={`${tabsId}-notifications`}
+              hidden={activeTab !== 'notifications'}
+              tabIndex={0}
+            >
+              <MailboxInvites entries={mailbox.entries} />
+            </section>
+            <section
+              className="mailbox-friends-panel"
+              id={`${tabsId}-friends-panel`}
+              role="tabpanel"
+              aria-labelledby={`${tabsId}-friends`}
+              hidden={activeTab !== 'friends'}
+            >
+              <form
+                className="mailbox-search"
+                onSubmit={(event) => {
+                  event.preventDefault()
+                  void find(query)
+                }}
+              >
+                <label htmlFor={searchId}>{t('Tìm bạn theo ID')}</label>
+                <div className="mailbox-search-controls">
+                  <input
+                    id={searchId}
+                    value={query}
+                    autoCapitalize="characters"
+                    autoComplete="off"
+                    spellCheck={false}
+                    maxLength={32}
+                    onChange={(event) => setQuery(event.currentTarget.value)}
+                  />
+                  <button
+                    className="trade-button"
+                    type="submit"
+                    disabled={disabled || !query.trim()}
+                  >
+                    {t('Tìm')}
+                  </button>
                 </div>
-              )}
-            </form>
-            <div className="mailbox-lists">
-              {groups.map((group) => {
-                const entries = mailbox.entries.filter(
-                  ({ kind }) => kind === group.kind,
-                )
-                if (!entries.length && !('empty' in group)) return null
-                return (
-                  <section className="mailbox-list" key={group.kind}>
-                    <div className="mailbox-list-heading">
-                      <h3>{t(group.title)}</h3>
-                      {group.kind === 'incoming' && (
-                        <button
-                          className="trade-button"
-                          type="button"
-                          onClick={() => void refresh()}
-                          disabled={disabled}
-                        >
-                          {t('Làm mới')}
-                        </button>
-                      )}
-                    </div>
-                    {entries.length ? (
-                      <ul>
-                        {entries.map((entry) => (
-                          <li key={entry.id}>
-                            <code>{entry.code}</code>
-                            {entry.kind === 'incoming' && (
+                {visibleMatch && (
+                  <div className="mailbox-match">
+                    <p role="status">{matchLabels[visibleMatch.kind]}</p>
+                    {visibleMatch.kind === 'available' && (
+                      <button
+                        className="trade-button"
+                        type="button"
+                        disabled={disabled}
+                        onClick={() => void send(visibleMatch.code)}
+                      >
+                        {t('Gửi lời mời')}
+                      </button>
+                    )}
+                  </div>
+                )}
+              </form>
+              <section className="mailbox-list">
+                <h3>{t('Danh sách bạn bè')}</h3>
+                {removedCode && (
+                  <p className="mailbox-empty" role="status">
+                    {t('Đã xóa bạn {0}.', removedCode)}
+                  </p>
+                )}
+                {friends.length ? (
+                  <ul>
+                    {friends.map((entry) => {
+                      const triggerId = `${tabsId}-remove-${entry.id}`
+                      const expanded = confirming === entry.id
+                      return (
+                        <li key={entry.id}>
+                          <code>{entry.code}</code>
+                          <button
+                            id={triggerId}
+                            className="trade-button mailbox-remove"
+                            type="button"
+                            aria-label={t('Xóa bạn {0}', entry.code)}
+                            aria-expanded={expanded}
+                            aria-controls={
+                              expanded ? `${triggerId}-confirm` : undefined
+                            }
+                            disabled={disabled}
+                            onClick={() => {
+                              setRemovedCode(null)
+                              setConfirming(expanded ? null : entry.id)
+                            }}
+                          >
+                            {t('Xóa bạn')}
+                          </button>
+                          {expanded && (
+                            <div
+                              id={`${triggerId}-confirm`}
+                              className="mailbox-confirm"
+                              role="group"
+                              aria-labelledby={`${triggerId}-description`}
+                            >
+                              <p id={`${triggerId}-description`}>
+                                {t(
+                                  'Bạn và {0} sẽ bị xóa khỏi danh sách bạn bè của nhau.',
+                                  entry.code,
+                                )}
+                              </p>
                               <div className="mailbox-reply">
                                 <button
-                                  className="trade-button"
+                                  autoFocus
+                                  className="trade-button mailbox-neutral"
                                   type="button"
-                                  aria-label={t(
-                                    'Chấp nhận lời mời của {0}',
-                                    entry.code,
-                                  )}
-                                  disabled={disabled}
-                                  onClick={() => void respond(entry.id, true)}
+                                  disabled={busy === 'remove'}
+                                  onClick={() => {
+                                    setConfirming(null)
+                                    document.getElementById(triggerId)?.focus()
+                                  }}
                                 >
-                                  {t('Chấp nhận')}
+                                  {t('Hủy')}
                                 </button>
                                 <button
-                                  className="trade-button"
+                                  className="trade-button mailbox-remove"
                                   type="button"
-                                  aria-label={t(
-                                    'Từ chối lời mời của {0}',
-                                    entry.code,
-                                  )}
                                   disabled={disabled}
-                                  onClick={() => void respond(entry.id, false)}
+                                  onClick={() => void confirmRemoval(entry)}
                                 >
-                                  {t('Từ chối')}
+                                  {t('Xác nhận xóa')}
                                 </button>
                               </div>
-                            )}
-                          </li>
-                        ))}
-                      </ul>
-                    ) : 'empty' in group ? (
-                      <p className="mailbox-empty">{t(group.empty)}</p>
-                    ) : null}
-                  </section>
-                )
-              })}
-            </div>
+                            </div>
+                          )}
+                        </li>
+                      )
+                    })}
+                  </ul>
+                ) : (
+                  <p className="mailbox-empty">{t('Chưa có bạn bè.')}</p>
+                )}
+              </section>
+            </section>
           </>
         )}
       </div>

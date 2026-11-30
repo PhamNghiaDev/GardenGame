@@ -4,13 +4,14 @@ import {
   friendsConfigured,
   normalizeFriendCode,
   readMailbox,
+  removeFriend,
   respondToInvite,
   sendInvite,
   type LookupKind,
   type Mailbox,
 } from '../multiplayer/friendsApi'
 
-type Action = 'refresh' | 'find' | 'send' | 'respond'
+type Action = 'refresh' | 'find' | 'send' | 'respond' | 'remove'
 type FriendError = 'not-configured' | 'bad-code' | 'connection'
 
 interface FriendsStore {
@@ -18,10 +19,11 @@ interface FriendsStore {
   match: { code: string; kind: LookupKind } | null
   busy: Action | null
   error: FriendError | null
-  refresh: (quiet?: boolean) => Promise<void>
-  find: (code: string) => Promise<void>
-  send: (code: string) => Promise<void>
-  respond: (id: string, accept: boolean) => Promise<void>
+  refresh: (quiet?: boolean) => Promise<boolean>
+  find: (code: string) => Promise<boolean>
+  send: (code: string) => Promise<boolean>
+  respond: (id: string, accept: boolean) => Promise<boolean>
+  remove: (id: string) => Promise<boolean>
 }
 
 export const useFriendsStore = create<FriendsStore>((set, get) => {
@@ -34,23 +36,27 @@ export const useFriendsStore = create<FriendsStore>((set, get) => {
     const entry = mailbox.entries.find(({ code }) => code === match.code)
     const kind =
       entry?.kind ??
-      (match.kind === 'incoming' || match.kind === 'outgoing'
+      (match.kind === 'incoming' ||
+      match.kind === 'outgoing' ||
+      match.kind === 'friend'
         ? 'available'
         : match.kind)
     set({ mailbox, match: { ...match, kind } })
   }
 
   async function run(action: Action, work: () => Promise<void>, quiet = false) {
-    if (get().busy) return
+    if (get().busy) return false
     if (!friendsConfigured) {
       set({ error: 'not-configured' })
-      return
+      return false
     }
     set({ busy: action, ...(quiet ? {} : { error: null }) })
     try {
       await work()
+      return true
     } catch {
       set({ error: 'connection' })
+      return false
     } finally {
       set({ busy: null })
     }
@@ -89,6 +95,17 @@ export const useFriendsStore = create<FriendsStore>((set, get) => {
       run('respond', async () => {
         await respondToInvite(id, accept)
         updateMailbox(await readMailbox())
+      }),
+    remove: (id) =>
+      run('remove', async () => {
+        await removeFriend(id)
+        const mailbox = get().mailbox
+        if (mailbox) {
+          updateMailbox({
+            ...mailbox,
+            entries: mailbox.entries.filter((entry) => entry.id !== id),
+          })
+        }
       }),
   }
 })

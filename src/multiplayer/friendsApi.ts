@@ -86,3 +86,7 @@ export function respondToInvite(id: string, accept: boolean) {
     accept_invite: accept,
   })
 }
+
+export function removeFriend(id: string) {
+  return rpc<null>('remove_garden_friend', { friendship_id: id })
+}

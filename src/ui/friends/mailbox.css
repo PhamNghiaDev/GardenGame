@@ -5,7 +5,9 @@
 
 .mailbox-content,
 .mailbox-search,
-.mailbox-lists {
+.mailbox-lists,
+.mailbox-friends-panel,
+.mailbox-confirm {
   display: grid;
   gap: 0.75rem;
 }
@@ -55,7 +57,6 @@
 
 .mailbox-search-controls,
 .mailbox-match,
-.mailbox-list-heading,
 .mailbox-list li,
 .mailbox-reply {
   display: flex;
@@ -79,7 +80,6 @@
   font-size: 0.87rem;
 }
 
-.mailbox-list-heading,
 .mailbox-list li,
 .mailbox-match {
   justify-content: space-between;
@@ -104,12 +104,79 @@
   background: var(--color-garden-inventory-item);
 }
 
-.mailbox-reply button:last-child {
+.mailbox-content .mailbox-neutral {
+  background: var(--color-garden-paper);
+  border-color: var(--color-garden-paper-edge);
+}
+
+.mailbox-content .mailbox-refresh {
   background: var(--color-garden-paper);
 }
 
-.mailbox-list-heading button {
-  background: var(--color-garden-paper);
+.mailbox-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+}
+
+.mailbox-tabs {
+  display: flex;
+  gap: 0.2rem;
+  padding: 0.2rem;
+  border: 1px solid var(--color-garden-paper-edge);
+  border-radius: 0.85rem;
+}
+
+.mailbox-tabs button {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.25rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 0.65rem;
+  font-size: 0.87rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mailbox-tabs button[aria-selected='true'] {
+  background: var(--color-garden-sage);
+  color: var(--color-tool-green-ink);
+}
+
+.mailbox-tabs button:focus-visible {
+  outline: 2px solid var(--color-tool-green-ink);
+  outline-offset: 1px;
+}
+
+.mailbox-tab-count {
+  min-width: 1.2em;
+  padding-inline: 0.24em;
+  border-radius: 1em;
+  background: var(--color-tool-green-ink);
+  color: var(--color-garden-paper);
+  text-align: center;
+  font-size: 0.75rem;
+}
+
+.mailbox-content .mailbox-remove {
+  border-color: var(--color-garden-exit-edge);
+  background: var(--color-garden-exit);
+}
+
+.mailbox-confirm {
+  flex-basis: 100%;
+  gap: 0.5rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--color-garden-paper-edge);
+  font-size: 0.9rem;
+}
+
+.mailbox-confirm .mailbox-reply {
+  flex-wrap: wrap;
+  justify-content: flex-end;
 }
 
 .mailbox-error {

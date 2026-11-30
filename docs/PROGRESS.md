@@ -6,6 +6,8 @@
 
 ## Xong
 
+- Phase 4 Tier 2 · Hộp thư có tab Thông báo cho lời mời đến và đã gửi, tab Bạn bè cho tìm theo ID và xóa bạn có xác nhận. Migration đã áp dụng lên GardenGame Cloud. Hai phiên độc lập nhận đúng danh sách sau khi xóa và tải lại. Tiến độ vườn được giữ.
+
 - Phase 4 Tier 1 · Hộp thư tạo ID, tìm người chơi, gửi và phản hồi lời mời qua Supabase. Đã áp dụng migration lên GardenGame Cloud và kiểm tra hai phiên độc lập trên cả local lẫn cloud. Kiểm tra đã bao gồm quyền truy cập, tải lại và giữ save vườn. [Thiết lập multiplayer](multiplayer.md)
 
 - Phase 2 Tier 2 · Chơi lại từ đầu trong Cài đặt. Xác nhận trước khi đưa vườn và tùy chọn về mặc định. Đã kiểm tra Hủy, lỗi ghi dữ liệu, tải lại và đồng bộ với một tab Compact đang mở.
