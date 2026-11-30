@@ -6,6 +6,8 @@
 
 ## Xong
 
+- Phase Dynamic Tier 1 · Shop có tab Trang trí cho đèn hoa chuông và rèm vải xanh ở cửa sổ trái. Rèm giá 120 vàng, xem trước được, tháo và lắp lại miễn phí. Save v10 giữ trạng thái rèm và tiến độ v9. Đã kiểm tra mua, tải lại, tiếng Việt và English ở Full, màn hình rộng 320 px và Compact. Migration đã chạy trên GardenGame Cloud. Hai phiên thử nghiệm xác nhận khách thấy rèm thay đổi ở vườn bạn mà không đổi save của mình.
+
 - Làm mới Hộp thư theo phong cách bưu thiếp. Thông báo có số lời mời và quà đang chờ. Tìm bạn báo lỗi ngay dưới ô ID, danh sách ưu tiên Ghé chơi và vẫn xác nhận khi xóa bạn. Đã kiểm tra Tiếng Việt và English ở Full, màn hình rộng 320 px và Compact.
 
 - Phase 4 Tier 4 · Ghé ban công bạn bè ở Full, Compact và cửa sổ nổi. Supabase chỉ chia sẻ cảnh vườn cho bạn bè đã chấp nhận. Đã thử hai phiên trên GardenGame Cloud, gồm ghé qua lại, cập nhật cây sau khi chủ vườn thu hoạch, thu hồi quyền khi xóa bạn và giữ tiến độ khi về nhà.
@@ -46,7 +48,7 @@
 
 - M6 · Mở khóa vĩnh viễn bốn loài và hiển thị đủ các giai đoạn của mỗi loài.
 
-- M9 · Mua và đặt vật trang trí.
+- M9 · Mở rộng tab Trang trí với thêm nội thất và bộ nền sau khi chốt mẫu và cách đặt.
 
 ## Quyết định mới
 

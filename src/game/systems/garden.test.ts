@@ -3,6 +3,7 @@ import { DEFAULT_AUDIO } from '../config/audio'
 import { DEFAULT_RESOLUTION } from '../config/display'
 import { describe, expect, it } from 'vitest'
 import {
+  CURTAIN_PRICE,
   HANGING_POT_PRICE,
   STARTER_PLANT,
   STARTING_COINS,
@@ -10,10 +11,12 @@ import {
 import { PLANTS } from '../config/plants'
 import type { GameSave } from '../types'
 import {
+  buyCurtain,
   buyLamp,
   buyHangingPot,
   buySeed,
   sellFlower,
+  setCurtainInstalled,
   uprootPlant,
   usePot,
 } from './garden'
@@ -33,6 +36,7 @@ function fresh(): GameSave {
     language: 'vi',
     resolution: DEFAULT_RESOLUTION,
     lamps: [],
+    curtain: 'not-owned',
     audio: DEFAULT_AUDIO,
     audioMuted: false,
   }
@@ -45,6 +49,28 @@ function changed(result: GardenResult): GameSave {
 }
 
 describe('garden transactions', () => {
+  it('buys and installs the curtain once, then stores and reinstalls it for free', () => {
+    const start = { ...fresh(), coins: CURTAIN_PRICE }
+    const purchase = buyCurtain(start)
+    expect(purchase.kind).toBe('bought-curtain')
+    const installed = changed(purchase)
+    expect(installed).toEqual({ ...start, coins: 0, curtain: 'installed' })
+    expect(buyCurtain(installed).kind).toBe('curtain-owned')
+
+    const stored = changed(setCurtainInstalled(installed, false))
+    expect(stored).toEqual({ ...installed, curtain: 'stored' })
+    expect(buyCurtain(stored).kind).toBe('curtain-owned')
+    expect(changed(setCurtainInstalled(stored, false))).toBe(stored)
+    expect(changed(setCurtainInstalled(stored, true))).toEqual(installed)
+  })
+
+  it('rejects curtain purchases without enough gold and installs without ownership', () => {
+    const start = { ...fresh(), coins: CURTAIN_PRICE - 1 }
+    expect(buyCurtain(start).kind).toBe('low-coins')
+    expect(setCurtainInstalled(start, true).kind).toBe('curtain-not-owned')
+    expect(setCurtainInstalled(start, false).kind).toBe('curtain-not-owned')
+  })
+
   it('buys, plants, waits, harvests and sells one Rosie without changing other pots', () => {
     const start = fresh()
     const bought = changed(buySeed(start, 'rosie'))

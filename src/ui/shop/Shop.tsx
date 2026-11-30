@@ -2,6 +2,7 @@ import { useTranslation } from '../i18n'
 import { useState } from 'react'
 import './shop.css'
 import type { ReactNode } from 'react'
+import { DecorIcon } from '../../art/CurtainArtwork'
 import { CoinIcon } from '../../art/GardenIcons'
 import rosieFlower from '../../art/assets/rosie/harvest.png'
 import { PLANT_IDS, PLANTS } from '../../game/config/plants'
@@ -13,14 +14,10 @@ import rosiePlant from '../../art/assets/rosie/stage-3.png'
 import { PothosArtwork } from '../../art/PothosArtwork'
 import { isSeedUnlocked } from '../../game/systems/garden'
 import potArt from '../../art/assets/scene/pot.png'
-import nightBackdrop from '../../art/assets/scene/background-night.png'
-import { HangingLantern, hookX } from '../../art/HangingLantern'
-import { Lantern } from '../../art/Lantern'
+import { DecorationsShop } from './DecorationsShop'
 import {
   HANGING_POT_PRICE,
   HANGING_IDS,
-  LAMP_PRICE,
-  LAMP_HOOKS,
   type LampHook,
 } from '../../game/config/economy'
 
@@ -64,8 +61,11 @@ function PlantDisplay({ id }: { id: PlantId }) {
 }
 
 interface ShopProps {
+  now: number
   notice: string
   onBuyLamp: (hook: LampHook) => void
+  onBuyCurtain: () => void
+  onInstallCurtain: (installed: boolean) => void
   onBuyPot: () => void
   onClose: () => void
   onBuy: (id: PlantId) => void
@@ -73,23 +73,20 @@ interface ShopProps {
 }
 
 export function Shop({
+  now,
   notice,
   onClose,
   onBuyPot,
   onBuyLamp,
+  onBuyCurtain,
+  onInstallCurtain,
   onBuy,
   onSell,
 }: ShopProps) {
   const t = useTranslation()
   const [tab, setTab] = useState<'buy' | 'sell'>('buy')
-  const [category, setCategory] = useState<'seed' | 'pot' | 'lamp'>('seed')
+  const [category, setCategory] = useState<'seed' | 'pot' | 'decor'>('seed')
   const save = useGameStore((state) => state.save)
-  const [hook, setHook] = useState<LampHook | null>(null)
-  const hookLabels = {
-    left: 'Móc trái',
-    center: 'Móc giữa',
-    right: 'Móc phải',
-  } as const
   const potCount = HANGING_IDS.filter(
     (id) => save.pots[id] !== undefined,
   ).length
@@ -152,79 +149,22 @@ export function Shop({
             </button>
             <button
               type="button"
-              aria-pressed={category === 'lamp'}
-              onClick={() => setCategory('lamp')}
+              aria-pressed={category === 'decor'}
+              onClick={() => setCategory('decor')}
             >
-              <Lantern lit={false} />
-              {t('Đèn ban công')}
+              <DecorIcon />
+              {t('Trang trí')}
             </button>
           </div>
         )}
-        {tab === 'buy' && category === 'lamp' ? (
-          <section className="lantern-shop">
-            <h3>{t('Chọn móc treo')}</h3>
-            <svg
-              className="market-lantern-preview"
-              viewBox="0 195 1920 480"
-              role="img"
-              aria-label={t('Xem trước vị trí đèn trên ban công')}
-            >
-              <image
-                href={nightBackdrop}
-                width="1920"
-                height="1440"
-                preserveAspectRatio="none"
-              />
-              {LAMP_HOOKS.map((id) =>
-                save.lamps.includes(id) || hook === id ? (
-                  <HangingLantern key={id} hook={id} lit />
-                ) : (
-                  <path
-                    key={id}
-                    d={`M${hookX[id]} 195v158q0 22 15 12`}
-                    fill="none"
-                    stroke="var(--color-garden-ink)"
-                    strokeWidth="6"
-                    strokeLinecap="round"
-                  />
-                ),
-              )}
-            </svg>
-            <div className="lamp-hooks">
-              {LAMP_HOOKS.map((id) => (
-                <button
-                  type="button"
-                  key={id}
-                  aria-pressed={hook === id}
-                  disabled={save.lamps.includes(id)}
-                  onClick={() => setHook(id)}
-                >
-                  <span>{t(hookLabels[id])}</span>
-                  {save.lamps.includes(id) && <small>{t('Đã sở hữu')}</small>}
-                </button>
-              ))}
-            </div>
-            <div className="market-lamp-purchase">
-              {save.lamps.length === LAMP_HOOKS.length ? (
-                <span>{t('Đã treo đủ ba đèn.')}</span>
-              ) : save.coins < LAMP_PRICE ? (
-                <span>{t('Chưa đủ vàng.')}</span>
-              ) : null}
-              <button
-                className="trade-button"
-                type="button"
-                disabled={
-                  !hook || save.lamps.includes(hook) || save.coins < LAMP_PRICE
-                }
-                onClick={() => {
-                  if (hook) onBuyLamp(hook)
-                }}
-              >
-                {t('Mua và treo đèn')} <CoinIcon />
-                {LAMP_PRICE}
-              </button>
-            </div>
-          </section>
+        {tab === 'buy' && category === 'decor' ? (
+          <DecorationsShop
+            save={save}
+            now={now}
+            onBuyLamp={onBuyLamp}
+            onBuyCurtain={onBuyCurtain}
+            onInstallCurtain={onInstallCurtain}
+          />
         ) : tab === 'buy' && category === 'pot' ? (
           <ul className="market-grid">
             <ProductCard

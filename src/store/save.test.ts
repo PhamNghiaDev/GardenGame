@@ -159,6 +159,7 @@ it('upgrades v3 without losing hanging plants and round-trips disabled custom li
   expect(migrated).toEqual({
     ...v3,
     lamps: [],
+    curtain: 'not-owned',
     audio: DEFAULT_AUDIO,
     resolution: DEFAULT_RESOLUTION,
     language: 'vi',
@@ -195,6 +196,7 @@ it('defaults a v4 garden to Vietnamese and restores English without changing pro
   const migrated = {
     ...v4,
     lamps: [],
+    curtain: 'not-owned',
     language: 'vi',
     audio: DEFAULT_AUDIO,
     resolution: DEFAULT_RESOLUTION,
@@ -343,6 +345,40 @@ it('restores a pending gift with its operation ID', () => {
       giftTransfer: { ...pending.giftTransfer, potId: 'hanging' },
     }),
   ).toThrow()
+})
+
+it('migrates a v9 garden and pending gift without changing its plants, lamps, gold, or settings', () => {
+  const { curtain, ...defaults } = createInitialSave()
+  const operationId = '10000000-0000-4000-8000-000000000001'
+  const v9 = {
+    ...defaults,
+    lamps: ['center', 'right'],
+    coins: 462,
+    language: 'en',
+    resolution: 640,
+    harvestCounts: { rosie: 4 },
+    pots: {
+      ...defaults.pots,
+      hanging: { plantId: 'pothos', plantedAt: now },
+    },
+    giftRevision: operationId,
+    giftTransfer: {
+      kind: 'claim',
+      operationId,
+      accountCode: 'AAAAAAAAAAAA',
+      giftId: '20000000-0000-4000-8000-000000000001',
+      plantId: 'pothos',
+      potId: null,
+    },
+  }
+  const migrated = migrateSave(v9, 9)
+  expect(curtain).toBe('not-owned')
+  expect(migrated).toEqual({ ...v9, curtain })
+  for (const state of ['installed', 'stored']) {
+    const saved = { ...migrated, curtain: state }
+    expect(readGameSave(JSON.parse(JSON.stringify(saved)))).toEqual(saved)
+  }
+  expect(() => readGameSave({ ...migrated, curtain: 'unknown' })).toThrow()
 })
 
 it('keeps a gift reservation when a stale tab tries to save', () => {

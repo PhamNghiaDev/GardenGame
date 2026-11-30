@@ -29,6 +29,7 @@ export type Pot = PlantedPot | null
 export type PlantQuantities = Partial<Record<PlantId, number>>
 
 export type Language = 'vi' | 'en'
+export type CurtainState = 'not-owned' | 'stored' | 'installed'
 
 export type GiftTransfer = {
   operationId: string
@@ -50,6 +51,7 @@ export interface GameSave {
   pots: Record<(typeof FLOOR_POT_IDS)[number], Pot> &
     Partial<Record<(typeof HANGING_IDS)[number], Pot>>
   lamps: LampHook[]
+  curtain: CurtainState
   audio: AudioSettings
   audioMuted: boolean
   giftTransfer?: GiftTransfer

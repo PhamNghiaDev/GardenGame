@@ -57,6 +57,7 @@ export function startGardenPreviewSync() {
     if (
       save.pots !== previous.save.pots ||
       save.lamps !== previous.save.lamps ||
+      save.curtain !== previous.save.curtain ||
       save.daylight !== previous.save.daylight
     )
       schedule()

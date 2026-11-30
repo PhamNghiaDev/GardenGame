@@ -12,6 +12,7 @@ export function isHanging(
   return HANGING_IDS.some((slot) => slot === id)
 }
 export const LAMP_PRICE = 40
+export const CURTAIN_PRICE = 120
 export function canPlantInPot(
   plantId: PlantId,
   potId: (typeof POT_IDS)[number],

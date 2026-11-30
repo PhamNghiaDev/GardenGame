@@ -16,7 +16,7 @@ import type { GameSave, PlantedPot, PlantQuantities, Pot } from '../game/types'
 
 export const LEGACY_SAVE_KEY = 'balcony-garden-v1'
 export const SAVE_KEY = 'balcony-garden-save'
-export const SAVE_VERSION = 9
+export const SAVE_VERSION = 10
 
 export function createInitialSave(): GameSave {
   return {
@@ -24,6 +24,7 @@ export function createInitialSave(): GameSave {
     language: 'vi',
     resolution: DEFAULT_RESOLUTION,
     lamps: [],
+    curtain: 'not-owned',
     coins: STARTING_COINS,
     seedCounts: {},
     harvestCounts: {},
@@ -181,6 +182,9 @@ function isGameSave(value: unknown): value is GameSave {
     Array.isArray(value.lamps) &&
     value.lamps.every((hook) => LAMP_HOOKS.some((id) => id === hook)) &&
     new Set(value.lamps).size === value.lamps.length &&
+    (value.curtain === 'not-owned' ||
+      value.curtain === 'stored' ||
+      value.curtain === 'installed') &&
     isRecord(value.audio) &&
     validVolume(value.audio.musicVolume) &&
     validVolume(value.audio.effectsVolume) &&
@@ -201,6 +205,7 @@ export function migrateSave(saved: unknown, fromVersion: number): GameSave {
     fromVersion < SAVE_VERSION
   ) {
     const next = { ...saved }
+    if (fromVersion < 10) Object.assign(next, { curtain: 'not-owned' })
     if (fromVersion < 8) Object.assign(next, { resolution: DEFAULT_RESOLUTION })
     if (fromVersion < 7) Object.assign(next, { audio: { ...DEFAULT_AUDIO } })
     if (fromVersion < 6) Object.assign(next, { lamps: [] })

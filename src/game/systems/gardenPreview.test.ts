@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { getPlantStage } from './growth'
-import { makeGardenPreview } from './gardenPreview'
+import { curtainStyle, makeGardenPreview } from './gardenPreview'
 
 describe('garden previews', () => {
   const garden = {
@@ -30,6 +30,7 @@ describe('garden previews', () => {
     coins: 247,
     seedCounts: { pothos: 3 },
     audioMuted: true,
+    curtain: 'not-owned',
   } as const
 
   it('copies the visible layout and omits inventory, preferences, and unknown nested fields', () => {
@@ -48,6 +49,7 @@ describe('garden previews', () => {
       },
       lamps: ['center'],
       daylight: { enabled: false, dayMinutes: 15, nightMinutes: 10 },
+      curtain: null,
     })
     expect(preview.pots.hangingLeft).toBeUndefined()
     expect(preview.pots).not.toBe(garden.pots)
@@ -61,5 +63,15 @@ describe('garden previews', () => {
       )
     }
     expect(getPlantStage(preview.pots.left, 80_000)).toBe('mature')
+  })
+
+  it('shares only the installed curtain and removes it from the view when stored', () => {
+    const save = { ...garden, lamps: [...garden.lamps] }
+    expect(makeGardenPreview({ ...save, curtain: 'installed' }).curtain).toBe(
+      curtainStyle,
+    )
+    expect(makeGardenPreview({ ...save, curtain: 'stored' })).toEqual(
+      makeGardenPreview({ ...save, curtain: 'not-owned' }),
+    )
   })
 })

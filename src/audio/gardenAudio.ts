@@ -22,6 +22,7 @@ const effectByResult: Partial<Record<GardenResult['kind'], Effect>> = {
   bought: 'buy',
   'bought-pot': 'buy',
   'bought-lamp': 'buy',
+  'bought-curtain': 'buy',
   sold: 'sell',
 }
 const effects = new Map<Effect, Howl>()

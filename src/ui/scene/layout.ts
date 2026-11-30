@@ -4,6 +4,7 @@ import type { PotId } from '../../game/types'
 // Original coordinates in the 1920 × 1440 scene from docs/prototype/ver2.2.html.
 export const stageWidth = 1920
 export const stageHeight = 1440
+export const leftWindowCurtain = { x: 282, y: 170, width: 276, height: 242 }
 
 const centers = {
   left: 390,

@@ -1,13 +1,18 @@
 import { POT_IDS } from '../config/economy'
 import type { GameSave } from '../types'
 
-export type GardenPreview = Pick<GameSave, 'pots' | 'lamps' | 'daylight'>
+export const curtainStyle = 'sage-linen'
+
+export type GardenPreview = Pick<GameSave, 'pots' | 'lamps' | 'daylight'> & {
+  curtain?: typeof curtainStyle | null
+}
 
 export function makeGardenPreview({
   pots,
   lamps,
   daylight,
-}: GardenPreview): GardenPreview {
+  curtain,
+}: Pick<GameSave, 'pots' | 'lamps' | 'daylight' | 'curtain'>): GardenPreview {
   const visiblePots: GardenPreview['pots'] = {
     left: null,
     center: null,
@@ -36,6 +41,7 @@ export function makeGardenPreview({
   return {
     pots: visiblePots,
     lamps: [...lamps],
+    curtain: curtain === 'installed' ? curtainStyle : null,
     daylight: {
       enabled: daylight.enabled,
       dayMinutes: daylight.dayMinutes,

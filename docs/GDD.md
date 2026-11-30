@@ -62,6 +62,8 @@ Trong Full, mở Cài đặt để chỉnh số phút ngày và đêm hoặc t�
 
 Cây đung đưa nhẹ quanh miệng chậu. Có thể mua đủ ba chậu treo (60 vàng mỗi chậu) và chọn móc trái, giữa hoặc phải cho từng đèn (40 vàng). Chậu treo đầu tiên vẫn ở giữa. Save giữ từng chậu, cây và móc đã có đèn.
 
+Bước đầu của **Phase Dynamic Tier 1** thêm **Shop → Mua → Trang trí**. Đèn hoa chuông nằm trong danh mục này, vẫn giá 40 vàng và dùng các móc hiện có. Rèm vải xanh giá 120 vàng, lắp ở cửa sổ trái. Người chơi có thể bật hoặc tắt rèm trong hình xem trước. Mua rèm sẽ lắp ngay, sau đó có thể tháo và lắp lại miễn phí. Save giữ quyền sở hữu và trạng thái lắp.
+
 Bình minh và ban ngày, từ ba cây trưởng thành trở lên có một lượt bướm ghé tối đa hai phút mỗi ngày trong game, ở các vị trí ngẫu nhiên. Ba trầu bà trưởng thành trong ba chậu treo thêm tiếng chim thưa và nhẹ. Ban đêm có đom đóm khi ban công có tối đa hai đèn của người chơi. Tùy chọn giảm chuyển động của thiết bị giữ cây và côn trùng đứng yên. Nút tắt tiếng áp dụng cho tiếng chim.
 
 ## Kiến trúc triển khai
@@ -72,7 +74,7 @@ Bình minh và ban ngày, từ ba cây trưởng thành trở lên có một lư
 
 **Phase 4 Tier 3** cho phép chọn một cây trưởng thành còn trong chậu để tặng từ tab Bạn bè. Gửi thành công giải phóng chậu của người gửi. Trong Thông báo, người nhận thu hoạch cây vào Túi đồ hoặc chọn chậu trống phù hợp để trồng lại ở giai đoạn trưởng thành. Trầu bà lá tim cần chậu treo đã mở.
 
-**Phase 4 Tier 4** cho phép ghé ban công của bạn bè đã chấp nhận từ tab Bạn bè ở Full hoặc nút Bạn bè trong Compact. Bản xem trên Supabase gồm cây trong chậu, vị trí đèn và chu kỳ ngày đêm. Người ghé xem cảnh và nghe nhạc game theo âm lượng của mình. Về nhà đưa người chơi về vườn riêng ở chế độ đang mở.
+**Phase 4 Tier 4** cho phép ghé ban công của bạn bè đã chấp nhận từ tab Bạn bè ở Full hoặc nút Bạn bè trong Compact. Bản xem trên Supabase gồm cây trong chậu, vị trí đèn, rèm đang lắp và chu kỳ ngày đêm. Người ghé xem cảnh và nghe nhạc game theo âm lượng của mình. Về nhà đưa người chơi về vườn riêng ở chế độ đang mở.
 
 Bản web dùng Vite, TypeScript strict, React 19, Tailwind CSS 4 và scene SVG. Zustand lưu save có phiên bản vào localStorage. Adapter cửa sổ nổi dành cho Document PiP và wrapper âm thanh dùng Howler. Vitest, ESLint và Prettier dùng để kiểm tra và định dạng code.
 
@@ -81,4 +83,4 @@ Bản web dùng Vite, TypeScript strict, React 19, Tailwind CSS 4 và scene SVG.
 - M2 / M5 / M6 — Thời gian lớn, tên bốn loài, giá và số vàng hoặc hạt khởi đầu chính thức.
 - Save prototype được nhập từ `balcony-garden-v1` khi cùng địa chỉ web và bản React chưa có tiến độ. File HTML mở trực tiếp và địa chỉ web khác dùng vùng lưu trữ riêng. Đọc mô tả checkpoint trong [ADR 0001](decisions/0001-growth-timestamps.md).
 - M7 — Hành vi Exit.
-- M9 — Trang trí có mua bằng vàng không, danh mục và cách đặt vật trang trí.
+- M9 — Chọn mẫu nội thất, bộ nền và cách đặt cho các đợt trang trí tiếp theo.

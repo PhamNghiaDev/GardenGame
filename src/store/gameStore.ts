@@ -5,10 +5,12 @@ import { validResolution, type Resolution } from '../game/config/display'
 import type { PlantId } from '../game/config/plants'
 import type { GameSave, PlantedPot, PotId, Tool } from '../game/types'
 import {
+  buyCurtain,
   buySeed,
   buyLamp,
   buyHangingPot,
   sellFlower,
+  setCurtainInstalled,
   uprootPlant,
   usePot,
 } from '../game/systems/garden'
@@ -37,6 +39,8 @@ interface GameStore {
   setMuted: (muted: boolean) => void
   setVolume: (channel: AudioChannel, volume: number) => void
   buyLamp: (hook: GameSave['lamps'][number]) => GardenResult
+  buyCurtain: () => GardenResult
+  setCurtainInstalled: (installed: boolean) => GardenResult
   buyPot: () => GardenResult
   buy: (id: PlantId) => GardenResult
   sell: (id: PlantId) => GardenResult
@@ -61,7 +65,8 @@ export const useGameStore = create<GameStore>()(
       }
 
       function commit(result: GardenResult) {
-        if ('save' in result) set({ save: result.save })
+        if ('save' in result && result.save !== get().save)
+          set({ save: result.save })
         return result
       }
 
@@ -115,6 +120,14 @@ export const useGameStore = create<GameStore>()(
           }))
         },
         buyLamp: (hook) => commit(buyLamp(get().save, hook)),
+        buyCurtain: () => {
+          syncGiftRevision()
+          return commit(buyCurtain(get().save))
+        },
+        setCurtainInstalled: (installed) => {
+          syncGiftRevision()
+          return commit(setCurtainInstalled(get().save, installed))
+        },
         buyPot: () => commit(buyHangingPot(get().save)),
         buy: (id) => commit(buySeed(get().save, id)),
         sell: (id) => {

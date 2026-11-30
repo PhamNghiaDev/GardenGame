@@ -31,6 +31,10 @@
   --color-garden-frame: #82725a;
   --color-garden-sage: #e1ebd8;
   --color-garden-sage-edge: #90aa87;
+  --color-curtain-linen: #c9d9b6;
+  --color-curtain-fold: #a4bb96;
+  --color-curtain-stitch: #f6eed9;
+  --color-curtain-thread: #bd9860;
   --color-garden-night-tint: #525e97;
   --color-garden-dawn-tint: #f4bfc7;
   --color-garden-dusk-tint: #efb383;
@@ -620,35 +624,6 @@
   font-size: 0.875rem;
 }
 
-.lamp-hooks {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.6rem;
-  margin: 0.7rem 0 1rem;
-}
-.lamp-hooks button {
-  display: grid;
-  justify-items: center;
-  border: 2px solid var(--color-garden-button-edge);
-  border-radius: 1rem;
-  padding: 0.4rem;
-  background: var(--color-garden-inventory-item);
-  cursor: pointer;
-}
-.lamp-hooks button[aria-pressed='true'] {
-  border-color: var(--color-garden-coin-edge);
-  background: var(--color-garden-shop);
-}
-.lamp-hooks button:disabled {
-  cursor: default;
-}
-.lamp-hooks svg {
-  width: 3.8rem;
-  max-width: 100%;
-}
-.lantern-shop > .trade-button {
-  margin-left: auto;
-}
 @media (prefers-reduced-motion: no-preference) {
   .plant-sway {
     animation: leaf-sway 6.8s ease-in-out infinite alternate;

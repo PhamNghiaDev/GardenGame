@@ -22,6 +22,7 @@ function freshGarden(): GameSave {
     language: 'vi',
     resolution: DEFAULT_RESOLUTION,
     lamps: [],
+    curtain: 'not-owned',
     coins: STARTING_COINS,
     seedCounts: {},
     harvestCounts: {},

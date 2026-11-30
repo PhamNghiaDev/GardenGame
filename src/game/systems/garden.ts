@@ -5,6 +5,7 @@ import { getPlantStage, waterPlant } from './growth'
 
 import {
   canPlantInPot,
+  CURTAIN_PRICE,
   HANGING_POT_PRICE,
   HANGING_IDS,
   isHanging,
@@ -39,11 +40,38 @@ export function buyLamp(save: GameSave, hook: LampHook): GardenResult {
   }
 }
 
+export function buyCurtain(save: GameSave): GardenResult {
+  if (save.curtain !== 'not-owned') return { kind: 'curtain-owned' }
+  if (save.coins < CURTAIN_PRICE) return { kind: 'low-coins' }
+  return {
+    kind: 'bought-curtain',
+    save: {
+      ...save,
+      coins: save.coins - CURTAIN_PRICE,
+      curtain: 'installed',
+    },
+  }
+}
+
+export function setCurtainInstalled(
+  save: GameSave,
+  installed: boolean,
+): GardenResult {
+  if (save.curtain === 'not-owned') return { kind: 'curtain-not-owned' }
+  const curtain = installed ? 'installed' : 'stored'
+  return {
+    kind: installed ? 'installed-curtain' : 'stored-curtain',
+    save: save.curtain === curtain ? save : { ...save, curtain },
+  }
+}
+
 type Changed =
   'bought' | 'sold' | 'planted' | 'watered' | 'harvested' | 'uprooted'
 type Rejected =
   | 'occupied-hook'
   | 'already-owned'
+  | 'curtain-owned'
+  | 'curtain-not-owned'
   | 'pot-locked'
   | 'locked'
   | 'low-coins'
@@ -59,6 +87,9 @@ type Rejected =
 export type GardenResult =
   | { kind: 'bought-pot'; save: GameSave }
   | { kind: 'bought-lamp'; save: GameSave }
+  | { kind: 'bought-curtain'; save: GameSave }
+  | { kind: 'installed-curtain'; save: GameSave }
+  | { kind: 'stored-curtain'; save: GameSave }
   | { kind: Changed; save: GameSave; plantId: PlantId }
   | { kind: Rejected }
   | { kind: 'confirm-uproot'; pot: PlantedPot }

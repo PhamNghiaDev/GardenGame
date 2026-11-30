@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(13);
+select plan(20);
 
 insert into auth.users (id) values
   ('71000000-0000-4000-8000-000000000001'),
@@ -60,6 +60,32 @@ select is(
   jsonb_set(current_setting('test.preview')::jsonb, '{lamps}', '["left","right"]'),
   'friend reads the updated view'
 );
+
+do $$ begin perform set_config('request.jwt.claim.sub', '71000000-0000-4000-8000-000000000001', true); end $$;
+select ok(public.publish_garden_preview(current_setting('test.preview')::jsonb || '{"curtain":"sage-linen"}'::jsonb), 'owner can publish the installed curtain');
+select throws_ok(
+  $$select public.publish_garden_preview(current_setting('test.preview')::jsonb || '{"curtain":{"owned":true}}'::jsonb)$$,
+  '22023', 'invalid_garden_preview', 'the preview cannot include private decoration ownership'
+);
+select throws_ok(
+  $$select public.publish_garden_preview(current_setting('test.preview')::jsonb || '{"curtain":"unrecognized-asset"}'::jsonb)$$,
+  '22023', 'invalid_garden_preview', 'only the supported curtain art is allowed'
+);
+do $$ begin perform set_config('request.jwt.claim.sub', '71000000-0000-4000-8000-000000000002', true); end $$;
+select is(public.visit_friend_garden('72000000-0000-4000-8000-000000000001')->'garden'->>'curtain', 'sage-linen', 'friend sees the installed curtain');
+do $$ begin
+  perform set_config('request.jwt.claim.sub', '71000000-0000-4000-8000-000000000001', true);
+  perform public.publish_garden_preview(jsonb_set(current_setting('test.preview')::jsonb, '{lamps}', '["left"]'));
+  perform set_config('request.jwt.claim.sub', '71000000-0000-4000-8000-000000000002', true);
+end $$;
+select is(public.visit_friend_garden('72000000-0000-4000-8000-000000000001')->'garden'->>'curtain', 'sage-linen', 'an older client cannot erase the installed curtain');
+select is(public.visit_friend_garden('72000000-0000-4000-8000-000000000001')->'garden'->'lamps', '["left"]'::jsonb, 'older clients can still update the rest of the preview');
+do $$ begin
+  perform set_config('request.jwt.claim.sub', '71000000-0000-4000-8000-000000000001', true);
+  perform public.publish_garden_preview(current_setting('test.preview')::jsonb || '{"curtain":null}'::jsonb);
+  perform set_config('request.jwt.claim.sub', '71000000-0000-4000-8000-000000000002', true);
+end $$;
+select is(public.visit_friend_garden('72000000-0000-4000-8000-000000000001')->'garden'->>'curtain', null::text, 'a stored curtain disappears');
 do $$ begin perform public.remove_garden_friend('72000000-0000-4000-8000-000000000001'); end $$;
 select is(public.visit_friend_garden('72000000-0000-4000-8000-000000000001')->>'status', 'unavailable', 'unfriending revokes future reads');
 

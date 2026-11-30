@@ -7,6 +7,7 @@ import { WATER_BONUS_PERCENT } from './game/config/growth'
 import { PLANTS } from './game/config/plants'
 import type { PlantId } from './game/config/plants'
 import { seedsForPot, type GardenResult } from './game/systems/garden'
+import { curtainStyle } from './game/systems/gardenPreview'
 import type { PlantedPot, PotId, Tool } from './game/types'
 import type { FriendEntry } from './multiplayer/friendsApi'
 import { useGameStore } from './store/gameStore'
@@ -37,6 +38,9 @@ function resultMessage(
 ): string {
   if (result.kind === 'bought-lamp') return t('Đã treo đèn.')
   if (result.kind === 'bought-pot') return t('Đã mở chậu treo trên ban công.')
+  if (result.kind === 'bought-curtain') return t('Đã mua và lắp rèm.')
+  if (result.kind === 'installed-curtain') return t('Đã lắp rèm.')
+  if (result.kind === 'stored-curtain') return t('Đã tháo và cất rèm.')
   if ('save' in result) {
     const name = t(PLANTS[result.plantId].name)
     const messages = {
@@ -53,6 +57,8 @@ function resultMessage(
   const messages = {
     'occupied-hook': t('Móc này đã có đèn.'),
     'already-owned': t('Bạn đã có chậu treo.'),
+    'curtain-owned': t('Bạn đã sở hữu rèm này.'),
+    'curtain-not-owned': t('Bạn chưa sở hữu rèm này.'),
     'pot-locked': t('Chậu treo chưa mở.'),
     locked: t('Loài cây này đang khóa.'),
     'wrong-pot': t('Trầu bà lá tim cần được gieo ở chậu treo.'),
@@ -284,7 +290,16 @@ export function App() {
 
   const scene = (
     <div className="garden-stage">
-      <Balcony garden={save} now={now} sceneWindow={widget ?? window} />
+      <Balcony
+        garden={{
+          pots: save.pots,
+          lamps: save.lamps,
+          daylight: save.daylight,
+          curtain: save.curtain === 'installed' ? curtainStyle : undefined,
+        }}
+        now={now}
+        sceneWindow={widget ?? window}
+      />
       {isCompact ? (
         <>
           <button
@@ -349,6 +364,7 @@ export function App() {
           )}
           {panel === 'shop' && (
             <Shop
+              now={now}
               notice={notice?.text ?? ''}
               onClose={closePanel}
               onBuyLamp={(hook) => {
@@ -357,6 +373,16 @@ export function App() {
               }}
               onBuyPot={() => {
                 const result = useGameStore.getState().buyPot()
+                if (result.kind !== 'confirm-uproot') report(result)
+              }}
+              onBuyCurtain={() => {
+                const result = useGameStore.getState().buyCurtain()
+                if (result.kind !== 'confirm-uproot') report(result)
+              }}
+              onInstallCurtain={(installed) => {
+                const result = useGameStore
+                  .getState()
+                  .setCurtainInstalled(installed)
                 if (result.kind !== 'confirm-uproot') report(result)
               }}
               onBuy={(id) => trade('buy', id)}
