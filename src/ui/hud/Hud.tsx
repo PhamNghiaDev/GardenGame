@@ -37,6 +37,7 @@ export function Hud({
   onExit,
 }: HudProps) {
   const t = useTranslation()
+  const resolution = useGameStore((state) => state.save.resolution)
   const coins = useGameStore((state) => state.save.coins)
   const muted = useGameStore((state) => state.save.audioMuted)
   const setMuted = useGameStore((state) => state.setMuted)
@@ -46,7 +47,15 @@ export function Hud({
   }
 
   return (
-    <div className="garden-frame">
+    <div
+      className="garden-frame"
+      style={{
+        maxWidth:
+          typeof resolution === 'number'
+            ? `calc(${resolution}px + 2 * var(--garden-frame-border))`
+            : undefined,
+      }}
+    >
       <div
         className="garden-topbar"
         role="group"

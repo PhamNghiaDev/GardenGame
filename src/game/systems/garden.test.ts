@@ -1,5 +1,6 @@
 import { DEFAULT_DAYLIGHT } from '../config/daylight'
 import { DEFAULT_AUDIO } from '../config/audio'
+import { DEFAULT_RESOLUTION } from '../config/display'
 import { describe, expect, it } from 'vitest'
 import {
   HANGING_POT_PRICE,
@@ -30,6 +31,7 @@ function fresh(): GameSave {
     unlockedPlantIds: [STARTER_PLANT],
     daylight: DEFAULT_DAYLIGHT,
     language: 'vi',
+    resolution: DEFAULT_RESOLUTION,
     lamps: [],
     audio: DEFAULT_AUDIO,
     audioMuted: false,

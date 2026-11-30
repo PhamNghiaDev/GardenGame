@@ -1,7 +1,9 @@
 .garden-frame {
+  --garden-frame-border: 1px;
+
   width: min(100%, max(20rem, calc((100svh - 10rem) * 4 / 3)), 1920px);
   container-type: inline-size;
-  border: 1px solid var(--color-garden-frame);
+  border: var(--garden-frame-border) solid var(--color-garden-frame);
   border-radius: 1.25rem;
   background: var(--color-garden-paper);
   box-shadow:

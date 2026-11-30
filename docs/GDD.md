@@ -50,6 +50,8 @@ Phím `C` đổi giữa Full và Compact. Mở `/?compact` để vào thẳng Co
 
 Ngôn ngữ mặc định là Tiếng Việt. Chọn English hoặc Tiếng Việt trong Cài đặt để đổi ngay cho Full và Compact. Lựa chọn được lưu cùng vườn.
 
+Độ phân giải trong Cài đặt áp dụng cho ban công ở Full. Chọn Tự động hoặc 640 × 480, 960 × 720 hay 1280 × 960. Lựa chọn áp dụng và lưu ngay. Ban công co vừa màn hình khi cần và giữ tỉ lệ 4:3. Compact dùng khung khoảng 400 × 300.
+
 Trong Full, mở Cài đặt để chỉnh số phút ngày và đêm hoặc tắt chu kỳ. Bấm Lưu cài đặt để áp dụng cho Full và Compact. Khi tắt, ban công luôn sáng ban ngày.
 
 **Âm thanh** gồm nhạc piano điện lặp nhẹ và tiếng tưới, thu hoạch, mua, bán. Nhạc bắt đầu sau tương tác đầu tiên và tiếp tục khi chuyển giữa Full và Compact. Trong Cài đặt, hai thanh Nhạc nền và Hiệu ứng âm thanh chỉnh từ 0–100% và lưu ngay khi thay đổi. Mặc định là 32% cho nhạc và 65% cho hiệu ứng. Tiếng chim dùng cùng mức hiệu ứng. Nút loa tắt hoặc bật cả hai mà vẫn giữ mức đã chọn.

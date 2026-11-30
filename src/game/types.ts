@@ -1,5 +1,6 @@
 import type { DaylightSettings } from './config/daylight'
 import type { AudioSettings } from './config/audio'
+import type { Resolution } from './config/display'
 import type {
   FLOOR_POT_IDS,
   POT_IDS,
@@ -31,6 +32,7 @@ export type Language = 'vi' | 'en'
 
 export interface GameSave {
   language: Language
+  resolution: Resolution
   daylight: DaylightSettings
   coins: number
   seedCounts: PlantQuantities

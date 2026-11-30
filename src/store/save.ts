@@ -1,5 +1,6 @@
 import { DEFAULT_DAYLIGHT, validMinutes } from '../game/config/daylight'
 import { DEFAULT_AUDIO, validVolume } from '../game/config/audio'
+import { DEFAULT_RESOLUTION, validResolution } from '../game/config/display'
 import type { PersistStorage } from 'zustand/middleware'
 import {
   HANGING_IDS,
@@ -13,12 +14,13 @@ import type { GameSave, PlantedPot, PlantQuantities, Pot } from '../game/types'
 
 export const LEGACY_SAVE_KEY = 'balcony-garden-v1'
 export const SAVE_KEY = 'balcony-garden-save'
-export const SAVE_VERSION = 7
+export const SAVE_VERSION = 8
 
 export function createInitialSave(): GameSave {
   return {
     daylight: { ...DEFAULT_DAYLIGHT },
     language: 'vi',
+    resolution: DEFAULT_RESOLUTION,
     lamps: [],
     coins: STARTING_COINS,
     seedCounts: {},
@@ -76,6 +78,7 @@ function isGameSave(value: unknown): value is GameSave {
   const { pots } = value
   return (
     (value.language === 'vi' || value.language === 'en') &&
+    validResolution(value.resolution) &&
     isRecord(value.daylight) &&
     typeof value.daylight.enabled === 'boolean' &&
     validMinutes(value.daylight.dayMinutes) &&
@@ -109,9 +112,10 @@ export function migrateSave(saved: unknown, fromVersion: number): GameSave {
     isRecord(saved) &&
     Number.isInteger(fromVersion) &&
     fromVersion >= 1 &&
-    fromVersion <= 6
+    fromVersion < SAVE_VERSION
   ) {
-    const next = { ...saved, audio: { ...DEFAULT_AUDIO } }
+    const next = { ...saved, resolution: DEFAULT_RESOLUTION }
+    if (fromVersion < 7) Object.assign(next, { audio: { ...DEFAULT_AUDIO } })
     if (fromVersion < 6) Object.assign(next, { lamps: [] })
     if (fromVersion < 5) Object.assign(next, { language: 'vi' })
     if (fromVersion < 4) Object.assign(next, { daylight: DEFAULT_DAYLIGHT })

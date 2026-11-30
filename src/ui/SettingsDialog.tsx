@@ -2,6 +2,11 @@ import { useTranslation } from './i18n'
 import { useId, useState } from 'react'
 import { MAX_VOLUME } from '../game/config/audio'
 import { MAX_PHASE_MINUTES, validMinutes } from '../game/config/daylight'
+import {
+  DEFAULT_RESOLUTION,
+  FULL_RESOLUTIONS,
+  validResolution,
+} from '../game/config/display'
 import { useGameStore } from '../store/gameStore'
 import { GardenDialog } from './GardenDialog'
 
@@ -13,8 +18,11 @@ const volumeControls = [
 export function SettingsDialog({ onClose }: { onClose: () => void }) {
   const t = useTranslation()
   const volumeId = useId()
+  const resolutionHintId = useId()
   const language = useGameStore((state) => state.save.language)
   const setLanguage = useGameStore((state) => state.setLanguage)
+  const resolution = useGameStore((state) => state.save.resolution)
+  const setResolution = useGameStore((state) => state.setResolution)
   const audio = useGameStore((state) => state.save.audio)
   const muted = useGameStore((state) => state.save.audioMuted)
   const setVolume = useGameStore((state) => state.setVolume)
@@ -36,22 +44,49 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
           onClose()
         }}
       >
-        <label className="language-setting">
-          {t('Ngôn ngữ')}
-          <select
-            value={language}
-            onChange={(event) =>
-              setLanguage(event.target.value === 'en' ? 'en' : 'vi')
-            }
-          >
-            <option value="vi" lang="vi">
-              Tiếng Việt
-            </option>
-            <option value="en" lang="en">
-              English
-            </option>
-          </select>
-        </label>
+        <div className="display-settings">
+          <label className="select-setting">
+            {t('Ngôn ngữ')}
+            <select
+              value={language}
+              onChange={(event) =>
+                setLanguage(event.target.value === 'en' ? 'en' : 'vi')
+              }
+            >
+              <option value="vi" lang="vi">
+                Tiếng Việt
+              </option>
+              <option value="en" lang="en">
+                English
+              </option>
+            </select>
+          </label>
+          <label className="select-setting">
+            {t('Độ phân giải')}
+            <select
+              value={resolution}
+              aria-describedby={resolutionHintId}
+              onChange={(event) => {
+                const value = event.currentTarget.value
+                const next =
+                  value === DEFAULT_RESOLUTION ? value : Number(value)
+                if (validResolution(next)) setResolution(next)
+              }}
+            >
+              <option value={DEFAULT_RESOLUTION}>{t('Tự động')}</option>
+              {FULL_RESOLUTIONS.map(({ width, height }) => (
+                <option value={width} key={width}>
+                  {width} × {height}
+                </option>
+              ))}
+            </select>
+          </label>
+          <p id={resolutionHintId}>
+            {t(
+              'Áp dụng và lưu ngay cho Full. Ban công co vừa màn hình khi cần.',
+            )}
+          </p>
+        </div>
         <fieldset className="audio-settings">
           <legend>{t('Âm thanh')}</legend>
           {volumeControls.map(({ channel, label }) => {

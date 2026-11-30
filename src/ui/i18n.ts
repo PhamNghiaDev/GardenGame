@@ -29,6 +29,10 @@ const english = {
   'Đang tắt tiếng. Dùng nút loa trên thanh điều khiển để bật lại.':
     'Audio is muted. Use the speaker button to unmute.',
   'Ngôn ngữ': 'Language',
+  'Độ phân giải': 'Resolution',
+  'Tự động': 'Auto',
+  'Áp dụng và lưu ngay cho Full. Ban công co vừa màn hình khi cần.':
+    'Applies and saves immediately in Full. The balcony scales down to fit your screen.',
   'Chu kỳ ngày đêm': 'Day-night cycle',
   'Bình minh và hoàng hôn kéo dài 30 giây mỗi lần.':
     'Dawn and dusk each last 30 seconds.',

@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { validVolume, type AudioChannel } from '../game/config/audio'
+import { validResolution, type Resolution } from '../game/config/display'
 import type { PlantId } from '../game/config/plants'
 import type { GameSave, PlantedPot, PotId, Tool } from '../game/types'
 import {
@@ -26,6 +27,7 @@ interface GameStore {
   save: GameSave
   setDaylight: (daylight: GameSave['daylight']) => void
   setLanguage: (language: GameSave['language']) => void
+  setResolution: (resolution: Resolution) => void
   setMuted: (muted: boolean) => void
   setVolume: (channel: AudioChannel, volume: number) => void
   buyLamp: (hook: GameSave['lamps'][number]) => GardenResult
@@ -58,6 +60,14 @@ export const useGameStore = create<GameStore>()(
           set(({ save }) => ({ save: { ...save, daylight } })),
         setLanguage: (language) =>
           set(({ save }) => ({ save: { ...save, language } })),
+        setResolution: (resolution) => {
+          if (
+            !validResolution(resolution) ||
+            get().save.resolution === resolution
+          )
+            return
+          set(({ save }) => ({ save: { ...save, resolution } }))
+        },
         setMuted: (muted) =>
           set(({ save }) => ({ save: { ...save, audioMuted: muted } })),
         setVolume: (channel, volume) => {
