@@ -250,53 +250,60 @@ export function App() {
     if (result.kind !== 'confirm-uproot') report(result)
   }
 
+  const scene = (
+    <div className="garden-stage">
+      <Balcony pots={save.pots} now={now} sceneWindow={widget ?? window} />
+      {isCompact ? (
+        <button
+          type="button"
+          className="hud-item mode-button expand-button"
+          onClick={expand}
+        >
+          {t('Mở rộng')}
+        </button>
+      ) : (
+        <>
+          <PotControls
+            pots={save.pots}
+            now={now}
+            seeds={save.seedCounts}
+            tool={tool}
+            onPot={handlePot}
+          />
+          {effect && <PotFeedback key={effect.sequence} effect={effect} />}
+        </>
+      )}
+    </div>
+  )
+
   const garden = (
     <main
       className="app"
       data-mode={isCompact ? 'compact' : 'full'}
       aria-label="Balcony Garden"
     >
-      <div className="garden-stage">
-        <Balcony pots={save.pots} now={now} sceneWindow={widget ?? window} />
-        {isCompact && (
-          <button
-            type="button"
-            className="hud-item mode-button expand-button"
-            onClick={expand}
-          >
-            {t('Mở rộng')}
-          </button>
-        )}
-        {!isCompact && (
-          <>
-            <PotControls
-              pots={save.pots}
-              now={now}
-              seeds={save.seedCounts}
-              tool={tool}
-              onPot={handlePot}
-            />
-            <Hud
-              itemCount={seedCount + flowerCount}
-              tool={tool}
-              onTool={(next) =>
-                setTool((current) => (current === next ? null : next))
-              }
-              onSettings={() => openPanel('settings')}
-              onShop={() => openPanel('shop')}
-              onInventory={() => openPanel('inventory')}
-              onCompact={compact}
-              onExit={() => setNotice({ text: t('Nút Thoát') })}
-            />
-            {effect && <PotFeedback key={effect.sequence} effect={effect} />}
-            {notice && panel === null && pending === null && (
-              <p role="status" className="garden-notice">
-                {notice.text}
-              </p>
-            )}
-          </>
-        )}
-      </div>
+      {isCompact ? (
+        scene
+      ) : (
+        <Hud
+          itemCount={seedCount + flowerCount}
+          tool={tool}
+          notice={
+            panel === null && pending === null ? (notice?.text ?? '') : ''
+          }
+          onTool={(next) => {
+            setTool((current) => (current === next ? null : next))
+            setNotice(null)
+          }}
+          onSettings={() => openPanel('settings')}
+          onShop={() => openPanel('shop')}
+          onInventory={() => openPanel('inventory')}
+          onCompact={compact}
+          onExit={() => setNotice({ text: t('Nút Thoát') })}
+        >
+          {scene}
+        </Hud>
+      )}
       {!isCompact && (
         <>
           {tool && panel === null && pending === null && (

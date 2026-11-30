@@ -38,15 +38,9 @@ Các mốc Rosie lấy từ prototype. Vàng ban đầu cũng lấy giá trị t
 
 ## Giao diện
 
-Scene giữ khung 4:3 và vị trí ba chậu từ [ver2.2.html](prototype/ver2.2.html). [Asset scene](../src/art/assets/scene/) chứa ảnh gốc của nền, ban công và chậu. [Asset Rosie](../src/art/assets/rosie/) chứa ba giai đoạn lớn và ảnh hoa vàng dùng chung cho hạt giống và hoa thu hoạch. Các icon HUD có sẵn được lấy từ prototype.
+Scene giữ khung 4:3 và vị trí ba chậu từ [ver2.2.html](prototype/ver2.2.html). [Asset scene](../src/art/assets/scene/) chứa ảnh gốc của nền, ban công và chậu. [Asset Rosie](../src/art/assets/rosie/) chứa ba giai đoạn lớn và ảnh hoa vàng dùng chung cho hạt giống và hoa thu hoạch.
 
-| Vị trí    | Full                                                |
-| --------- | --------------------------------------------------- |
-| Nền       | Ban công ấm áp với ba chậu trên sàn và thềm.        |
-| Trên trái | Coin và icon Túi đồ.                                |
-| Trên phải | Exit.                                               |
-| Dưới trái | Icon Shop lớn, mở popup hai tab mua hạt và bán cây. |
-| Dưới phải | Icon bình tưới lớn, dùng để tưới cây.               |
+Full đặt thanh điều khiển phía trên và phía dưới khung tranh. Thanh trên có vàng, Túi đồ, Cài đặt, Thu gọn, tắt tiếng và Thoát. Thanh dưới có Cửa hàng, Bình tưới, Xẻng và dòng phản hồi thao tác. Nút dụng cụ đang chọn có dấu tích và viền đậm. Bấm lại hoặc nhấn Esc để cất dụng cụ. Trên máy tính, rê chuột vào chậu để xem trạng thái cây, hoặc thấy hình dụng cụ cạnh con trỏ khi đang cầm dụng cụ.
 
 **Compact / Widget** chỉ giữ khung ban công tối giản và các chậu để xem ở góc màn hình trong lúc làm việc. Thu gọn mở cửa sổ nổi Document PiP khoảng 400 × 300, gồm cả chậu treo đã mua và nút Mở rộng. Mở rộng hoặc đóng cửa sổ nổi đưa người chơi về Full cùng tiến độ. Khi trình duyệt thiếu hoặc chặn Document PiP, Compact mở ngay trong tab.
 

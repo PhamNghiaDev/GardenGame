@@ -1,8 +1,7 @@
 import { useEffect, useRef } from 'react'
 import type { CSSProperties } from 'react'
-import { WateringIcon } from '../../art/GardenIcons'
+import { ShovelIcon, WateringCanIcon } from '../../art/GardenTools'
 import drop from '../../art/assets/scene/watering-drop.svg'
-import shovel from '../../art/assets/scene/shovel.svg'
 import type { PotId, Tool } from '../../game/types'
 import { potLayout, stageHeight, stageWidth } from './layout'
 
@@ -14,7 +13,16 @@ export function HeldTool({ tool }: { tool: Tool }) {
     if (!element) return
 
     function move(event: PointerEvent) {
-      if (event.pointerType !== 'mouse' || !element) return
+      if (!element) return
+      if (
+        event.pointerType !== 'mouse' ||
+        !(
+          event.target instanceof Element && event.target.closest('.pot-button')
+        )
+      ) {
+        element.hidden = true
+        return
+      }
       element.style.left = `${event.clientX}px`
       element.style.top = `${event.clientY}px`
       element.hidden = false
@@ -39,7 +47,7 @@ export function HeldTool({ tool }: { tool: Tool }) {
       hidden
       aria-hidden="true"
     >
-      {tool === 'water' ? <WateringIcon /> : <img src={shovel} alt="" />}
+      {tool === 'water' ? <WateringCanIcon /> : <ShovelIcon />}
     </div>
   )
 }

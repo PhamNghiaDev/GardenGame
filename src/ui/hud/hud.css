@@ -1,0 +1,247 @@
+.garden-frame {
+  width: min(100%, max(20rem, calc((100svh - 10rem) * 4 / 3)), 1920px);
+  container-type: inline-size;
+  border: 1px solid var(--color-garden-frame);
+  border-radius: 1.25rem;
+  background: var(--color-garden-paper);
+  box-shadow:
+    0 4px 0 var(--color-garden-paper-edge),
+    0 12px 32px color-mix(in srgb, var(--color-garden-ink) 16%, transparent);
+}
+
+.garden-frame .garden-stage {
+  width: 100%;
+  box-shadow: 0 0 0 1px var(--color-garden-frame);
+}
+
+.garden-topbar,
+.garden-wallet,
+.garden-options,
+.hud-tools {
+  display: flex;
+  align-items: center;
+  gap: clamp(4px, 0.9cqw, 10px);
+}
+
+.garden-topbar {
+  justify-content: space-between;
+  padding: 0.5rem clamp(0.375rem, 1.25cqw, 0.9rem);
+}
+
+.garden-wallet {
+  min-width: 0;
+}
+
+.garden-frame .hud-item {
+  --hud-fill: var(--color-garden-paper);
+  --hud-edge: var(--color-garden-paper-edge);
+
+  border: 1px solid var(--hud-edge);
+  box-shadow: 0 2px 0 var(--hud-edge);
+}
+
+.garden-frame button {
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .garden-frame button.hud-item:hover {
+    border-color: var(--color-garden-frame);
+  }
+}
+
+.garden-frame .hud-item:focus-visible {
+  outline: 2px solid var(--color-tool-blue-ink);
+}
+
+.hud-counter,
+.hud-button {
+  min-height: 44px;
+}
+
+.garden-frame .hud-counter {
+  --hud-fill: var(--color-garden-shop);
+  --hud-edge: var(--color-garden-shop-edge);
+
+  display: flex;
+  gap: 0.25rem;
+  padding: 0 0.5rem;
+  border-radius: 999px;
+  font-size: clamp(0.8rem, 2.3cqw, 1.05rem);
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-counter svg {
+  flex: none;
+  width: clamp(1.05rem, 3cqw, 1.5rem);
+}
+
+.hud-counter span[aria-hidden='true'] {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hud-button {
+  position: relative;
+  flex: none;
+  min-width: 44px;
+  border-radius: 0.75rem;
+}
+
+.hud-button svg {
+  width: 1.3rem;
+}
+
+.garden-frame .hud-inventory svg {
+  width: 1.5rem;
+}
+
+.garden-frame .hud-exit {
+  --hud-fill: var(--color-garden-exit);
+  --hud-edge: var(--color-garden-exit-edge);
+}
+
+.garden-frame .hud-button[aria-pressed='true'] {
+  --hud-fill: var(--color-garden-sage);
+  --hud-edge: var(--color-garden-sage-edge);
+
+  color: var(--color-tool-green-ink);
+}
+
+.garden-frame .hud-compact {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0 0.65rem;
+  font-size: 0.875rem;
+}
+
+.hud-badge {
+  position: absolute;
+  top: -0.3rem;
+  right: -0.3rem;
+  max-width: 2.5rem;
+  min-width: 1rem;
+  overflow: hidden;
+  padding: 0.15rem 0.24rem;
+  border: 1px solid var(--color-garden-paper);
+  border-radius: 999px;
+  background: var(--color-tool-green-ink);
+  color: var(--color-garden-paper);
+  font-size: 0.68rem;
+  text-overflow: ellipsis;
+}
+
+.garden-actions {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: 'shop feedback tools';
+  align-items: center;
+  gap: 0.375rem clamp(0.375rem, 1.25cqw, 0.9rem);
+  padding: 0.55rem clamp(0.375rem, 1.25cqw, 0.9rem) 0.65rem;
+}
+
+.garden-frame .hud-action {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.3rem, 0.9cqw, 0.6rem);
+  min-height: 48px;
+  padding: 0.26rem clamp(0.4rem, 1.1cqw, 0.8rem) 0.26rem 0.3rem;
+  border-radius: 0.9rem;
+  font-size: clamp(0.78rem, 2.2cqw, 1rem);
+  line-height: 1.12;
+  text-align: start;
+}
+
+.garden-frame .hud-shop {
+  --hud-fill: var(--color-garden-shop);
+  --hud-edge: var(--color-garden-shop-edge);
+
+  grid-area: shop;
+  justify-self: start;
+}
+
+.hud-tools {
+  grid-area: tools;
+}
+
+.hud-art {
+  position: relative;
+  display: grid;
+  flex: none;
+  width: clamp(1.8rem, 6.4cqw, 2.55rem);
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 40%;
+  background: var(--hud-art-fill, var(--color-garden-paper));
+}
+
+.hud-art > svg {
+  width: 90%;
+}
+
+.hud-water {
+  --hud-art-fill: var(--color-garden-water);
+  --hud-selected-fill: var(--color-garden-water);
+  --hud-selected-ink: var(--color-tool-blue-ink);
+}
+
+.hud-shovel {
+  --hud-art-fill: var(--color-garden-sage);
+  --hud-selected-fill: var(--color-garden-sage);
+  --hud-selected-ink: var(--color-tool-green-ink);
+}
+
+.garden-frame .hud-action[aria-pressed='true'] {
+  --hud-fill: var(--hud-selected-fill);
+  --hud-edge: var(--hud-selected-ink);
+  --hud-art-fill: var(--color-garden-paper);
+
+  box-shadow:
+    inset 0 0 0 1px var(--hud-edge),
+    0 2px 0 var(--hud-edge);
+  color: var(--hud-edge);
+}
+
+.hud-art > .hud-check {
+  position: absolute;
+  top: -0.18rem;
+  right: -0.18rem;
+  width: 1rem;
+  padding: 1px;
+  border: 1px solid var(--color-garden-paper);
+  border-radius: 50%;
+  background: var(--hud-selected-ink);
+  color: var(--color-garden-paper);
+}
+
+.hud-feedback {
+  grid-area: feedback;
+  font-size: clamp(0.78rem, 1.6cqw, 1rem);
+  font-weight: 650;
+  line-height: 1.2;
+  text-align: center;
+}
+
+@container (max-width: 580px) {
+  .garden-actions {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'shop tools'
+      'feedback feedback';
+  }
+
+  .hud-feedback {
+    display: grid;
+    min-height: 2lh;
+    place-items: center;
+  }
+}
+
+@container (max-width: 450px) {
+  .hud-compact span {
+    display: none;
+  }
+}

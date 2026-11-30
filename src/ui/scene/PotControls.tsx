@@ -56,6 +56,7 @@ export function PotControls({
             type="button"
             className="pot-button"
             data-hanging={isHanging(id) || undefined}
+            title={pot && tool === null ? status : undefined}
             aria-label={`${id === 'hangingLeft' ? t('Chậu treo trái') : id === 'hangingRight' ? t('Chậu treo phải') : id === 'hanging' ? t('Chậu treo') : t('Chậu {0}', index + 1)}${pot ? `: ${status}` : ''}`}
             style={{
               left: `${(x / stageWidth) * 100}%`,
@@ -66,13 +67,6 @@ export function PotControls({
             onClick={() => onPot(id)}
           >
             {hint && <span className="pot-hint">{t('Chạm để gieo')}</span>}
-            {pot && (
-              <span className="pot-label">
-                {stage === 'mature' && pot.plantId === 'pothos'
-                  ? t('Thu hoạch được')
-                  : status}
-              </span>
-            )}
           </button>
         )
       })}

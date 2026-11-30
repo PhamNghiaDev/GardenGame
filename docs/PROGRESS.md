@@ -6,6 +6,8 @@
 
 ## Xong
 
+- Phase 3 Tier 1 · Vẽ lại bình tưới, xẻng và icon Cửa hàng, dùng dấu tích và viền đậm cho dụng cụ đang chọn. Các nút và phản hồi nằm ngoài khung cảnh Full. Đã kiểm tra Full rộng 320 px với ba chậu treo và ba đèn, cùng luồng Compact 400 × 300 quay về Full.
+
 - Phase 3 Tier 2–3 · Cây đung đưa, bướm ghé, tiếng chim và đom đóm ở Full/Compact. Mở rộng đến ba chậu treo, mua đèn vào móc tự chọn; save v6 giữ vị trí.
 
 - Phase 2 Tier 2 · Chọn Tiếng Việt hoặc English trong Cài đặt. Save v5 giữ ngôn ngữ và tiến độ.

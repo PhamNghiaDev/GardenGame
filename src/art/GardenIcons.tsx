@@ -67,80 +67,56 @@ export function ExitIcon() {
 export function ShopIcon() {
   return (
     <svg viewBox="0 0 64 64" aria-hidden="true">
-      <rect
-        x="10"
-        y="28"
-        width="44"
-        height="28"
-        rx="4"
-        fill="#fff"
-        stroke="#e0b878"
-        strokeWidth="3"
-      />
-      <path d="M6 28l4-14h44l4 14Z" fill="#ff9d94" />
-      <path
-        d="M6 28q5.3 7 10.6 0 5.3 7 10.7 0 5.3 7 10.7 0 5.3 7 10.7 0 5.3 7 10.7 0"
-        fill="#fff4e4"
-        stroke="none"
-      />
-      <path
-        d="M10 14l-2 14M23 14l-4 14M36 14l0 14M45 14l4 14"
-        stroke="#fff"
-        strokeWidth="3"
-        opacity=".7"
-      />
-      <rect x="25" y="38" width="14" height="18" rx="3" fill="#f0a97a" />
-      <circle cx="18" cy="42" r="3.5" fill="#bde3c3" />
-      <circle cx="46" cy="42" r="3.5" fill="#ffd66b" />
-    </svg>
-  )
-}
-
-export function WateringIcon() {
-  return (
-    <svg viewBox="0 0 64 64" aria-hidden="true">
-      <path
-        d="M44 30l14-12"
-        stroke="#5fb0d6"
-        strokeWidth="5"
-        strokeLinecap="round"
-      />
-      <path
-        d="M54 12l10 6-4 10Z"
-        fill="#8fcdea"
-        stroke="#5fb0d6"
-        strokeWidth="2"
+      <g
+        stroke="var(--color-garden-frame)"
+        strokeWidth="2.4"
         strokeLinejoin="round"
-        transform="translate(-6 0)"
-      />
-      <path
-        d="M14 26q-8 0-8 9t8 9"
-        fill="none"
-        stroke="#5fb0d6"
-        strokeWidth="4.5"
-        strokeLinecap="round"
-      />
-      <path
-        d="M12 24h32l-2 28a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4Z"
-        fill="#8fcdea"
-        stroke="#5fb0d6"
-        strokeWidth="3"
-        strokeLinejoin="round"
-      />
-      <rect
-        x="16"
-        y="30"
-        width="26"
-        height="5"
-        rx="2.5"
-        fill="#fff"
-        opacity=".5"
-      />
-      <g fill="#8fcdea">
-        <circle cx="58" cy="30" r="2.2" />
-        <circle cx="54" cy="38" r="2.2" />
-        <circle cx="60" cy="40" r="2.2" />
+      >
+        <rect
+          x="11"
+          y="27"
+          width="42"
+          height="29"
+          rx="3"
+          fill="var(--color-garden-paper)"
+        />
+        <path
+          d="M7 28l5-15h40l5 15q-5 8-10 0-5 8-10 0-5 8-10 0-5 8-10 0-5 8-10 0Z"
+          fill="var(--color-tool-green)"
+        />
+        <path
+          d="m21 14-4 14q5 8 10 0l2-14Zm16 0v14q5 8 10 0l-4-14Z"
+          fill="var(--color-garden-shop)"
+          stroke="none"
+        />
+        <rect
+          x="25"
+          y="37"
+          width="14"
+          height="19"
+          rx="3"
+          fill="var(--color-garden-button-edge)"
+        />
+        <rect
+          x="15"
+          y="39"
+          width="6"
+          height="7"
+          rx="2"
+          fill="var(--color-garden-sage)"
+          strokeWidth="1.5"
+        />
+        <rect
+          x="43"
+          y="39"
+          width="6"
+          height="7"
+          rx="2"
+          fill="var(--color-garden-sage)"
+          strokeWidth="1.5"
+        />
       </g>
+      <circle cx="35" cy="47" r="1.4" fill="var(--color-garden-ink)" />
     </svg>
   )
 }

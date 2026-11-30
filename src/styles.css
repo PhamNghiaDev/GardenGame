@@ -18,8 +18,19 @@
   --color-garden-shop: #fff0cc;
   --color-garden-shop-edge: #f0cf86;
   --color-garden-water: #e4f4fb;
-  --color-garden-water-edge: #a8d8ee;
   --color-garden-focus: #8ccbe8;
+  --color-tool-blue: #a9d6e0;
+  --color-tool-blue-shadow: #76b1c4;
+  --color-tool-blue-ink: #345f6d;
+  --color-tool-green: #afca9e;
+  --color-tool-green-ink: #365843;
+  --color-tool-steel: #d5e1db;
+  --color-tool-steel-shadow: #a6beb2;
+  --color-garden-paper: #fffaf0;
+  --color-garden-paper-edge: #d9cfb5;
+  --color-garden-frame: #82725a;
+  --color-garden-sage: #e1ebd8;
+  --color-garden-sage-edge: #90aa87;
   --color-garden-night-tint: #525e97;
   --color-garden-dawn-tint: #f4bfc7;
   --color-garden-dusk-tint: #efb383;
@@ -58,18 +69,6 @@
   }
 }
 
-.garden-hud {
-  --hud-inset: clamp(8px, 1.25cqw, 24px);
-  --hud-button-size: clamp(36px, 5cqw, 96px);
-  --hud-tool-size: clamp(52px, 10cqw, 192px);
-}
-
-.hud-corner {
-  position: absolute;
-  gap: clamp(5px, 1.04cqw, 20px);
-  margin: var(--hud-inset);
-}
-
 .hud-item {
   --hud-fill: var(--color-garden-button);
   --hud-edge: var(--color-garden-button-edge);
@@ -89,83 +88,6 @@
   outline-offset: 2px;
 }
 
-.hud-counter {
-  display: flex;
-  gap: clamp(4px, 0.83cqw, 16px);
-  height: var(--hud-button-size);
-  padding: 0 clamp(8px, 1.88cqw, 36px) 0 clamp(4px, 0.63cqw, 12px);
-  border-radius: 999px;
-  font-size: clamp(13px, 2.3cqw, 44px);
-}
-
-.hud-counter svg {
-  width: calc(var(--hud-button-size) * 0.71);
-}
-
-.hud-button {
-  width: var(--hud-button-size);
-  height: var(--hud-button-size);
-  border-radius: clamp(12px, 1.67cqw, 32px);
-}
-
-.hud-button svg {
-  width: 66%;
-}
-
-.hud-tool {
-  align-content: center;
-  width: var(--hud-tool-size);
-  height: var(--hud-tool-size);
-  border-radius: clamp(16px, 3.33cqw, 64px);
-  font-size: clamp(9px, 1.56cqw, 30px);
-}
-
-.hud-tool svg {
-  width: 66%;
-}
-
-.hud-exit {
-  --hud-fill: var(--color-garden-exit);
-  --hud-edge: var(--color-garden-exit-edge);
-}
-
-.hud-shop {
-  --hud-fill: var(--color-garden-shop);
-  --hud-edge: var(--color-garden-shop-edge);
-}
-
-.hud-water {
-  --hud-fill: var(--color-garden-water);
-  --hud-edge: var(--color-garden-water-edge);
-}
-
-.hud-shovel {
-  --hud-fill: #e8f5df;
-  --hud-edge: #b9dc9f;
-}
-
-.hud-tool img {
-  width: 66%;
-}
-
-.hud-tool[aria-pressed='true'] {
-  outline: 3px solid var(--color-garden-coin);
-  outline-offset: 2px;
-}
-
-.hud-badge {
-  position: absolute;
-  top: -0.45rem;
-  right: -0.45rem;
-  min-width: 1.2rem;
-  padding: 0.18rem 0.3rem;
-  border: 2px solid white;
-  border-radius: 999px;
-  background: var(--color-garden-exit);
-  font-size: 0.8rem;
-  line-height: 1;
-}
-
 .pot-controls {
   pointer-events: none;
 }
@@ -183,91 +105,42 @@
   outline-offset: 2px;
 }
 
-.pot-hint,
-.pot-label,
-.tool-status,
-.garden-notice {
+.pot-hint {
+  position: absolute;
+  top: 54%;
+  left: 50%;
+  transform: translateX(-50%);
   padding: 0.3em 0.65em;
-  border: 2px solid var(--color-garden-button-edge);
+  border: 2px dashed var(--color-garden-button-edge);
   border-radius: 999px;
   background: var(--color-garden-button);
-  color: var(--color-garden-ink);
-  font-size: clamp(0.64rem, 1.55cqw, 1.5rem);
+  font-size: clamp(0.64rem, 1.55cqw, 1.15rem);
   font-weight: 700;
   line-height: 1.15;
+  white-space: nowrap;
   pointer-events: none;
 }
 
-.pot-hint,
-.pot-label {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  white-space: nowrap;
-}
-
-.pot-hint {
-  top: 54%;
-  border-style: dashed;
-}
-
-.pot-label {
-  top: 77%;
-}
-
-.pot-button[data-hanging] :is(.pot-hint, .pot-label) {
+.pot-button[data-hanging] .pot-hint {
   top: calc(100% + 0.4cqw);
-  width: max-content;
-  max-width: 125%;
-  white-space: normal;
-  text-align: center;
-}
-@container (max-width: 600px) {
-  .garden-stage .garden-notice,
-  .garden-stage .tool-status {
-    top: 53%;
-  }
-  .garden-stage .garden-notice {
-    top: 63%;
-  }
-}
-
-.tool-status,
-.garden-notice {
-  position: absolute;
-  left: 50%;
-  max-width: 86%;
-  transform: translateX(-50%);
-  text-align: center;
-}
-
-.tool-status {
-  top: clamp(3.5rem, 7cqw, 8rem);
-  width: max-content;
-}
-
-.garden-notice {
-  top: clamp(5.15rem, 11cqw, 12rem);
-  z-index: 2;
-  width: max-content;
 }
 
 .held-tool {
   position: fixed;
   z-index: 3;
-  width: clamp(4rem, 12vw, 11rem);
+  width: clamp(2.25rem, 5vw, 3.75rem);
   pointer-events: none;
 }
 
 .held-tool[data-tool='water'] {
-  transform: translate(-82%, -25%);
+  transform: translate(-92%, -34%);
 }
 
 .held-tool[data-tool='shovel'] {
-  transform: translate(-50%, -85%);
+  transform: translate(-76%, -82%);
 }
 
-.held-tool :is(svg, img) {
+.held-tool svg {
   width: 100%;
   filter: drop-shadow(0 3px 3px rgb(107 74 58 / 28%));
 }
