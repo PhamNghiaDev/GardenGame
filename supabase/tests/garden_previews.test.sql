@@ -1,0 +1,67 @@
+begin;
+create extension if not exists pgtap with schema extensions;
+set local search_path = public, extensions;
+select plan(13);
+
+insert into auth.users (id) values
+  ('71000000-0000-4000-8000-000000000001'),
+  ('71000000-0000-4000-8000-000000000002'),
+  ('71000000-0000-4000-8000-000000000003');
+insert into garden_social.players (user_id, code) values
+  ('71000000-0000-4000-8000-000000000001', 'DDDEEEEEEEEE'),
+  ('71000000-0000-4000-8000-000000000002', 'EEEFFFFFFFFF'),
+  ('71000000-0000-4000-8000-000000000003', 'FFF000000000');
+insert into garden_social.friendships (id, sender_id, recipient_id, accepted) values
+  ('72000000-0000-4000-8000-000000000001', '71000000-0000-4000-8000-000000000001', '71000000-0000-4000-8000-000000000002', true),
+  ('72000000-0000-4000-8000-000000000002', '71000000-0000-4000-8000-000000000001', '71000000-0000-4000-8000-000000000003', false);
+
+do $$ begin perform set_config('test.preview',
+  '{"pots":{"left":{"plantId":"rosie","plantedAt":1000},"center":null,"right":null,"hanging":null},"lamps":["right"],"daylight":{"enabled":false,"dayMinutes":15,"nightMinutes":10}}', true);
+end $$;
+
+set local role anon;
+select throws_ok(
+  $$select public.visit_friend_garden('72000000-0000-4000-8000-000000000001')$$,
+  '42501', null, 'a visit requires authentication'
+);
+reset role;
+set local role authenticated;
+do $$ begin perform set_config('request.jwt.claim.sub', '71000000-0000-4000-8000-000000000002', true); end $$;
+select is(public.visit_friend_garden('72000000-0000-4000-8000-000000000001')->>'status', 'not-shared', 'a friend can distinguish a garden that has not synced');
+select throws_ok(
+  $$select public.publish_garden_preview(current_setting('test.preview')::jsonb || '{"coins":100,"owner_id":"71000000-0000-4000-8000-000000000001"}'::jsonb)$$,
+  '22023', 'invalid_garden_preview', 'publishing cannot add private fields or select another owner'
+);
+select throws_ok(
+  $$select public.publish_garden_preview(jsonb_set(current_setting('test.preview')::jsonb, '{pots,left,plantId}', '"pothos"'))$$,
+  '22023', 'invalid_garden_preview', 'a trailing plant must be in a hanging slot'
+);
+select throws_ok(
+  $$select public.publish_garden_preview(jsonb_set(current_setting('test.preview')::jsonb, '{pots,left,extra}', '"private"'))$$,
+  '22023', 'invalid_garden_preview', 'nested fields are restricted'
+);
+select throws_ok(
+  $$select public.publish_garden_preview(jsonb_set(current_setting('test.preview')::jsonb, '{pots,left}', '123'))$$,
+  '22023', 'invalid_garden_preview', 'malformed pots are rejected'
+);
+select throws_ok('select * from garden_social.garden_previews', '42501', null, 'preview table is private');
+
+do $$ begin perform set_config('request.jwt.claim.sub', '71000000-0000-4000-8000-000000000001', true); end $$;
+select ok(public.publish_garden_preview(current_setting('test.preview')::jsonb), 'owner can publish a view');
+select ok(public.publish_garden_preview(jsonb_set(current_setting('test.preview')::jsonb, '{lamps}', '["left","right"]')), 'owner can update decorations');
+
+do $$ begin perform set_config('request.jwt.claim.sub', '71000000-0000-4000-8000-000000000003', true); end $$;
+select is(public.visit_friend_garden('72000000-0000-4000-8000-000000000001')->>'status', 'unavailable', 'outsiders cannot visit an accepted friendship');
+select is(public.visit_friend_garden('72000000-0000-4000-8000-000000000002')->>'status', 'unavailable', 'pending friends cannot visit');
+
+do $$ begin perform set_config('request.jwt.claim.sub', '71000000-0000-4000-8000-000000000002', true); end $$;
+select is(
+  public.visit_friend_garden('72000000-0000-4000-8000-000000000001')->'garden',
+  jsonb_set(current_setting('test.preview')::jsonb, '{lamps}', '["left","right"]'),
+  'friend reads the updated view'
+);
+do $$ begin perform public.remove_garden_friend('72000000-0000-4000-8000-000000000001'); end $$;
+select is(public.visit_friend_garden('72000000-0000-4000-8000-000000000001')->>'status', 'unavailable', 'unfriending revokes future reads');
+
+select * from finish();
+rollback;

@@ -6,19 +6,21 @@ import background from '../../art/assets/scene/background.jpg'
 import balcony from '../../art/assets/scene/balcony.png'
 import { POT_IDS, HANGING_IDS, isHanging } from '../../game/config/economy'
 import { getPlantStage } from '../../game/systems/growth'
-import type { GameSave } from '../../game/types'
+import type { GardenPreview } from '../../game/systems/gardenPreview'
 import { DaylightLayer } from './DaylightLayer'
 import { potLayout, stageHeight, stageWidth } from './layout'
 
 interface BalconyProps {
-  pots: GameSave['pots']
+  garden: GardenPreview
   sceneWindow: Window
   now: number
+  visitCode?: string
 }
 
-export function Balcony({ pots, now, sceneWindow }: BalconyProps) {
+export function Balcony({ garden, now, sceneWindow, visitCode }: BalconyProps) {
   const t = useTranslation()
   const titleId = useId()
+  const { pots } = garden
 
   return (
     <svg
@@ -41,7 +43,11 @@ export function Balcony({ pots, now, sceneWindow }: BalconyProps) {
         height={stageHeight}
         preserveAspectRatio="none"
       />
-      <DaylightLayer sceneWindow={sceneWindow}>
+      <DaylightLayer
+        garden={garden}
+        sceneWindow={sceneWindow}
+        visitCode={visitCode}
+      >
         <image
           href={balcony}
           width={stageWidth}

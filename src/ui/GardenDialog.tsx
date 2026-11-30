@@ -7,6 +7,7 @@ interface GardenDialogProps {
   title: string
   onClose: () => void
   headerExtra?: ReactNode
+  titleIcon?: ReactNode
   children: ReactNode
   className?: string
   descriptionId?: string
@@ -18,6 +19,7 @@ export function GardenDialog({
   children,
   className = '',
   headerExtra,
+  titleIcon,
   descriptionId,
 }: GardenDialogProps) {
   const t = useTranslation()
@@ -47,7 +49,10 @@ export function GardenDialog({
     >
       <div className="garden-dialog-body">
         <header className="garden-dialog-header">
-          <h2 id={titleId}>{title}</h2>
+          <h2 id={titleId}>
+            {titleIcon}
+            {title}
+          </h2>
           {headerExtra}
           <button
             className="dialog-close"

@@ -5,6 +5,7 @@ import {
   findPlayer,
   friendsConfigured,
   normalizeFriendCode,
+  readFriendGarden,
   readMailbox,
   readPlantGifts,
   removeFriend,
@@ -48,6 +49,7 @@ interface FriendsStore {
   ) => Promise<boolean>
   claimGift: (gift: PlantGift, potId: PotId | null) => Promise<boolean>
   retryGift: () => Promise<boolean>
+  visitGarden: typeof readFriendGarden
 }
 
 export const useFriendsStore = create<FriendsStore>((set, get) => {
@@ -230,5 +232,6 @@ export const useFriendsStore = create<FriendsStore>((set, get) => {
       handleGift({ kind: 'send', friendshipId, potId, plant }),
     claimGift: (gift, potId) => handleGift({ kind: 'claim', gift, potId }),
     retryGift: () => handleGift(),
+    visitGarden: readFriendGarden,
   }
 })

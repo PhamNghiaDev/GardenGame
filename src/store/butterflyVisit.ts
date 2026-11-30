@@ -1,31 +1,35 @@
 import { ATMOSPHERE } from '../game/config/atmosphere'
 
 const visitKey = 'balcony-garden-butterfly-visit'
-let lastVisit: { day: string; end: number } | undefined
+const visits = new Map<string, { day: string; end: number }>()
 
 // The floating window shares the opener's visit, including its original end time.
-export function visitEnd(day: string, now: number) {
+export function visitEnd(day: string, now: number, friendCode?: string) {
+  const key = friendCode ? `${visitKey}:${friendCode}` : visitKey
+  const lastVisit = visits.get(key)
   if (lastVisit?.day === day) return lastVisit.end
   try {
-    const stored = JSON.parse(window.sessionStorage.getItem(visitKey) ?? 'null')
+    const stored = JSON.parse(window.sessionStorage.getItem(key) ?? 'null')
     if (stored?.day === day && Number.isFinite(stored.end)) {
-      lastVisit = { day, end: stored.end as number }
-      return lastVisit.end
+      const end = stored.end as number
+      visits.set(key, { day, end })
+      return end
     }
   } catch {
     /* A memory-only visit is sufficient when storage is unavailable. */
   }
-  lastVisit = { day, end: now + ATMOSPHERE.butterflyVisitMs }
+  const visit = { day, end: now + ATMOSPHERE.butterflyVisitMs }
+  visits.set(key, visit)
   try {
-    window.sessionStorage.setItem(visitKey, JSON.stringify(lastVisit))
+    window.sessionStorage.setItem(key, JSON.stringify(visit))
   } catch {
     /* In-memory fallback. */
   }
-  return lastVisit.end
+  return visit.end
 }
 
 export function clearButterflyVisit() {
-  lastVisit = undefined
+  visits.delete(visitKey)
   try {
     window.sessionStorage.removeItem(visitKey)
   } catch {

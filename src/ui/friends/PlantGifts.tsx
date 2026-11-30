@@ -78,7 +78,7 @@ export function GiftOffer({
         </button>
         <button
           type="submit"
-          className="trade-button"
+          className="trade-button mailbox-primary"
           disabled={!choice || busy !== null || !!save.giftTransfer}
         >
           {t('Gửi cây')}
@@ -125,40 +125,42 @@ function GiftCard({
           <p>{t('Từ {0} · Trưởng thành', gift.senderCode)}</p>
         </div>
       </div>
-      <button
-        className="trade-button"
-        type="button"
-        disabled={disabled}
-        onClick={() => void claim(null)}
-      >
-        {t('Thu hoạch vào Túi đồ')}
-      </button>
-      {slots.length ? (
-        <div className="mailbox-gift-plant">
-          <select
-            aria-label={t('Chọn chậu trống phù hợp')}
-            value={target ?? ''}
-            onChange={(event) => setPotId(event.currentTarget.value)}
-          >
-            <option value="">{t('Chọn chậu trống phù hợp')}</option>
-            {slots.map((slot) => (
-              <option value={slot} key={slot}>
-                {potLabel(slot, t)}
-              </option>
-            ))}
-          </select>
-          <button
-            className="trade-button mailbox-neutral"
-            type="button"
-            disabled={!target || disabled}
-            onClick={() => target && void claim(target)}
-          >
-            {t('Trồng lại')}
-          </button>
-        </div>
-      ) : (
-        <p>{t('Chưa có chậu trống phù hợp.')}</p>
-      )}
+      <div className="mailbox-gift-actions">
+        <button
+          className="trade-button mailbox-primary"
+          type="button"
+          disabled={disabled}
+          onClick={() => void claim(null)}
+        >
+          {t('Thu hoạch vào Túi đồ')}
+        </button>
+        {slots.length ? (
+          <div className="mailbox-gift-plant">
+            <select
+              aria-label={t('Chọn chậu trống phù hợp')}
+              value={target ?? ''}
+              onChange={(event) => setPotId(event.currentTarget.value)}
+            >
+              <option value="">{t('Chọn chậu trống phù hợp')}</option>
+              {slots.map((slot) => (
+                <option value={slot} key={slot}>
+                  {potLabel(slot, t)}
+                </option>
+              ))}
+            </select>
+            <button
+              className="trade-button mailbox-neutral"
+              type="button"
+              disabled={!target || disabled}
+              onClick={() => target && void claim(target)}
+            >
+              {t('Trồng lại')}
+            </button>
+          </div>
+        ) : (
+          <p>{t('Chưa có chậu trống phù hợp.')}</p>
+        )}
+      </div>
     </li>
   )
 }

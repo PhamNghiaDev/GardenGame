@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { PlantId } from '../game/config/plants'
 import type { GiftTransfer } from '../game/types'
+import type { GardenPreview } from '../game/systems/gardenPreview'
 
 export type FriendKind = 'incoming' | 'outgoing' | 'friend'
 export type LookupKind = FriendKind | 'available' | 'self' | 'not-found'
@@ -22,10 +23,18 @@ export interface PlantGift {
   senderCode: string
 }
 
+export type FriendGarden =
+  | { status: 'unavailable' | 'not-shared' }
+  | { status: 'ready'; garden: GardenPreview }
+
 const url = import.meta.env.VITE_SUPABASE_URL?.trim()
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim()
 
-export const friendsConfigured = Boolean(url && key)
+const authStorageKey =
+  url && key && URL.canParse(url)
+    ? `balcony-garden-auth:${new URL(url).host}`
+    : undefined
+export const friendsConfigured = authStorageKey !== undefined
 
 let connection: Promise<SupabaseClient> | undefined
 
@@ -34,7 +43,7 @@ async function getClient() {
   connection ??= import('@supabase/supabase-js')
     .then(({ createClient }) =>
       createClient(url, key, {
-        auth: { storageKey: `balcony-garden-auth:${new URL(url).host}` },
+        auth: { storageKey: authStorageKey },
       }),
     )
     .catch((error: unknown) => {
@@ -70,6 +79,28 @@ async function rpc<T>(name: string, args?: Record<string, string | boolean>) {
   const { data, error } = await client.rpc(name, args)
   if (error) throw error
   return data as T
+}
+
+export async function publishGardenPreview(garden: GardenPreview) {
+  // Players who have never joined the mailbox can keep the entire game offline.
+  if (!authStorageKey || !localStorage.getItem(authStorageKey)) return false
+  const client = await getClient()
+  const { data, error } = await client.auth.getSession()
+  if (error) throw error
+  if (!data.session) return false
+  const result = await client.rpc('publish_garden_preview', { preview: garden })
+  if (result.error) throw result.error
+  return result.data === true
+}
+
+export function readFriendGarden(friendshipId: string, signal: AbortSignal) {
+  return getClient().then(async (client) => {
+    const { data, error } = await client
+      .rpc('visit_friend_garden', { friendship_id: friendshipId })
+      .abortSignal(signal)
+    if (error) throw error
+    return data as FriendGarden
+  })
 }
 
 export function normalizeFriendCode(code: string) {

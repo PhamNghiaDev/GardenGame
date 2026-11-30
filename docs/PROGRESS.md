@@ -6,6 +6,10 @@
 
 ## Xong
 
+- Làm mới Hộp thư theo phong cách bưu thiếp. Thông báo có số lời mời và quà đang chờ. Tìm bạn báo lỗi ngay dưới ô ID, danh sách ưu tiên Ghé chơi và vẫn xác nhận khi xóa bạn. Đã kiểm tra Tiếng Việt và English ở Full, màn hình rộng 320 px và Compact.
+
+- Phase 4 Tier 4 · Ghé ban công bạn bè ở Full, Compact và cửa sổ nổi. Supabase chỉ chia sẻ cảnh vườn cho bạn bè đã chấp nhận. Đã thử hai phiên trên GardenGame Cloud, gồm ghé qua lại, cập nhật cây sau khi chủ vườn thu hoạch, thu hồi quyền khi xóa bạn và giữ tiến độ khi về nhà.
+
 - Phase 4 Tier 3 · Tặng cây trưởng thành còn trong chậu. Người nhận thu hoạch vào Túi đồ hoặc trồng lại ở chậu trống phù hợp và giữ giai đoạn trưởng thành. Save v9 lưu giao dịch đang chờ. Đã thử hai phiên trên Supabase Cloud, gồm mất phản hồi ở cả lượt gửi và lượt nhận, tải lại và thử lại.
 
 - Phase 4 Tier 2 · Hộp thư có tab Thông báo cho lời mời đến và đã gửi, tab Bạn bè cho tìm theo ID và xóa bạn có xác nhận. Migration đã áp dụng lên GardenGame Cloud. Hai phiên độc lập nhận đúng danh sách sau khi xóa và tải lại. Tiến độ vườn được giữ.

@@ -1,0 +1,65 @@
+import { describe, expect, it } from 'vitest'
+import { getPlantStage } from './growth'
+import { makeGardenPreview } from './gardenPreview'
+
+describe('garden previews', () => {
+  const garden = {
+    pots: {
+      left: {
+        plantId: 'rosie',
+        plantedAt: 1000,
+        growthCheckpoint: {
+          at: 20_000,
+          elapsedMs: 19_000,
+          privateField: 'local',
+        },
+        wetUntil: 50_000,
+        privateField: 'local',
+      },
+      center: null,
+      right: null,
+      hanging: null,
+    },
+    lamps: ['center'],
+    daylight: {
+      enabled: false,
+      dayMinutes: 15,
+      nightMinutes: 10,
+      privateField: 'local',
+    },
+    coins: 247,
+    seedCounts: { pothos: 3 },
+    audioMuted: true,
+  } as const
+
+  it('copies the visible layout and omits inventory, preferences, and unknown nested fields', () => {
+    const preview = makeGardenPreview({ ...garden, lamps: [...garden.lamps] })
+    expect(preview).toEqual({
+      pots: {
+        left: {
+          plantId: 'rosie',
+          plantedAt: 1000,
+          growthCheckpoint: { at: 20_000, elapsedMs: 19_000 },
+          wetUntil: 50_000,
+        },
+        center: null,
+        right: null,
+        hanging: null,
+      },
+      lamps: ['center'],
+      daylight: { enabled: false, dayMinutes: 15, nightMinutes: 10 },
+    })
+    expect(preview.pots.hangingLeft).toBeUndefined()
+    expect(preview.pots).not.toBe(garden.pots)
+  })
+
+  it('lets the visitor derive the same stage over time, including with a growth checkpoint', () => {
+    const preview = makeGardenPreview({ ...garden, lamps: [...garden.lamps] })
+    for (const now of [15_000, 35_000, 80_000]) {
+      expect(getPlantStage(preview.pots.left, now)).toBe(
+        getPlantStage(garden.pots.left, now),
+      )
+    }
+    expect(getPlantStage(preview.pots.left, 80_000)).toBe('mature')
+  })
+})

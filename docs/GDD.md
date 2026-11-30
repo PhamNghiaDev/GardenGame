@@ -42,7 +42,7 @@ Scene giữ khung 4:3 và vị trí ba chậu từ [ver2.2.html](prototype/ver2.
 
 Full đặt thanh điều khiển phía trên và phía dưới khung tranh. Thanh trên có vàng, Túi đồ, Cài đặt, Thu gọn, tắt tiếng và Thoát. Thanh dưới có Cửa hàng, Bình tưới, Xẻng và dòng phản hồi thao tác. Nút dụng cụ đang chọn có dấu tích và viền đậm. Bấm lại hoặc nhấn Esc để cất dụng cụ. Trên máy tính, rê chuột vào chậu để xem trạng thái cây, hoặc thấy hình dụng cụ cạnh con trỏ khi đang cầm dụng cụ.
 
-**Compact / Widget** chỉ giữ khung ban công tối giản và các chậu để xem ở góc màn hình trong lúc làm việc. Thu gọn mở cửa sổ nổi Document PiP khoảng 400 × 300, gồm cả chậu treo đã mua và nút Mở rộng. Mở rộng hoặc đóng cửa sổ nổi đưa người chơi về Full cùng tiến độ. Khi trình duyệt thiếu hoặc chặn Document PiP, Compact mở ngay trong tab.
+**Compact / Widget** giữ khung ban công tối giản để xem ở góc màn hình trong lúc làm việc. Thu gọn mở cửa sổ nổi Document PiP khoảng 400 × 300, gồm cả chậu treo đã mua, nút Bạn bè để ghé thăm và nút Mở rộng. Mở rộng hoặc đóng cửa sổ nổi đưa người chơi về Full cùng tiến độ. Khi trình duyệt thiếu hoặc chặn Document PiP, Compact mở ngay trong tab.
 
 Phím `C` đổi giữa Full và Compact. Mở `/?compact` để vào thẳng Compact. Exit hiển thị thông báo như prototype.
 
@@ -71,6 +71,8 @@ Bình minh và ban ngày, từ ba cây trưởng thành trở lên có một lư
 **Phase 4 Tier 2** chia Hộp thư thành Thông báo và Bạn bè. Thông báo hiển thị lời mời đến và đã gửi. Trong Bạn bè, người chơi tìm theo ID và có thể xóa một người bạn sau khi xác nhận. Quan hệ được xóa khỏi danh sách của cả hai.
 
 **Phase 4 Tier 3** cho phép chọn một cây trưởng thành còn trong chậu để tặng từ tab Bạn bè. Gửi thành công giải phóng chậu của người gửi. Trong Thông báo, người nhận thu hoạch cây vào Túi đồ hoặc chọn chậu trống phù hợp để trồng lại ở giai đoạn trưởng thành. Trầu bà lá tim cần chậu treo đã mở.
+
+**Phase 4 Tier 4** cho phép ghé ban công của bạn bè đã chấp nhận từ tab Bạn bè ở Full hoặc nút Bạn bè trong Compact. Bản xem trên Supabase gồm cây trong chậu, vị trí đèn và chu kỳ ngày đêm. Người ghé xem cảnh và nghe nhạc game theo âm lượng của mình. Về nhà đưa người chơi về vườn riêng ở chế độ đang mở.
 
 Bản web dùng Vite, TypeScript strict, React 19, Tailwind CSS 4 và scene SVG. Zustand lưu save có phiên bản vào localStorage. Adapter cửa sổ nổi dành cho Document PiP và wrapper âm thanh dùng Howler. Vitest, ESLint và Prettier dùng để kiểm tra và định dạng code.
 

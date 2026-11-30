@@ -14,6 +14,12 @@ Supabase kiểm tra quan hệ bạn bè và người nhận, đồng thời ghi 
 
 Mã và danh sách bạn bè gắn với phiên Supabase. Tải lại trên cùng địa chỉ web giữ phiên hiện tại. Khi xóa dữ liệu trình duyệt hoặc đổi thiết bị, tài khoản ẩn danh cần được liên kết với một phương thức đăng nhập mới có thể truy cập lại. Tiến độ vườn dùng save cục bộ như trước. Chơi lại từ đầu đặt lại vườn, còn Hộp thư dùng phiên Supabase riêng.
 
+## Ghé chơi
+
+Trong Full, mở **Hộp thư → Bạn bè** và chọn **Ghé chơi**. Compact có nút Bạn bè để mở danh sách ngay trong cửa sổ nhỏ. Trong chuyến ghé, nút **Về nhà** quay lại vườn riêng. Mở rộng hoặc Thu gọn giữ vườn đang xem.
+
+Sau khi người chơi đã mở Hộp thư lần đầu, game đồng bộ phần cảnh gồm cây và mốc lớn trong chậu, đèn đang treo và chu kỳ ngày đêm. Mỗi lần ghé chỉ đọc bản xem mới nhất của người bạn, kể cả khi họ đã đóng game. Cây tiếp tục hiển thị theo mốc thời gian. Tiến độ chính, vàng, túi đồ và tùy chọn âm thanh lưu trong trình duyệt. Bản xem chỉ khả dụng khi quan hệ bạn bè còn hiệu lực.
+
 ## Chạy cục bộ trên Windows
 
 1. Mở Docker Desktop. Trong thư mục dự án, chạy `npx.cmd --yes supabase@3.4.0 start`. CLI đọc [cấu hình local](../supabase/config.toml) và áp dụng các [migration](../supabase/migrations/).

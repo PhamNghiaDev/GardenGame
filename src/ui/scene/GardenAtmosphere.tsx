@@ -5,6 +5,7 @@ import { startBirdsong } from '../../audio/birds'
 import { DAYLIGHT_DURATION_MS, MINUTE_MS } from '../../game/config/daylight'
 import { gardenWildlife } from '../../game/systems/atmosphere'
 import type { DaylightPhase } from '../../game/systems/daylight'
+import type { GardenPreview } from '../../game/systems/gardenPreview'
 import { useGameStore } from '../../store/gameStore'
 import { visitEnd } from '../../store/butterflyVisit'
 
@@ -63,26 +64,31 @@ function Insects({ butterfly }: { butterfly: boolean }) {
 export function GardenAtmosphere({
   phase,
   sceneWindow,
+  garden,
+  visitCode,
 }: {
   phase: DaylightPhase
   sceneWindow: Window
+  garden: GardenPreview
+  visitCode?: string
 }) {
-  const save = useGameStore((state) => state.save)
+  const muted = useGameStore((state) => state.save.audioMuted)
+  const effectsVolume = useGameStore((state) => state.save.audio.effectsVolume)
   const now = Date.now()
-  const wildlife = gardenWildlife(save.pots, save.lamps.length, phase, now)
+  const wildlife = gardenWildlife(garden.pots, garden.lamps.length, phase, now)
   const cycle =
-    (save.daylight.dayMinutes + save.daylight.nightMinutes) * MINUTE_MS +
+    (garden.daylight.dayMinutes + garden.daylight.nightMinutes) * MINUTE_MS +
     DAYLIGHT_DURATION_MS.dawn +
     DAYLIGHT_DURATION_MS.dusk
   // Dawn immediately precedes day; both belong to the same morning visit.
-  const day = save.daylight.enabled
+  const day = garden.daylight.enabled
     ? [cycle, Math.floor((now + DAYLIGHT_DURATION_MS.dawn) / cycle)].join('/')
     : 'daylight/' + Math.floor(now / 86400000)
   const [visit, setVisit] = useState<string | null>(null)
   useEffect(() => {
     if (!wildlife.butterflies) return
     const time = Date.now()
-    const remaining = visitEnd(day, time) - time
+    const remaining = visitEnd(day, time, visitCode) - time
     if (remaining <= 0) {
       setVisit(null)
       return
@@ -90,15 +96,14 @@ export function GardenAtmosphere({
     setVisit(day)
     const timer = sceneWindow.setTimeout(() => setVisit(null), remaining)
     return () => sceneWindow.clearTimeout(timer)
-  }, [day, wildlife.butterflies, sceneWindow])
-  const playBirds =
-    wildlife.birds && !save.audioMuted && save.audio.effectsVolume > 0
+  }, [day, wildlife.butterflies, sceneWindow, visitCode])
+  const playBirds = wildlife.birds && !muted && effectsVolume > 0
   useEffect(() => {
     if (playBirds) return startBirdsong(sceneWindow)
   }, [playBirds, sceneWindow])
   return (
     <g pointerEvents="none" aria-hidden="true">
-      {save.lamps.map((hook) => (
+      {garden.lamps.map((hook) => (
         <HangingLantern
           key={hook}
           hook={hook}

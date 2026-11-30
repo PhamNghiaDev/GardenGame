@@ -8,11 +8,15 @@ import { PLANTS } from './game/config/plants'
 import type { PlantId } from './game/config/plants'
 import { seedsForPot, type GardenResult } from './game/systems/garden'
 import type { PlantedPot, PotId, Tool } from './game/types'
+import type { FriendEntry } from './multiplayer/friendsApi'
 import { useGameStore } from './store/gameStore'
+import { startGardenPreviewSync } from './store/gardenPreviewSync'
 import { SAVE_KEY } from './store/save'
 import { useUiStore } from './store/uiStore'
 import { GardenDialog } from './ui/GardenDialog'
 import { MailboxDialog } from './ui/friends/MailboxDialog'
+import { CompactFriendsDialog } from './ui/friends/CompactFriendsDialog'
+import { FriendGardenView } from './ui/friends/FriendGardenView'
 import { Hud } from './ui/hud/Hud'
 import { Inventory } from './ui/inventory/Inventory'
 import { Balcony } from './ui/scene/Balcony'
@@ -78,6 +82,7 @@ export function App() {
   const [tool, setTool] = useState<Tool | null>(null)
   const [seedPot, setSeedPot] = useState<PotId | null>(null)
   const [panel, setPanel] = useState<Panel | null>(null)
+  const [visiting, setVisiting] = useState<FriendEntry | null>(null)
   const [pending, setPending] = useState<{ id: PotId; pot: PlantedPot } | null>(
     null,
   )
@@ -87,6 +92,7 @@ export function App() {
   >(null)
   const save = useGameStore((state) => state.save)
   useEffect(startGardenMusic, [])
+  useEffect(startGardenPreviewSync, [])
   useEffect(() => {
     document.documentElement.lang = save.language
     if (widget) widget.document.documentElement.lang = save.language
@@ -115,7 +121,7 @@ export function App() {
         event.metaKey ||
         event.altKey ||
         event.repeat ||
-        document.querySelector('dialog[open]')
+        (event.currentTarget as Window).document.querySelector('dialog[open]')
       )
         return
       const ui = useUiStore.getState()
@@ -204,6 +210,15 @@ export function App() {
     setNotice(null)
   }
 
+  function visitFriend(friend: FriendEntry) {
+    closePanel()
+    setTool(null)
+    setSeedPot(null)
+    setPending(null)
+    setEffect(null)
+    setVisiting(friend)
+  }
+
   function finishRestart() {
     setPanel(null)
     setTool(null)
@@ -269,15 +284,24 @@ export function App() {
 
   const scene = (
     <div className="garden-stage">
-      <Balcony pots={save.pots} now={now} sceneWindow={widget ?? window} />
+      <Balcony garden={save} now={now} sceneWindow={widget ?? window} />
       {isCompact ? (
-        <button
-          type="button"
-          className="hud-item mode-button expand-button"
-          onClick={expand}
-        >
-          {t('Mở rộng')}
-        </button>
+        <>
+          <button
+            type="button"
+            className="hud-item mode-button compact-friends-button"
+            onClick={() => openPanel('mailbox')}
+          >
+            {t('Bạn bè')}
+          </button>
+          <button
+            type="button"
+            className="hud-item mode-button expand-button"
+            onClick={expand}
+          >
+            {t('Mở rộng')}
+          </button>
+        </>
       ) : (
         <>
           <PotControls
@@ -293,12 +317,8 @@ export function App() {
     </div>
   )
 
-  const garden = (
-    <main
-      className="app"
-      data-mode={isCompact ? 'compact' : 'full'}
-      aria-label="Balcony Garden"
-    >
+  const home = (
+    <>
       {isCompact ? (
         scene
       ) : (
@@ -347,9 +367,6 @@ export function App() {
             <SettingsDialog onClose={closePanel} onRestart={finishRestart} />
           )}
           {panel === 'inventory' && <Inventory onClose={closePanel} />}
-          {panel === 'mailbox' && (
-            <MailboxDialog onClose={closePanel} now={now} />
-          )}
           {seedPot && (
             <GardenDialog
               title={t('Chọn hạt để gieo')}
@@ -399,6 +416,33 @@ export function App() {
             </GardenDialog>
           )}
         </>
+      )}
+      {panel === 'mailbox' &&
+        (isCompact ? (
+          <CompactFriendsDialog onClose={closePanel} onVisit={visitFriend} />
+        ) : (
+          <MailboxDialog onClose={closePanel} now={now} onVisit={visitFriend} />
+        ))}
+    </>
+  )
+
+  const garden = (
+    <main
+      className="app"
+      data-mode={isCompact ? 'compact' : 'full'}
+      aria-label="Balcony Garden"
+    >
+      {visiting ? (
+        <FriendGardenView
+          key={visiting.id}
+          friend={visiting}
+          sceneWindow={widget ?? window}
+          isCompact={isCompact}
+          onHome={() => setVisiting(null)}
+          onResize={isCompact ? expand : compact}
+        />
+      ) : (
+        home
       )}
     </main>
   )
