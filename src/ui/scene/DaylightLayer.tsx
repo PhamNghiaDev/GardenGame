@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { useGameStore } from '../../store/gameStore'
+import { GardenAtmosphere } from './GardenAtmosphere'
 import nightBackground from '../../art/assets/scene/background-night.png'
 import { getDaylight } from '../../game/systems/daylight'
 import { stageHeight, stageWidth } from './layout'
@@ -76,6 +77,7 @@ export function DaylightLayer({
           style={{ opacity: light.glow * 0.24 }}
         />
       </g>
+      <GardenAtmosphere phase={light.phase} sceneWindow={sceneWindow} />
     </>
   )
 }

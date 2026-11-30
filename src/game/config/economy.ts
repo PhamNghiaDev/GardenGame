@@ -2,5 +2,14 @@ export const STARTING_COINS = 100 // Provisional value from the prototype.
 export const STARTER_PLANT = 'rosie'
 export const FLOOR_POT_IDS = ['left', 'center', 'right'] as const
 
-export const POT_IDS = [...FLOOR_POT_IDS, 'hanging'] as const
+export const HANGING_IDS = ['hanging', 'hangingLeft', 'hangingRight'] as const
+export const POT_IDS = [...FLOOR_POT_IDS, ...HANGING_IDS] as const
+export function isHanging(
+  id: (typeof POT_IDS)[number],
+): id is (typeof HANGING_IDS)[number] {
+  return HANGING_IDS.some((slot) => slot === id)
+}
+export const LAMP_PRICE = 40
+export const LAMP_HOOKS = ['left', 'center', 'right'] as const
+export type LampHook = (typeof LAMP_HOOKS)[number]
 export const HANGING_POT_PRICE = 60

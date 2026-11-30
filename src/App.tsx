@@ -29,6 +29,7 @@ function resultMessage(
   tool: Tool | null,
   t: Translate,
 ): string {
+  if (result.kind === 'bought-lamp') return t('Đã treo đèn.')
   if (result.kind === 'bought-pot') return t('Đã mở chậu treo trên ban công.')
   if ('save' in result) {
     const name = t(PLANTS[result.plantId].name)
@@ -44,6 +45,7 @@ function resultMessage(
   }
 
   const messages = {
+    'occupied-hook': t('Móc này đã có đèn.'),
     'already-owned': t('Bạn đã có chậu treo.'),
     'pot-locked': t('Chậu treo chưa mở.'),
     locked: t('Loài cây này đang khóa.'),
@@ -304,6 +306,10 @@ export function App() {
             <Shop
               notice={notice?.text ?? ''}
               onClose={closePanel}
+              onBuyLamp={(hook) => {
+                const result = useGameStore.getState().buyLamp(hook)
+                if (result.kind !== 'confirm-uproot') report(result)
+              }}
               onBuyPot={() => {
                 const result = useGameStore.getState().buyPot()
                 if (result.kind !== 'confirm-uproot') report(result)

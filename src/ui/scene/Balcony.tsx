@@ -4,7 +4,7 @@ import { PlantArtwork } from '../../art/PlantArtwork'
 import { PotArtwork } from '../../art/PotArtwork'
 import background from '../../art/assets/scene/background.jpg'
 import balcony from '../../art/assets/scene/balcony.png'
-import { POT_IDS } from '../../game/config/economy'
+import { POT_IDS, HANGING_IDS, isHanging } from '../../game/config/economy'
 import { getPlantStage } from '../../game/systems/growth'
 import type { GameSave } from '../../game/types'
 import { DaylightLayer } from './DaylightLayer'
@@ -30,7 +30,10 @@ export function Balcony({ pots, now, sceneWindow }: BalconyProps) {
       <title id={titleId}>
         {pots.hanging === undefined
           ? t('Ban công với ba chậu cây')
-          : t('Ban công với ba chậu đặt và một chậu treo')}
+          : t(
+              'Ban công với 3 chậu đặt và {0} chậu treo',
+              HANGING_IDS.filter((id) => pots[id] !== undefined).length,
+            )}
       </title>
       <image
         href={background}
@@ -51,7 +54,7 @@ export function Balcony({ pots, now, sceneWindow }: BalconyProps) {
           const { x, y, size } = potLayout(id)
           return (
             <g key={id}>
-              {id === 'hanging' && (
+              {isHanging(id) && (
                 <path
                   d={`M ${x} 0 V ${y - size * 0.68} L ${x - size * 0.43} ${y + size * 0.17} M ${x} ${y - size * 0.68} L ${x + size * 0.43} ${y + size * 0.17}`}
                   fill="none"
@@ -70,14 +73,17 @@ export function Balcony({ pots, now, sceneWindow }: BalconyProps) {
           const { x, rootY, scale } = potLayout(id)
           const stage = getPlantStage(pot, now)
           return (
-            <PlantArtwork
-              key={`${id}-${stage}`}
-              plantId={pot.plantId}
-              stage={stage}
-              x={x}
-              y={rootY}
-              scale={scale}
-            />
+            <g key={id} transform={`translate(${x} ${rootY})`}>
+              <g className="plant-sway" data-slot={id}>
+                <PlantArtwork
+                  plantId={pot.plantId}
+                  stage={stage}
+                  x={0}
+                  y={0}
+                  scale={scale}
+                />
+              </g>
+            </g>
           )
         })}
       </DaylightLayer>

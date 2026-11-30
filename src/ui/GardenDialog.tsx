@@ -6,6 +6,7 @@ import { ExitIcon } from '../art/GardenIcons'
 interface GardenDialogProps {
   title: string
   onClose: () => void
+  headerExtra?: ReactNode
   children: ReactNode
   className?: string
 }
@@ -15,6 +16,7 @@ export function GardenDialog({
   onClose,
   children,
   className = '',
+  headerExtra,
 }: GardenDialogProps) {
   const t = useTranslation()
   const dialog = useRef<HTMLDialogElement>(null)
@@ -43,6 +45,7 @@ export function GardenDialog({
       <div className="garden-dialog-body">
         <header className="garden-dialog-header">
           <h2 id={titleId}>{title}</h2>
+          {headerExtra}
           <button
             className="dialog-close"
             type="button"

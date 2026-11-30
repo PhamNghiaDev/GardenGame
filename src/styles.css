@@ -215,6 +215,23 @@
   top: 77%;
 }
 
+.pot-button[data-hanging] :is(.pot-hint, .pot-label) {
+  top: calc(100% + 0.4cqw);
+  width: max-content;
+  max-width: 125%;
+  white-space: normal;
+  text-align: center;
+}
+@container (max-width: 600px) {
+  .garden-stage .garden-notice,
+  .garden-stage .tool-status {
+    top: 53%;
+  }
+  .garden-stage .garden-notice {
+    top: 63%;
+  }
+}
+
 .tool-status,
 .garden-notice {
   position: absolute;
@@ -650,4 +667,97 @@
   border: 2px solid var(--color-garden-button-edge);
   border-radius: 0.6rem;
   background: var(--color-garden-inventory-item);
+}
+
+.lamp-hooks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin: 0.7rem 0 1rem;
+}
+.lamp-hooks button {
+  display: grid;
+  justify-items: center;
+  border: 2px solid var(--color-garden-button-edge);
+  border-radius: 1rem;
+  padding: 0.4rem;
+  background: var(--color-garden-inventory-item);
+  cursor: pointer;
+}
+.lamp-hooks button[aria-pressed='true'] {
+  border-color: var(--color-garden-coin-edge);
+  background: var(--color-garden-shop);
+}
+.lamp-hooks button:disabled {
+  cursor: default;
+}
+.lamp-hooks svg {
+  width: 3.8rem;
+  max-width: 100%;
+}
+.lantern-shop > .trade-button {
+  margin-left: auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .plant-sway {
+    animation: leaf-sway 6.8s ease-in-out infinite alternate;
+  }
+  .plant-sway:is([data-slot='right'], [data-slot='hangingLeft']) {
+    animation-duration: 8s;
+    animation-delay: -4s;
+  }
+  .plant-sway:is([data-slot='center'], [data-slot='hangingRight']) {
+    animation-duration: 7.4s;
+    animation-delay: -2.8s;
+  }
+  .insect-flight {
+    animation: garden-flight var(--flight-duration) ease-in-out
+      var(--flight-delay) infinite alternate;
+  }
+  .butterfly-wings {
+    animation: garden-flutter 0.68s ease-in-out var(--flight-delay) infinite
+      alternate;
+  }
+  .firefly-glow {
+    animation: garden-glow 3.8s ease-in-out var(--flight-delay) infinite
+      alternate;
+  }
+}
+@keyframes leaf-sway {
+  from {
+    transform: rotate(-1.35deg);
+  }
+  to {
+    transform: rotate(1.65deg);
+  }
+}
+@keyframes garden-flight {
+  0% {
+    transform: translate(-92px, 12px) rotate(-7deg);
+  }
+  35% {
+    transform: translate(-22px, -48px) rotate(9deg);
+  }
+  68% {
+    transform: translate(52px, -16px) rotate(-4deg);
+  }
+  100% {
+    transform: translate(100px, -65px) rotate(7deg);
+  }
+}
+@keyframes garden-flutter {
+  from {
+    transform: scaleX(0.44);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes garden-glow {
+  from {
+    opacity: 0.26;
+  }
+  to {
+    opacity: 1;
+  }
 }

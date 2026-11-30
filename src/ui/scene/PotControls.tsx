@@ -1,5 +1,5 @@
 import { useTranslation } from '../i18n'
-import { POT_IDS } from '../../game/config/economy'
+import { isHanging, POT_IDS } from '../../game/config/economy'
 import { seedsForPot } from '../../game/systems/garden'
 import { getPlantStage } from '../../game/systems/growth'
 import type { GameSave, PotId, Tool } from '../../game/types'
@@ -55,7 +55,8 @@ export function PotControls({
             key={id}
             type="button"
             className="pot-button"
-            aria-label={`${id === 'hanging' ? t('Chậu treo') : t('Chậu {0}', index + 1)}${pot ? `: ${status}` : ''}`}
+            data-hanging={isHanging(id) || undefined}
+            aria-label={`${id === 'hangingLeft' ? t('Chậu treo trái') : id === 'hangingRight' ? t('Chậu treo phải') : id === 'hanging' ? t('Chậu treo') : t('Chậu {0}', index + 1)}${pot ? `: ${status}` : ''}`}
             style={{
               left: `${(x / stageWidth) * 100}%`,
               top: `${((potImageY - potSize * 1.5) / stageHeight) * 100}%`,
@@ -65,7 +66,13 @@ export function PotControls({
             onClick={() => onPot(id)}
           >
             {hint && <span className="pot-hint">{t('Chạm để gieo')}</span>}
-            {pot && <span className="pot-label">{status}</span>}
+            {pot && (
+              <span className="pot-label">
+                {stage === 'mature' && pot.plantId === 'pothos'
+                  ? t('Thu hoạch được')
+                  : status}
+              </span>
+            )}
           </button>
         )
       })}

@@ -3,17 +3,37 @@ import type { PlantId } from '../config/plants'
 import type { GameSave, PlantedPot, PotId, Tool } from '../types'
 import { getPlantStage, waterPlant } from './growth'
 
-import { HANGING_POT_PRICE } from '../config/economy'
+import {
+  HANGING_POT_PRICE,
+  HANGING_IDS,
+  isHanging,
+  LAMP_PRICE,
+  type LampHook,
+} from '../config/economy'
 
 export function buyHangingPot(save: GameSave): GardenResult {
-  if (save.pots.hanging !== undefined) return { kind: 'already-owned' }
+  const slot = HANGING_IDS.find((id) => save.pots[id] === undefined)
+  if (!slot) return { kind: 'already-owned' }
   if (save.coins < HANGING_POT_PRICE) return { kind: 'low-coins' }
   return {
     kind: 'bought-pot',
     save: {
       ...save,
       coins: save.coins - HANGING_POT_PRICE,
-      pots: { ...save.pots, hanging: null },
+      pots: { ...save.pots, [slot]: null },
+    },
+  }
+}
+
+export function buyLamp(save: GameSave, hook: LampHook): GardenResult {
+  if (save.lamps.includes(hook)) return { kind: 'occupied-hook' }
+  if (save.coins < LAMP_PRICE) return { kind: 'low-coins' }
+  return {
+    kind: 'bought-lamp',
+    save: {
+      ...save,
+      coins: save.coins - LAMP_PRICE,
+      lamps: [...save.lamps, hook],
     },
   }
 }
@@ -21,6 +41,7 @@ export function buyHangingPot(save: GameSave): GardenResult {
 type Changed =
   'bought' | 'sold' | 'planted' | 'watered' | 'harvested' | 'uprooted'
 type Rejected =
+  | 'occupied-hook'
   | 'already-owned'
   | 'pot-locked'
   | 'locked'
@@ -35,6 +56,7 @@ type Rejected =
 
 export type GardenResult =
   | { kind: 'bought-pot'; save: GameSave }
+  | { kind: 'bought-lamp'; save: GameSave }
   | { kind: Changed; save: GameSave; plantId: PlantId }
   | { kind: Rejected }
   | { kind: 'confirm-uproot'; pot: PlantedPot }
@@ -48,7 +70,7 @@ export function isSeedUnlocked(save: GameSave, id: PlantId) {
 export function seedsForPot(counts: GameSave['seedCounts'], id: PotId) {
   return PLANT_IDS.filter(
     (plant) =>
-      (counts[plant] ?? 0) > 0 && (plant !== 'pothos' || id === 'hanging'),
+      (counts[plant] ?? 0) > 0 && (plant !== 'pothos' || isHanging(id)),
   )
 }
 
@@ -130,7 +152,7 @@ export function usePot(
   const eligible = seedsForPot(save.seedCounts, id)
   const plantId = selectedSeed ?? eligible[0]
   if (!plantId || !eligible.includes(plantId)) {
-    if (id !== 'hanging' && (save.seedCounts.pothos ?? 0) > 0)
+    if (!isHanging(id) && (save.seedCounts.pothos ?? 0) > 0)
       return { kind: 'wrong-pot' }
     return { kind: 'no-seeds' }
   }

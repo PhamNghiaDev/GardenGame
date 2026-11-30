@@ -4,6 +4,7 @@ import type { PlantId } from '../game/config/plants'
 import type { GameSave, PlantedPot, PotId, Tool } from '../game/types'
 import {
   buySeed,
+  buyLamp,
   buyHangingPot,
   sellFlower,
   uprootPlant,
@@ -25,6 +26,7 @@ interface GameStore {
   setDaylight: (daylight: GameSave['daylight']) => void
   setLanguage: (language: GameSave['language']) => void
   setMuted: (muted: boolean) => void
+  buyLamp: (hook: GameSave['lamps'][number]) => GardenResult
   buyPot: () => GardenResult
   buy: (id: PlantId) => GardenResult
   sell: (id: PlantId) => GardenResult
@@ -56,6 +58,7 @@ export const useGameStore = create<GameStore>()(
           set(({ save }) => ({ save: { ...save, language } })),
         setMuted: (muted) =>
           set(({ save }) => ({ save: { ...save, audioMuted: muted } })),
+        buyLamp: (hook) => commit(buyLamp(get().save, hook)),
         buyPot: () => commit(buyHangingPot(get().save)),
         buy: (id) => commit(buySeed(get().save, id)),
         sell: (id) => commit(sellFlower(get().save, id)),

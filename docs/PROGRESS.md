@@ -6,6 +6,8 @@
 
 ## Xong
 
+- Phase 3 Tier 2–3 · Cây đung đưa, bướm ghé, tiếng chim và đom đóm ở Full/Compact. Mở rộng đến ba chậu treo, mua đèn vào móc tự chọn; save v6 giữ vị trí.
+
 - Phase 2 Tier 2 · Chọn Tiếng Việt hoặc English trong Cài đặt. Save v5 giữ ngôn ngữ và tiến độ.
 
 - Phase 2 Tier 2 · Cài đặt thời lượng ngày, đêm và bật/tắt chu kỳ. Save v4 giữ tùy chọn và tiến độ cũ.

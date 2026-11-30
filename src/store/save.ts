@@ -1,6 +1,8 @@
 import { DEFAULT_DAYLIGHT, validMinutes } from '../game/config/daylight'
 import type { PersistStorage } from 'zustand/middleware'
 import {
+  HANGING_IDS,
+  LAMP_HOOKS,
   FLOOR_POT_IDS,
   STARTER_PLANT,
   STARTING_COINS,
@@ -10,12 +12,13 @@ import type { GameSave, PlantedPot, PlantQuantities, Pot } from '../game/types'
 
 export const LEGACY_SAVE_KEY = 'balcony-garden-v1'
 export const SAVE_KEY = 'balcony-garden-save'
-export const SAVE_VERSION = 5
+export const SAVE_VERSION = 6
 
 export function createInitialSave(): GameSave {
   return {
     daylight: { ...DEFAULT_DAYLIGHT },
     language: 'vi',
+    lamps: [],
     coins: STARTING_COINS,
     seedCounts: {},
     harvestCounts: {},
@@ -83,7 +86,10 @@ function isGameSave(value: unknown): value is GameSave {
     value.unlockedPlantIds.includes(STARTER_PLANT) &&
     isRecord(pots) &&
     FLOOR_POT_IDS.every((potId) => isPot(pots[potId])) &&
-    (!Object.hasOwn(pots, 'hanging') || isPot(pots.hanging)) &&
+    HANGING_IDS.every((id) => !Object.hasOwn(pots, id) || isPot(pots[id])) &&
+    Array.isArray(value.lamps) &&
+    value.lamps.every((hook) => LAMP_HOOKS.some((id) => id === hook)) &&
+    new Set(value.lamps).size === value.lamps.length &&
     typeof value.audioMuted === 'boolean'
   )
 }
@@ -94,11 +100,14 @@ export function readGameSave(value: unknown): GameSave {
 }
 
 export function migrateSave(saved: unknown, fromVersion: number): GameSave {
+  if (fromVersion === 5 && isRecord(saved))
+    return readGameSave({ ...saved, lamps: [] })
   if (fromVersion === 4 && isRecord(saved))
-    return readGameSave({ ...saved, language: 'vi' })
+    return readGameSave({ ...saved, lamps: [], language: 'vi' })
   if (fromVersion === 3 && isRecord(saved))
     return readGameSave({
       ...saved,
+      lamps: [],
       language: 'vi',
       daylight: DEFAULT_DAYLIGHT,
     })
@@ -111,6 +120,7 @@ export function migrateSave(saved: unknown, fromVersion: number): GameSave {
     const { left, center, right } = saved.pots
     return readGameSave({
       ...saved,
+      lamps: [],
       language: 'vi',
       daylight: DEFAULT_DAYLIGHT,
       pots: { left, center, right },

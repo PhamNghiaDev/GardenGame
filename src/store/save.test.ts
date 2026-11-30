@@ -100,6 +100,7 @@ it('upgrades v3 without losing hanging plants and round-trips disabled custom li
   const migrated = migrateSave(v3, 3)
   expect(migrated).toEqual({
     ...v3,
+    lamps: [],
     language: 'vi',
     daylight: { enabled: true, dayMinutes: 15, nightMinutes: 10 },
   })
@@ -131,8 +132,34 @@ it('defaults a v4 garden to Vietnamese and restores English without changing pro
     },
     audioMuted: true,
   }
-  expect(migrateSave(v4, 4)).toEqual({ ...v4, language: 'vi' })
+  expect(migrateSave(v4, 4)).toEqual({ ...v4, lamps: [], language: 'vi' })
   expect(
-    readGameSave(JSON.parse(JSON.stringify({ ...v4, language: 'en' }))),
-  ).toEqual({ ...v4, language: 'en' })
+    readGameSave(
+      JSON.parse(JSON.stringify({ ...v4, lamps: [], language: 'en' })),
+    ),
+  ).toEqual({ ...v4, lamps: [], language: 'en' })
+})
+
+it('preserves the v5 hanging plant and restores expanded slots and selected lamps', () => {
+  const vine = { plantId: 'pothos', plantedAt: 0 } as const
+  const pots = {
+    ...createInitialSave().pots,
+    hanging: vine,
+    hangingLeft: vine,
+    hangingRight: vine,
+  }
+  const old = {
+    ...createInitialSave(),
+    pots: { ...createInitialSave().pots, hanging: vine },
+    language: 'en',
+  }
+  const v5 = Object.fromEntries(
+    Object.entries(old).filter(([key]) => key !== 'lamps'),
+  )
+  expect(migrateSave(v5, 5)).toEqual({ ...v5, lamps: [] })
+  const expanded = { ...old, pots, lamps: ['right', 'left', 'center'] }
+  expect(readGameSave(JSON.parse(JSON.stringify(expanded)))).toEqual(expanded)
+  expect(() =>
+    readGameSave({ ...expanded, lamps: ['right', 'right'] }),
+  ).toThrow()
 })

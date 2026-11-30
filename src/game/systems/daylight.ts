@@ -4,7 +4,7 @@ import {
   DAYLIGHT_DURATION_MS,
 } from '../config/daylight'
 
-type DaylightPhase = keyof typeof DAYLIGHT_DURATION_MS
+export type DaylightPhase = keyof typeof DAYLIGHT_DURATION_MS
 
 interface Daylight {
   phase: DaylightPhase

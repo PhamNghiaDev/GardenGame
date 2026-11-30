@@ -60,6 +60,12 @@ Trong Full, mở Cài đặt để chỉnh số phút ngày và đêm hoặc t�
 
 **Âm thanh** gồm nhạc nền và SFX tưới, thu hoạch, mua, bán. Tải khi cần và lưu tùy chọn tắt/bật tiếng. Hiện có nút lưu tùy chọn. Nhạc và SFX đi vào M8.
 
+## Chuyển động và sinh vật trên ban công
+
+Cây đung đưa nhẹ quanh miệng chậu. Có thể mua đủ ba chậu treo (60 vàng mỗi chậu) và chọn móc trái, giữa hoặc phải cho từng đèn (40 vàng). Chậu treo đầu tiên vẫn ở giữa. Save giữ từng chậu, cây và móc đã có đèn.
+
+Bình minh và ban ngày, từ ba cây trưởng thành trở lên có một lượt bướm ghé tối đa hai phút mỗi ngày trong game, ở các vị trí ngẫu nhiên. Ba trầu bà trưởng thành trong ba chậu treo thêm tiếng chim thưa và nhẹ. Ban đêm có đom đóm khi ban công có tối đa hai đèn của người chơi. Tùy chọn giảm chuyển động của thiết bị giữ cây và côn trùng đứng yên. Nút tắt tiếng áp dụng cho tiếng chim.
+
 ## Kiến trúc triển khai
 
 Bản web dùng Vite, TypeScript strict, React 19, Tailwind CSS 4 và scene SVG. Zustand lưu save có phiên bản vào localStorage. Adapter cửa sổ nổi dành cho Document PiP và wrapper âm thanh dùng Howler. Vitest, ESLint và Prettier dùng để kiểm tra và định dạng code.

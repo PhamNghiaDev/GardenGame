@@ -1,5 +1,10 @@
 import type { DaylightSettings } from './config/daylight'
-import type { FLOOR_POT_IDS, POT_IDS } from './config/economy'
+import type {
+  FLOOR_POT_IDS,
+  POT_IDS,
+  HANGING_IDS,
+  LampHook,
+} from './config/economy'
 import type { PlantId } from './config/plants'
 
 export type PotId = (typeof POT_IDS)[number]
@@ -30,6 +35,8 @@ export interface GameSave {
   seedCounts: PlantQuantities
   harvestCounts: PlantQuantities
   unlockedPlantIds: PlantId[]
-  pots: Record<(typeof FLOOR_POT_IDS)[number], Pot> & { hanging?: Pot }
+  pots: Record<(typeof FLOOR_POT_IDS)[number], Pot> &
+    Partial<Record<(typeof HANGING_IDS)[number], Pot>>
+  lamps: LampHook[]
   audioMuted: boolean
 }

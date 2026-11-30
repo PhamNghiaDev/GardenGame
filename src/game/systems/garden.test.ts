@@ -8,6 +8,7 @@ import {
 import { PLANTS } from '../config/plants'
 import type { GameSave } from '../types'
 import {
+  buyLamp,
   buyHangingPot,
   buySeed,
   sellFlower,
@@ -28,6 +29,7 @@ function fresh(): GameSave {
     unlockedPlantIds: [STARTER_PLANT],
     daylight: DEFAULT_DAYLIGHT,
     language: 'vi',
+    lamps: [],
     audioMuted: false,
   }
 }
@@ -138,6 +140,27 @@ describe('trailing vine transactions', () => {
   })
 })
 
+describe('balcony expansion', () => {
+  it('opens each hanging slot once, retains the center plant, and accepts vines in all three', () => {
+    let save = { ...fresh(), coins: 300, seedCounts: { pothos: 3 } } as GameSave
+    for (const id of ['hanging', 'hangingLeft', 'hangingRight'] as const) {
+      save = changed(buyHangingPot(save))
+      save = changed(usePot(save, id, null, now, 'pothos'))
+    }
+    expect(save.coins).toBe(120)
+    expect(
+      Object.values(save.pots).filter((p) => p?.plantId === 'pothos'),
+    ).toHaveLength(3)
+    expect(buyHangingPot(save).kind).toBe('already-owned')
+  })
+  it('charges exactly once per chosen hook and rejects unaffordable lamps', () => {
+    const bought = changed(buyLamp(fresh(), 'right'))
+    expect(bought.lamps).toEqual(['right'])
+    expect(bought.coins).toBe(60)
+    expect(buyLamp(bought, 'right').kind).toBe('occupied-hook')
+    expect(buyLamp({ ...bought, coins: 39 }, 'left').kind).toBe('low-coins')
+  })
+})
 describe('hanging pot', () => {
   it('opens one plantable slot for the exact price and charges only once', () => {
     const initial = {
@@ -149,7 +172,7 @@ describe('hanging pot', () => {
     const purchased = changed(buyHangingPot(initial))
     expect(purchased.coins).toBe(0)
     expect(purchased.pots).toEqual({ ...initial.pots, hanging: null })
-    expect(buyHangingPot(purchased)).toEqual({ kind: 'already-owned' })
+    expect(buyHangingPot(purchased)).toEqual({ kind: 'low-coins' })
     const planted = changed(usePot(purchased, 'hanging', null, now))
     const harvested = changed(
       usePot(planted, 'hanging', 'shovel', now + rosie.matureAfterMs),

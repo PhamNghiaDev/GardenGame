@@ -2,6 +2,25 @@ import { useGameStore } from '../store/gameStore'
 import type { Language } from '../game/types'
 
 const english = {
+  'Về ban công': 'Back to balcony',
+  'Đã treo đủ ba đèn.': 'All three lanterns are in place.',
+  'Xem trước vị trí đèn trên ban công':
+    'Preview of lantern positions on the balcony',
+  'Hạt giống đang khóa': 'Locked seeds',
+  'Thu hoạch được': 'Harvest ready',
+  'Đã treo đèn.': 'Lantern placed.',
+  'Móc này đã có đèn.': 'This hook already has a lantern.',
+  'Đèn ban công': 'Balcony lanterns',
+  'Móc trái': 'Left hook',
+  'Móc giữa': 'Middle hook',
+  'Móc phải': 'Right hook',
+  'Chọn móc treo': 'Choose a hook',
+  'Mua và treo đèn': 'Buy and hang lantern',
+  'Ban công với 3 chậu đặt và {0} chậu treo':
+    'Balcony with three floor pots and {0} hanging pots',
+  'Chậu treo trái': 'Left hanging pot',
+  'Chậu treo phải': 'Right hanging pot',
+  'Đã mở {0}/3 chậu treo': '{0}/3 hanging pots unlocked',
   'Cài đặt': 'Settings',
   'Ngôn ngữ': 'Language',
   'Chu kỳ ngày đêm': 'Day-night cycle',
