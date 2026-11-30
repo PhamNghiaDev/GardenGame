@@ -9,6 +9,7 @@ interface GardenDialogProps {
   headerExtra?: ReactNode
   children: ReactNode
   className?: string
+  descriptionId?: string
 }
 
 export function GardenDialog({
@@ -17,6 +18,7 @@ export function GardenDialog({
   children,
   className = '',
   headerExtra,
+  descriptionId,
 }: GardenDialogProps) {
   const t = useTranslation()
   const dialog = useRef<HTMLDialogElement>(null)
@@ -34,6 +36,7 @@ export function GardenDialog({
       ref={dialog}
       className={`garden-dialog ${className}`}
       aria-labelledby={titleId}
+      aria-describedby={descriptionId}
       onCancel={(event) => {
         event.preventDefault()
         onClose()

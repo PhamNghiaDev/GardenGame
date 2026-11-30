@@ -2,35 +2,11 @@ import { useEffect, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { HangingLantern } from '../../art/HangingLantern'
 import { startBirdsong } from '../../audio/birds'
-import { ATMOSPHERE } from '../../game/config/atmosphere'
 import { DAYLIGHT_DURATION_MS, MINUTE_MS } from '../../game/config/daylight'
 import { gardenWildlife } from '../../game/systems/atmosphere'
 import type { DaylightPhase } from '../../game/systems/daylight'
 import { useGameStore } from '../../store/gameStore'
-
-const visitKey = 'balcony-garden-butterfly-visit'
-let lastVisit: { day: string; end: number } | undefined
-
-// The floating window shares the opener's visit, including its original end time.
-function visitEnd(day: string, now: number) {
-  if (lastVisit?.day === day) return lastVisit.end
-  try {
-    const stored = JSON.parse(window.sessionStorage.getItem(visitKey) ?? 'null')
-    if (stored?.day === day && Number.isFinite(stored.end)) {
-      lastVisit = { day, end: stored.end }
-      return stored.end as number
-    }
-  } catch {
-    /* A memory-only visit is sufficient when storage is unavailable. */
-  }
-  lastVisit = { day, end: now + ATMOSPHERE.butterflyVisitMs }
-  try {
-    window.sessionStorage.setItem(visitKey, JSON.stringify(lastVisit))
-  } catch {
-    /* In-memory fallback. */
-  }
-  return lastVisit.end
-}
+import { visitEnd } from '../../store/butterflyVisit'
 
 function Insects({ butterfly }: { butterfly: boolean }) {
   const [points] = useState(() =>

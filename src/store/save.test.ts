@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { DEFAULT_AUDIO } from '../game/config/audio'
 import { DEFAULT_RESOLUTION, FULL_RESOLUTIONS } from '../game/config/display'
 import { PLANTS } from '../game/config/plants'
@@ -8,9 +8,57 @@ import {
   readGameSave,
   migrateLegacySave,
   migrateSave,
+  LEGACY_SAVE_KEY,
+  SAVE_KEY,
+  SAVE_VERSION,
+  writeRestartedSave,
 } from './save'
 
 const now = Date.UTC(2026, 0, 1)
+
+describe('restart save', () => {
+  it.each([false, true])(
+    'replaces only game data and rolls back a failed write (%s)',
+    (writeFails) => {
+      const previous = JSON.stringify({
+        version: SAVE_VERSION,
+        state: { ...createInitialSave(), coins: 250 },
+      })
+      const data = new Map([
+        [SAVE_KEY, previous],
+        [LEGACY_SAVE_KEY, 'old prototype progress'],
+        ['unrelated', 'keep'],
+      ])
+      vi.stubGlobal('window', {
+        localStorage: {
+          getItem: (key: string) => data.get(key) ?? null,
+          removeItem: (key: string) => data.delete(key),
+          setItem: (key: string, value: string) => {
+            if (writeFails && key === SAVE_KEY) throw new Error('Storage full')
+            data.set(key, value)
+          },
+        },
+      })
+      const fresh = createInitialSave()
+      try {
+        if (writeFails) {
+          expect(() => writeRestartedSave(fresh)).toThrow('Storage full')
+          expect(data.get(SAVE_KEY)).toBe(previous)
+          expect(data.get(LEGACY_SAVE_KEY)).toBe('old prototype progress')
+        } else {
+          writeRestartedSave(fresh)
+          expect(data.get(SAVE_KEY)).toBe(
+            JSON.stringify({ state: fresh, version: SAVE_VERSION }),
+          )
+          expect(data.has(LEGACY_SAVE_KEY)).toBe(false)
+        }
+        expect(data.get('unrelated')).toBe('keep')
+      } finally {
+        vi.unstubAllGlobals()
+      }
+    },
+  )
+})
 
 describe('save migrations', () => {
   it('keeps v1 game data and audio settings', () => {

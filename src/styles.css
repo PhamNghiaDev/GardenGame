@@ -507,6 +507,40 @@
 .garden-settings .trade-button {
   justify-self: end;
 }
+.restart-settings {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-garden-button-edge);
+}
+.restart-confirmation,
+.restart-copy {
+  display: grid;
+  gap: 0.75rem;
+}
+.restart-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+.restart-actions .trade-button,
+.restart-button {
+  min-height: 2.75rem;
+}
+.restart-cancel {
+  background: var(--color-garden-inventory-item);
+  border-color: var(--color-garden-button-edge);
+}
+.restart-button,
+.restart-error {
+  background: var(--color-garden-exit);
+  border-color: var(--color-garden-exit-edge);
+}
+.restart-error {
+  border: 1px solid var(--color-garden-exit-edge);
+  border-radius: 0.65rem;
+  padding: 0.5rem 0.75rem;
+}
 .audio-settings {
   display: grid;
   gap: 0.5rem;

@@ -21,6 +21,16 @@ const english = {
   'Chậu treo phải': 'Right hanging pot',
   'Đã mở {0}/3 chậu treo': '{0}/3 hanging pots unlocked',
   'Cài đặt': 'Settings',
+  'Chơi lại từ đầu': 'Start over',
+  'Chơi lại từ đầu?': 'Start over?',
+  'Toàn bộ cây, vàng, vật phẩm và trang trí sẽ bị xóa. Các cài đặt sẽ trở về mặc định.':
+    'All plants, gold, items, and decorations will be cleared. Settings will return to their defaults.',
+  'Thao tác này không thể hoàn tác.': 'This action cannot be undone.',
+  Hủy: 'Cancel',
+  'Xóa toàn bộ dữ liệu': 'Erase all data',
+  'Không thể lưu vườn mới. Tiến độ hiện tại vẫn được giữ. Bạn có thể thử lại.':
+    'The new garden could not be saved. Your progress is still intact. You can try again.',
+  'Đã bắt đầu vườn mới.': 'A new garden is ready.',
   'Âm thanh': 'Audio',
   'Nhạc nền': 'Background music',
   'Hiệu ứng âm thanh': 'Sound effects',

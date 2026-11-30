@@ -15,10 +15,18 @@ const volumeControls = [
   { channel: 'effectsVolume', label: 'Hiệu ứng âm thanh' },
 ] as const
 
-export function SettingsDialog({ onClose }: { onClose: () => void }) {
+export function SettingsDialog({
+  onClose,
+  onRestart,
+}: {
+  onClose: () => void
+  onRestart: () => void
+}) {
   const t = useTranslation()
   const volumeId = useId()
   const resolutionHintId = useId()
+  const restartDescriptionId = useId()
+  const restartGarden = useGameStore((state) => state.restartGarden)
   const language = useGameStore((state) => state.save.language)
   const setLanguage = useGameStore((state) => state.setLanguage)
   const resolution = useGameStore((state) => state.save.resolution)
@@ -31,6 +39,62 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
   const [enabled, setEnabled] = useState(saved.enabled)
   const [day, setDay] = useState(String(saved.dayMinutes))
   const [night, setNight] = useState(String(saved.nightMinutes))
+  const [restartStep, setRestartStep] = useState<
+    'settings' | 'confirm' | 'cancelled'
+  >('settings')
+  const [restartFailed, setRestartFailed] = useState(false)
+
+  if (restartStep === 'confirm') {
+    const cancelRestart = () => setRestartStep('cancelled')
+    return (
+      <GardenDialog
+        title={t('Chơi lại từ đầu?')}
+        descriptionId={restartDescriptionId}
+        onClose={cancelRestart}
+      >
+        <div className="restart-confirmation">
+          <div id={restartDescriptionId} className="restart-copy">
+            <p>
+              {t(
+                'Toàn bộ cây, vàng, vật phẩm và trang trí sẽ bị xóa. Các cài đặt sẽ trở về mặc định.',
+              )}
+            </p>
+            <p>
+              <strong>{t('Thao tác này không thể hoàn tác.')}</strong>
+            </p>
+          </div>
+          {restartFailed && (
+            <p className="restart-error" role="alert">
+              {t(
+                'Không thể lưu vườn mới. Tiến độ hiện tại vẫn được giữ. Bạn có thể thử lại.',
+              )}
+            </p>
+          )}
+          <div className="restart-actions">
+            <button
+              autoFocus
+              className="trade-button restart-cancel"
+              type="button"
+              onClick={cancelRestart}
+            >
+              {t('Hủy')}
+            </button>
+            <button
+              className="trade-button restart-button"
+              type="button"
+              onClick={() => {
+                if (restartGarden()) onRestart()
+                else setRestartFailed(true)
+              }}
+            >
+              {t('Xóa toàn bộ dữ liệu')}
+            </button>
+          </div>
+        </div>
+      </GardenDialog>
+    )
+  }
+
   return (
     <GardenDialog title={t('Cài đặt')} onClose={onClose}>
       <form
@@ -161,6 +225,19 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
           {t('Lưu cài đặt')}
         </button>
       </form>
+      <div className="restart-settings">
+        <button
+          autoFocus={restartStep === 'cancelled'}
+          className="trade-button restart-button"
+          type="button"
+          onClick={() => {
+            setRestartFailed(false)
+            setRestartStep('confirm')
+          }}
+        >
+          {t('Chơi lại từ đầu')}
+        </button>
+      </div>
     </GardenDialog>
   )
 }

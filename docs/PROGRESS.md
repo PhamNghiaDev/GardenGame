@@ -6,6 +6,8 @@
 
 ## Xong
 
+- Phase 2 Tier 2 · Chơi lại từ đầu trong Cài đặt. Xác nhận trước khi đưa vườn và tùy chọn về mặc định. Đã kiểm tra Hủy, lỗi ghi dữ liệu, tải lại và đồng bộ với một tab Compact đang mở.
+
 - Phase 2 Tier 2 · Cài đặt độ phân giải Full với Tự động, 640 × 480, 960 × 720 và 1280 × 960. Đổi kích thước và lưu ngay. Đã kiểm tra khung 4:3 trên màn hình nhỏ, chuyển Compact và tải lại save v7 cùng tiến độ.
 
 - M8 · Nhạc piano điện, tiếng tưới, thu hoạch, mua và bán. Cài đặt lưu riêng âm lượng nhạc và hiệu ứng trong save v7. Tiếng chim dùng mức hiệu ứng. Đã kiểm tra phát âm thanh, tắt tiếng chung, tải lại save v6 và chuyển Full/Compact trên bản build.

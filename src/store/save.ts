@@ -32,6 +32,21 @@ export function createInitialSave(): GameSave {
   }
 }
 
+export function writeRestartedSave(save: GameSave) {
+  const storage = window.localStorage
+  const legacy = storage.getItem(LEGACY_SAVE_KEY)
+  const next = JSON.stringify({ state: save, version: SAVE_VERSION })
+
+  // Replace the active save so other open tabs receive a normal save update.
+  storage.removeItem(LEGACY_SAVE_KEY)
+  try {
+    storage.setItem(SAVE_KEY, next)
+  } catch (error) {
+    if (legacy !== null) storage.setItem(LEGACY_SAVE_KEY, legacy)
+    throw error
+  }
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }

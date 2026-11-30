@@ -1,4 +1,4 @@
-import { useTranslation, type Translate } from './ui/i18n'
+import { translator, useTranslation, type Translate } from './ui/i18n'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { playGardenEffect, startGardenMusic } from './audio/gardenAudio'
@@ -201,6 +201,16 @@ export function App() {
     setNotice(null)
   }
 
+  function finishRestart() {
+    setPanel(null)
+    setTool(null)
+    setSeedPot(null)
+    setPending(null)
+    setEffect(null)
+    const nextLanguage = useGameStore.getState().save.language
+    setNotice({ text: translator(nextLanguage)('Đã bắt đầu vườn mới.') })
+  }
+
   function report(result: SettledResult) {
     playGardenEffect(result.kind)
     setNotice({ text: resultMessage(result, tool, t) })
@@ -328,7 +338,9 @@ export function App() {
               onSell={(id) => trade('sell', id)}
             />
           )}
-          {panel === 'settings' && <SettingsDialog onClose={closePanel} />}
+          {panel === 'settings' && (
+            <SettingsDialog onClose={closePanel} onRestart={finishRestart} />
+          )}
           {panel === 'inventory' && <Inventory onClose={closePanel} />}
           {seedPot && (
             <GardenDialog

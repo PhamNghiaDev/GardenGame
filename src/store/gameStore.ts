@@ -14,6 +14,7 @@ import {
 } from '../game/systems/garden'
 import type { GardenResult } from '../game/systems/garden'
 import { recordGrowth } from '../game/systems/growth'
+import { clearButterflyVisit } from './butterflyVisit'
 import {
   createInitialSave,
   migrateSave,
@@ -21,10 +22,12 @@ import {
   SAVE_KEY,
   SAVE_VERSION,
   saveStorage,
+  writeRestartedSave,
 } from './save'
 
 interface GameStore {
   save: GameSave
+  restartGarden: () => boolean
   setDaylight: (daylight: GameSave['daylight']) => void
   setLanguage: (language: GameSave['language']) => void
   setResolution: (resolution: Resolution) => void
@@ -56,6 +59,20 @@ export const useGameStore = create<GameStore>()(
 
       return {
         save: createInitialSave(),
+        restartGarden: () => {
+          const save = createInitialSave()
+          try {
+            writeRestartedSave(save)
+          } catch (error) {
+            console.warn('Không lưu được vườn mới.', error)
+            return false
+          }
+          clearButterflyVisit()
+          // Explicit restart can replace a save that failed validation on load.
+          canWriteSave = true
+          set({ save })
+          return true
+        },
         setDaylight: (daylight) =>
           set(({ save }) => ({ save: { ...save, daylight } })),
         setLanguage: (language) =>
