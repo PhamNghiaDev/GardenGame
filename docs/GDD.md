@@ -68,6 +68,8 @@ Trong **Shop → Mua → Cảnh ban công**, người chơi xem thử ban ngày 
 
 Bước đầu của **Phase Dynamic Tier 1** thêm **Shop → Mua → Trang trí**. Đèn hoa chuông nằm trong danh mục này, vẫn giá 40 vàng và dùng các móc hiện có. Rèm vải xanh giá 120 vàng, lắp ở cửa sổ trái. Người chơi có thể bật hoặc tắt rèm trong hình xem trước. Mua rèm sẽ lắp ngay, sau đó có thể tháo và lắp lại miễn phí. Save giữ quyền sở hữu và trạng thái lắp.
 
+**Ghế đẩu gỗ** giá 100 vàng trong mục Trang trí. Người chơi có thể xem thử ghế ở góc sàn bên phải, cạnh chậu thứ ba. Mua một lần rồi cất hoặc đặt lại miễn phí. Ghế dùng đệm màu theo cảnh đang chọn và hiện ở Full, Compact và vườn bạn bè khi đã đặt.
+
 Bình minh và ban ngày, từ ba cây trưởng thành trở lên có một lượt bướm ghé tối đa hai phút mỗi ngày trong game, ở các vị trí ngẫu nhiên. Ba trầu bà trưởng thành trong ba chậu treo thêm tiếng chim thưa và nhẹ. Ban đêm có đom đóm khi ban công có tối đa hai đèn của người chơi. Tùy chọn giảm chuyển động của thiết bị giữ cây và côn trùng đứng yên. Nút tắt tiếng áp dụng cho tiếng chim.
 
 ## Kiến trúc triển khai
@@ -87,4 +89,4 @@ Bản web dùng Vite, TypeScript strict, React 19, Tailwind CSS 4 và scene SVG.
 - M2 / M5 / M6 — Thời gian lớn, tên bốn loài, giá và số vàng hoặc hạt khởi đầu chính thức.
 - Save prototype được nhập từ `balcony-garden-v1` khi cùng địa chỉ web và bản React chưa có tiến độ. File HTML mở trực tiếp và địa chỉ web khác dùng vùng lưu trữ riêng. Đọc mô tả checkpoint trong [ADR 0001](decisions/0001-growth-timestamps.md).
 - M7 — Hành vi Exit.
-- M9 — Chọn mẫu nội thất, bộ nền và cách đặt cho các đợt trang trí tiếp theo.
+- M9 — Chọn mẫu và vị trí cho các món nội thất bổ sung.

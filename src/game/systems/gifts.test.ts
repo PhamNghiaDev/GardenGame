@@ -25,6 +25,7 @@ function freshGarden(): GameSave {
     resolution: DEFAULT_RESOLUTION,
     lamps: [],
     curtain: 'not-owned',
+    stool: 'not-owned',
     coins: STARTING_COINS,
     seedCounts: {},
     harvestCounts: {},

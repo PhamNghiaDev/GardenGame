@@ -7,12 +7,15 @@ import {
   HANGING_POT_PRICE,
   STARTER_PLANT,
   STARTING_COINS,
+  STOOL_PRICE,
 } from '../config/economy'
 import { PLANTS } from '../config/plants'
 import { SCENE_IDS, SCENES } from '../config/scenes'
 import type { GameSave } from '../types'
 import {
   buyCurtain,
+  buyStool,
+  setStoolPlaced,
   chooseScene,
   buyLamp,
   buyHangingPot,
@@ -42,6 +45,7 @@ function fresh(): GameSave {
     resolution: DEFAULT_RESOLUTION,
     lamps: [],
     curtain: 'not-owned',
+    stool: 'not-owned',
     audio: DEFAULT_AUDIO,
     audioMuted: false,
   }
@@ -54,6 +58,19 @@ function changed(result: GardenResult): GameSave {
 }
 
 describe('garden transactions', () => {
+  it('buys the stool once and keeps ownership while moving it in and out of storage', () => {
+    const start = { ...fresh(), coins: STOOL_PRICE }
+    expect(buyStool({ ...start, coins: STOOL_PRICE - 1 })).toEqual({
+      kind: 'low-coins',
+    })
+    expect(setStoolPlaced(start, true)).toEqual({ kind: 'stool-not-owned' })
+    const bought = changed(buyStool(start))
+    expect(bought).toEqual({ ...start, coins: 0, stool: 'installed' })
+    const stored = changed(setStoolPlaced(bought, false))
+    expect(stored).toEqual({ ...bought, stool: 'stored' })
+    expect(buyStool(stored)).toEqual({ kind: 'stool-owned' })
+    expect(changed(setStoolPlaced(stored, true))).toEqual(bought)
+  })
   it.each(SCENE_IDS.filter((id) => id !== 'original'))(
     'buys %s once and changes owned scenes without charging again',
     (id) => {

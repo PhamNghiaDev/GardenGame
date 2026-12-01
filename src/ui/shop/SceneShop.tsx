@@ -53,6 +53,8 @@ export function SceneShop({
             now={now}
             garden={{
               pots: save.pots,
+              scene: preview,
+              stool: save.stool === 'installed',
               curtain: save.curtain === 'installed' ? curtainStyle : undefined,
             }}
           />

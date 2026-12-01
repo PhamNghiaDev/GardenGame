@@ -11,6 +11,7 @@ import {
   HANGING_IDS,
   isHanging,
   LAMP_PRICE,
+  STOOL_PRICE,
   type LampHook,
 } from '../config/economy'
 
@@ -66,6 +67,24 @@ export function setCurtainInstalled(
   }
 }
 
+export function buyStool(save: GameSave): GardenResult {
+  if (save.stool !== 'not-owned') return { kind: 'stool-owned' }
+  if (save.coins < STOOL_PRICE) return { kind: 'low-coins' }
+  return {
+    kind: 'bought-stool',
+    save: { ...save, coins: save.coins - STOOL_PRICE, stool: 'installed' },
+  }
+}
+
+export function setStoolPlaced(save: GameSave, placed: boolean): GardenResult {
+  if (save.stool === 'not-owned') return { kind: 'stool-not-owned' }
+  const stool = placed ? 'installed' : 'stored'
+  return {
+    kind: placed ? 'placed-stool' : 'stored-stool',
+    save: save.stool === stool ? save : { ...save, stool },
+  }
+}
+
 type Changed =
   | 'unlocked'
   | 'bought'
@@ -80,6 +99,8 @@ type Rejected =
   | 'plant-unlocked'
   | 'curtain-owned'
   | 'curtain-not-owned'
+  | 'stool-owned'
+  | 'stool-not-owned'
   | 'pot-locked'
   | 'locked'
   | 'low-coins'
@@ -99,6 +120,9 @@ export type GardenResult =
   | { kind: 'bought-curtain'; save: GameSave }
   | { kind: 'installed-curtain'; save: GameSave }
   | { kind: 'stored-curtain'; save: GameSave }
+  | { kind: 'bought-stool'; save: GameSave }
+  | { kind: 'placed-stool'; save: GameSave }
+  | { kind: 'stored-stool'; save: GameSave }
   | { kind: Changed; save: GameSave; plantId: PlantId }
   | { kind: Rejected }
   | { kind: 'confirm-uproot'; pot: PlantedPot }

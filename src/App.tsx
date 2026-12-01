@@ -42,6 +42,9 @@ function resultMessage(
   if (result.kind === 'bought-curtain') return t('Đã mua và lắp rèm.')
   if (result.kind === 'installed-curtain') return t('Đã lắp rèm.')
   if (result.kind === 'stored-curtain') return t('Đã tháo và cất rèm.')
+  if (result.kind === 'bought-stool') return t('Đã mua và đặt ghế.')
+  if (result.kind === 'placed-stool') return t('Đã đặt ghế.')
+  if (result.kind === 'stored-stool') return t('Đã cất ghế.')
   if ('scene' in result)
     return t('Đã chọn cảnh {0}.', t(SCENES[result.scene].name))
   if ('save' in result) {
@@ -64,6 +67,8 @@ function resultMessage(
     'plant-unlocked': t('Loài cây này đã mở khóa.'),
     'curtain-owned': t('Bạn đã sở hữu rèm này.'),
     'curtain-not-owned': t('Bạn chưa sở hữu rèm này.'),
+    'stool-owned': t('Bạn đã sở hữu ghế này.'),
+    'stool-not-owned': t('Bạn chưa sở hữu ghế này.'),
     'pot-locked': t('Chậu treo chưa mở.'),
     locked: t('Loài cây này đang khóa.'),
     'wrong-pot': t('Dây leo cần được gieo ở chậu treo.'),
@@ -298,6 +303,7 @@ export function App() {
       <Balcony
         garden={{
           scene: save.scene,
+          stool: save.stool === 'installed',
           pots: save.pots,
           lamps: save.lamps,
           daylight: save.daylight,
@@ -379,6 +385,14 @@ export function App() {
               }}
               onBuyLamp={(hook) => {
                 const result = useGameStore.getState().buyLamp(hook)
+                if (result.kind !== 'confirm-uproot') report(result)
+              }}
+              onBuyStool={() => {
+                const result = useGameStore.getState().buyStool()
+                if (result.kind !== 'confirm-uproot') report(result)
+              }}
+              onSetStoolPlaced={(placed) => {
+                const result = useGameStore.getState().setStoolPlaced(placed)
                 if (result.kind !== 'confirm-uproot') report(result)
               }}
               onBuyPot={() => {

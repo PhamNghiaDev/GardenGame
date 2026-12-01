@@ -2,6 +2,20 @@ import { useGameStore } from '../store/gameStore'
 import type { Language } from '../game/types'
 
 const english = {
+  'Ghế đẩu gỗ': 'Wooden stool',
+  'Góc sàn bên phải': 'Right corner',
+  'Xem trước ghế cạnh chậu bên phải': 'Preview the stool beside the right pot',
+  'Hiện ghế xem trước': 'Show stool in preview',
+  'Mua một lần, đặt hoặc cất miễn phí.': 'Buy once. Place or store for free.',
+  'Đang đặt': 'Placed',
+  'Mua và đặt ghế': 'Buy and place stool',
+  'Cất ghế': 'Store stool',
+  'Đặt ghế': 'Place stool',
+  'Đã mua và đặt ghế.': 'Stool purchased and placed.',
+  'Đã đặt ghế.': 'Stool placed.',
+  'Đã cất ghế.': 'Stool stored.',
+  'Bạn đã sở hữu ghế này.': 'You already own this stool.',
+  'Bạn chưa sở hữu ghế này.': 'You do not own this stool yet.',
   'Ban công gốc': 'Original balcony',
   'Làng ven hồ': 'Lakeside village',
   'Đồi trà trong sương': 'Misty tea hills',

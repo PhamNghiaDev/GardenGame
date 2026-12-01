@@ -162,6 +162,7 @@ it('upgrades v3 without losing hanging plants and round-trips disabled custom li
     ownedScenes: ['original'],
     lamps: [],
     curtain: 'not-owned',
+    stool: 'not-owned',
     audio: DEFAULT_AUDIO,
     resolution: DEFAULT_RESOLUTION,
     language: 'vi',
@@ -201,6 +202,7 @@ it('defaults a v4 garden to Vietnamese and restores English without changing pro
     ownedScenes: ['original'],
     lamps: [],
     curtain: 'not-owned',
+    stool: 'not-owned',
     language: 'vi',
     audio: DEFAULT_AUDIO,
     resolution: DEFAULT_RESOLUTION,
@@ -444,4 +446,24 @@ it('upgrades v10 with only the original scene and persists ownership independent
       ownedScenes: ['original', 'lantern-river', 'unknown'],
     }),
   ).toThrow()
+})
+it('migrates a v11 save with its equipped scene, plants and gold and restores the stool', () => {
+  const { stool, ...v11 } = {
+    ...createInitialSave(),
+    scene: 'lakeside-village',
+    ownedScenes: ['original', 'lakeside-village'],
+    coins: 321,
+    pots: {
+      left: { plantId: 'rosie', plantedAt: now },
+      center: null,
+      right: null,
+    },
+  }
+  const migrated = migrateSave(v11, 11)
+  expect(migrated).toEqual({ ...v11, stool })
+  for (const state of ['installed', 'stored']) {
+    const saved = { ...migrated, stool: state }
+    expect(readGameSave(JSON.parse(JSON.stringify(saved)))).toEqual(saved)
+  }
+  expect(() => readGameSave({ ...migrated, stool: true })).toThrow()
 })

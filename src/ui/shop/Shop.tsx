@@ -76,6 +76,8 @@ interface ShopProps {
   onChooseScene: (scene: SceneId) => void
   onBuyLamp: (hook: LampHook) => void
   onBuyCurtain: () => void
+  onBuyStool: () => void
+  onSetStoolPlaced: (placed: boolean) => void
   onInstallCurtain: (installed: boolean) => void
   onBuyPot: () => void
   onClose: () => void
@@ -92,6 +94,8 @@ export function Shop({
   onBuyPot,
   onBuyLamp,
   onBuyCurtain,
+  onBuyStool,
+  onSetStoolPlaced,
   onInstallCurtain,
   onBuy,
   onUnlock,
@@ -189,6 +193,8 @@ export function Shop({
             now={now}
             onBuyLamp={onBuyLamp}
             onBuyCurtain={onBuyCurtain}
+            onBuyStool={onBuyStool}
+            onSetStoolPlaced={onSetStoolPlaced}
             onInstallCurtain={onInstallCurtain}
           />
         ) : tab === 'buy' && category === 'pot' ? (

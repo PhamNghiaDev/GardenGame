@@ -2,6 +2,7 @@ import { useTranslation } from '../i18n'
 import { useId } from 'react'
 import { PlantArtwork } from '../../art/PlantArtwork'
 import { PotArtwork } from '../../art/PotArtwork'
+import { StoolArtwork } from '../../art/StoolArtwork'
 import deck from '../../art/assets/scene/balcony-deck.webp'
 import { POT_IDS, HANGING_IDS, isHanging } from '../../game/config/economy'
 import { getPlantStage } from '../../game/systems/growth'
@@ -64,11 +65,11 @@ export function Balcony({ garden, now, sceneWindow, visitCode }: BalconyProps) {
 }
 
 export function BalconyArtwork({
-  garden: { pots, curtain },
+  garden: { pots, curtain, stool, scene = 'original' },
   now,
   art,
 }: {
-  garden: Pick<GardenPreview, 'pots' | 'curtain'>
+  garden: Pick<GardenPreview, 'pots' | 'curtain' | 'stool' | 'scene'>
   now: number
   art: typeof originalSceneArt
 }) {
@@ -98,6 +99,11 @@ export function BalconyArtwork({
         preserveAspectRatio="none"
       />
 
+      {stool && (
+        <svg x={1647} y={1169} width={220} height={183}>
+          <StoolArtwork scene={scene} />
+        </svg>
+      )}
       {POT_IDS.map((id) => {
         if (pots[id] === undefined) return null
         const { x, y, size } = potLayout(id)
