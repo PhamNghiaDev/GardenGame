@@ -32,15 +32,24 @@ function ProductCard({
   description,
   action,
   tone,
+  seed,
+  greenhouse,
 }: {
   art: ReactNode
   name: string
   description?: string
   action?: ReactNode
   tone: 'flower' | 'leaf' | 'clay'
+  seed?: PlantId
+  greenhouse?: boolean
 }) {
   return (
-    <li className="market-card" data-tone={tone}>
+    <li
+      className="market-card"
+      data-tone={tone}
+      data-seed={seed}
+      data-backdrop={greenhouse || seed ? 'greenhouse' : undefined}
+    >
       <div className="market-art" aria-hidden="true">
         {art}
       </div>
@@ -204,12 +213,14 @@ export function Shop({
         ) : tab === 'buy' && category === 'pot' ? (
           <ul className="market-grid">
             <ProductCard
+              greenhouse
               tone="clay"
               art={<img src={homeSceneArt.floorPot} alt="" />}
               name={t('Chậu đặt')}
               description={t('Có sẵn 3 chậu trên ban công.')}
             />
             <ProductCard
+              greenhouse
               tone="leaf"
               art={
                 <svg viewBox="0 0 100 104">
@@ -272,6 +283,7 @@ export function Shop({
               return (
                 <ProductCard
                   key={id}
+                  seed={id}
                   tone={id === 'rosie' ? 'flower' : 'leaf'}
                   art={<PlantDisplay id={id} scene={save.scene} />}
                   name={unlocked || needsPot ? t('Hạt {0}', name) : name}
