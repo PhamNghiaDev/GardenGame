@@ -15,6 +15,7 @@ import {
   buyLamp,
   buyHangingPot,
   buySeed,
+  unlockPlant,
   sellFlower,
   setCurtainInstalled,
   uprootPlant,
@@ -49,6 +50,37 @@ function changed(result: GardenResult): GameSave {
 }
 
 describe('garden transactions', () => {
+  it.each(['plant-2', 'plant-3', 'plant-4', 'plant-5'] as const)(
+    'unlocks %s exactly once, then buys and plants its seed',
+    (id) => {
+      const { unlockPrice, seedPrice } = PLANTS[id]
+      const start = { ...fresh(), coins: unlockPrice }
+      expect(buySeed(start, id).kind).toBe('locked')
+      expect(unlockPlant({ ...start, coins: unlockPrice - 1 }, id)).toEqual({
+        kind: 'low-coins',
+      })
+      const unlocked = changed(unlockPlant(start, id))
+      expect(unlocked).toEqual({
+        ...start,
+        coins: 0,
+        unlockedPlantIds: [...start.unlockedPlantIds, id],
+      })
+      expect(unlockPlant(unlocked, id)).toEqual({ kind: 'plant-unlocked' })
+      expect(buySeed(unlocked, id).kind).toBe('low-coins')
+      const bought = changed(buySeed({ ...unlocked, coins: seedPrice }, id))
+      expect(bought.coins).toBe(0)
+      expect(bought.seedCounts[id]).toBe(1)
+      const planted = changed(usePot(bought, 'left', null, now, id))
+      expect(planted.pots.left).toEqual({ plantId: id, plantedAt: now })
+      expect(planted.seedCounts[id]).toBe(0)
+    },
+  )
+
+  it('keeps starter seeds free to access and vine seeds tied to hanging pot ownership', () => {
+    expect(unlockPlant(fresh(), 'rosie').kind).toBe('plant-unlocked')
+    expect(unlockPlant(fresh(), 'string-of-hearts').kind).toBe('pot-locked')
+  })
+
   it('buys and installs the curtain once, then stores and reinstalls it for free', () => {
     const start = { ...fresh(), coins: CURTAIN_PRICE }
     const purchase = buyCurtain(start)

@@ -7,6 +7,7 @@ import type { GameSave, PlantedPot, PotId, Tool } from '../game/types'
 import {
   buyCurtain,
   buySeed,
+  unlockPlant,
   buyLamp,
   buyHangingPot,
   sellFlower,
@@ -43,6 +44,7 @@ interface GameStore {
   setCurtainInstalled: (installed: boolean) => GardenResult
   buyPot: () => GardenResult
   buy: (id: PlantId) => GardenResult
+  unlock: (id: PlantId) => GardenResult
   sell: (id: PlantId) => GardenResult
   interact: (
     id: PotId,
@@ -130,6 +132,10 @@ export const useGameStore = create<GameStore>()(
         },
         buyPot: () => commit(buyHangingPot(get().save)),
         buy: (id) => commit(buySeed(get().save, id)),
+        unlock: (id) => {
+          syncGiftRevision()
+          return commit(unlockPlant(get().save, id))
+        },
         sell: (id) => {
           syncGiftRevision()
           return commit(sellFlower(get().save, id))

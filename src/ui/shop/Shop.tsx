@@ -76,6 +76,7 @@ interface ShopProps {
   onInstallCurtain: (installed: boolean) => void
   onBuyPot: () => void
   onClose: () => void
+  onUnlock: (id: PlantId) => void
   onBuy: (id: PlantId) => void
   onSell: (id: PlantId) => void
 }
@@ -89,6 +90,7 @@ export function Shop({
   onBuyCurtain,
   onInstallCurtain,
   onBuy,
+  onUnlock,
   onSell,
 }: ShopProps) {
   const t = useTranslation()
@@ -100,9 +102,6 @@ export function Shop({
   ).length
   const flowers = PLANT_IDS.filter((id) => (save.harvestCounts[id] ?? 0) > 0)
 
-  const locked = PLANT_IDS.filter(
-    (id) => id !== 'rosie' && !isVine(id) && !isSeedUnlocked(save, id),
-  )
   return (
     <GardenDialog
       className="market-dialog"
@@ -221,67 +220,65 @@ export function Shop({
             />
           </ul>
         ) : tab === 'buy' ? (
-          <>
-            <ul className="market-grid">
-              {PLANT_IDS.filter(
-                (id) =>
-                  id === 'rosie' || isVine(id) || isSeedUnlocked(save, id),
-              ).map((id) => {
-                const plant = PLANTS[id],
-                  unlocked = isSeedUnlocked(save, id)
-                return (
-                  <ProductCard
-                    key={id}
-                    tone={id === 'rosie' ? 'flower' : 'leaf'}
-                    art={<PlantDisplay id={id} />}
-                    name={t('Hạt {0}', t(plant.name))}
-                    description={
-                      id === 'rosie'
-                        ? t('Hoa cúc vàng nhỏ xinh, dễ trồng.')
-                        : isVine(id)
-                          ? t(
-                              unlocked
-                                ? 'Gieo ở chậu treo. Dây rũ xuống khi trưởng thành.'
-                                : 'Mua chậu treo để mở hạt giống.',
-                            )
-                          : undefined
-                    }
-                    action={
-                      unlocked ? (
-                        <button
-                          className="trade-button"
-                          type="button"
-                          aria-label={t('Mua hạt {0}', t(plant.name))}
-                          disabled={save.coins < plant.seedPrice}
-                          onClick={() => onBuy(id)}
-                        >
-                          <CoinIcon />
-                          {plant.seedPrice}
-                        </button>
-                      ) : (
-                        <span>{t('Đang khóa')}</span>
-                      )
-                    }
-                  />
+          <ul className="market-grid">
+            {PLANT_IDS.map((id) => {
+              const plant = PLANTS[id]
+              const name = t(plant.name)
+              const unlocked = isSeedUnlocked(save, id)
+              const needsPot = isVine(id) && !unlocked
+              const price = unlocked ? plant.seedPrice : plant.unlockPrice
+              let description
+              if (isVine(id)) {
+                description = needsPot
+                  ? t('Mua chậu treo để mở hạt giống.')
+                  : t('Gieo ở chậu treo. Dây rũ xuống khi trưởng thành.')
+              } else if (!unlocked) {
+                description = t(
+                  'Mở một lần. Sau đó mua hạt với giá {0} vàng.',
+                  plant.seedPrice,
                 )
-              })}
-            </ul>
-            {locked.length > 0 && (
-              <details className="market-locked">
-                <summary>
-                  {t('Hạt giống đang khóa')} <span>({locked.length})</span>
-                </summary>
-                <ul>
-                  {locked.map((id) => (
-                    <li key={id}>
-                      <PlantIcon id={id} />
-                      {t(PLANTS[id].name)}
-                    </li>
-                  ))}
-                </ul>
-              </details>
-            )}
-          </>
+              } else if (id === 'rosie') {
+                description = t('Hoa cúc vàng nhỏ xinh, dễ trồng.')
+              }
+              return (
+                <ProductCard
+                  key={id}
+                  tone={id === 'rosie' ? 'flower' : 'leaf'}
+                  art={<PlantDisplay id={id} />}
+                  name={unlocked || needsPot ? t('Hạt {0}', name) : name}
+                  description={description}
+                  action={
+                    needsPot ? (
+                      <span>{t('Đang khóa')}</span>
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          className="trade-button"
+                          aria-label={
+                            unlocked
+                              ? t('Mua hạt {0}', name)
+                              : t('Mở khóa {0}, {1} vàng', name, price)
+                          }
+                          disabled={save.coins < price}
+                          onClick={() => (unlocked ? onBuy(id) : onUnlock(id))}
+                        >
+                          {!unlocked && t('Mở khóa')}
+                          <CoinIcon />
+                          {price}
+                        </button>
+                        {!unlocked && save.coins < price && (
+                          <p className="market-shortfall">
+                            {t('Cần thêm {0} vàng', price - save.coins)}
+                          </p>
+                        )}
+                      </>
+                    )
+                  }
+                />
+              )
+            })}
+          </ul>
         ) : flowers.length === 0 ? (
           <div className="market-empty">
             <img src={rosieFlower} alt="" />

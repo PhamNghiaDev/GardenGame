@@ -45,6 +45,7 @@ function resultMessage(
     const name = t(PLANTS[result.plantId].name)
     const messages = {
       bought: t('Đã mua hạt {0}', name),
+      unlocked: t('Đã mở khóa {0}. Giờ bạn có thể mua hạt.', name),
       sold: t('Đã bán {0} · +{1} vàng', name, PLANTS[result.plantId].sellPrice),
       planted: t('Đã gieo hạt {0}', name),
       watered: t('Đã tưới cây · lớn nhanh hơn {0}%', WATER_BONUS_PERCENT),
@@ -57,6 +58,7 @@ function resultMessage(
   const messages = {
     'occupied-hook': t('Móc này đã có đèn.'),
     'already-owned': t('Bạn đã có chậu treo.'),
+    'plant-unlocked': t('Loài cây này đã mở khóa.'),
     'curtain-owned': t('Bạn đã sở hữu rèm này.'),
     'curtain-not-owned': t('Bạn chưa sở hữu rèm này.'),
     'pot-locked': t('Chậu treo chưa mở.'),
@@ -274,7 +276,7 @@ export function App() {
     }
   }
 
-  function trade(verb: 'buy' | 'sell', id: PlantId) {
+  function trade(verb: 'buy' | 'sell' | 'unlock', id: PlantId) {
     const result = useGameStore.getState()[verb](id)
     if (result.kind !== 'confirm-uproot') report(result)
   }
@@ -386,6 +388,7 @@ export function App() {
                 if (result.kind !== 'confirm-uproot') report(result)
               }}
               onBuy={(id) => trade('buy', id)}
+              onUnlock={(id) => trade('unlock', id)}
               onSell={(id) => trade('sell', id)}
             />
           )}

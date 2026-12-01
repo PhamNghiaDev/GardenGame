@@ -6,7 +6,14 @@ const english = {
   'Đã treo đủ ba đèn.': 'All three lanterns are in place.',
   'Xem trước vị trí đèn trên ban công':
     'Preview of lantern positions on the balcony',
-  'Hạt giống đang khóa': 'Locked seeds',
+  'Mở khóa': 'Unlock',
+  'Mở khóa {0}, {1} vàng': 'Unlock {0} for {1} gold',
+  'Mở một lần. Sau đó mua hạt với giá {0} vàng.':
+    'Unlock once. Then buy seeds for {0} gold each.',
+  'Cần thêm {0} vàng': '{0} more gold needed',
+  'Loài cây này đã mở khóa.': 'This plant is already unlocked.',
+  'Đã mở khóa {0}. Giờ bạn có thể mua hạt.':
+    '{0} unlocked. You can buy its seeds now.',
   'Đã treo đèn.': 'Lantern placed.',
   'Móc này đã có đèn.': 'This hook already has a lantern.',
   'Trang trí': 'Decorations',

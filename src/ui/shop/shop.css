@@ -217,27 +217,12 @@
 .market-dialog .trade-button:disabled {
   opacity: 0.55;
 }
-.market-dialog button:focus-visible,
-.market-locked summary:focus-visible {
+.market-dialog button:focus-visible {
   outline: 3px solid var(--color-garden-focus);
   outline-offset: 2px;
 }
-.market-locked {
-  margin-top: 0.85rem;
-  padding: 0.65rem 0.8rem;
-  border-top: 1px dashed var(--market-line);
-  font-size: 0.85rem;
-  color: #695e4f;
-}
-.market-locked summary {
-  cursor: pointer;
-  font-weight: 650;
-}
-.market-locked ul {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.4rem;
-  margin: 0.6rem 0 0;
+.market-shortfall {
+  margin-top: 0.35rem;
 }
 .market-empty {
   padding: 2rem 1rem;
@@ -448,14 +433,4 @@
 }
 .market-empty p {
   margin: 0.35rem 0 0.85rem;
-}
-.market-locked li {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-}
-.market-locked li img {
-  width: 3rem;
-  height: 3rem;
-  object-fit: contain;
 }

@@ -66,10 +66,17 @@ export function setCurtainInstalled(
 }
 
 type Changed =
-  'bought' | 'sold' | 'planted' | 'watered' | 'harvested' | 'uprooted'
+  | 'unlocked'
+  | 'bought'
+  | 'sold'
+  | 'planted'
+  | 'watered'
+  | 'harvested'
+  | 'uprooted'
 type Rejected =
   | 'occupied-hook'
   | 'already-owned'
+  | 'plant-unlocked'
   | 'curtain-owned'
   | 'curtain-not-owned'
   | 'pot-locked'
@@ -98,6 +105,22 @@ export function isSeedUnlocked(save: GameSave, id: PlantId) {
   return isVine(id)
     ? save.pots.hanging !== undefined
     : save.unlockedPlantIds.includes(id)
+}
+
+export function unlockPlant(save: GameSave, plantId: PlantId): GardenResult {
+  if (isSeedUnlocked(save, plantId)) return { kind: 'plant-unlocked' }
+  if (isVine(plantId)) return { kind: 'pot-locked' }
+  const price = PLANTS[plantId].unlockPrice
+  if (save.coins < price) return { kind: 'low-coins' }
+  return {
+    kind: 'unlocked',
+    plantId,
+    save: {
+      ...save,
+      coins: save.coins - price,
+      unlockedPlantIds: [...save.unlockedPlantIds, plantId],
+    },
+  }
 }
 
 export function seedsForPot(counts: GameSave['seedCounts'], id: PotId) {
