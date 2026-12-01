@@ -1,10 +1,7 @@
 import { useState } from 'react'
-import { CurtainArtwork } from '../../art/CurtainArtwork'
 import { CoinIcon } from '../../art/GardenIcons'
 import { HangingLantern, hookX } from '../../art/HangingLantern'
 import { Lantern } from '../../art/Lantern'
-import dayBackdrop from '../../art/assets/scene/background.jpg'
-import nightBackdrop from '../../art/assets/scene/background-night.png'
 import {
   CURTAIN_PRICE,
   LAMP_HOOKS,
@@ -15,6 +12,7 @@ import { curtainStyle } from '../../game/systems/gardenPreview'
 import type { GameSave } from '../../game/types'
 import { useTranslation } from '../i18n'
 import { BalconyArtwork } from '../scene/Balcony'
+import { homeSceneArt } from '../scene/sceneArt'
 import { stageHeight, stageWidth } from '../scene/layout'
 
 const hookLabels = {
@@ -63,9 +61,9 @@ export function DecorationsShop({
           onClick={() => setItem('curtain')}
         >
           <span className="decoration-thumbnail" aria-hidden="true">
-            <CurtainArtwork />
+            <img src={homeSceneArt.curtain} alt="" />
           </span>
-          <span>{t('Rèm vải xanh lá')}</span>
+          <span>{t('Rèm cửa')}</span>
         </button>
         <button
           type="button"
@@ -73,9 +71,9 @@ export function DecorationsShop({
           onClick={() => setItem('lamp')}
         >
           <span className="decoration-thumbnail" aria-hidden="true">
-            <Lantern lit={false} />
+            <Lantern src={homeSceneArt.lamp} lit={false} />
           </span>
-          <span>{t('Đèn hoa chuông')}</span>
+          <span>{t('Đèn treo')}</span>
         </button>
       </div>
 
@@ -90,12 +88,13 @@ export function DecorationsShop({
           }
         >
           <image
-            href={isCurtain ? dayBackdrop : nightBackdrop}
+            href={isCurtain ? homeSceneArt.day : homeSceneArt.night}
             width={stageWidth}
             height={stageHeight}
             preserveAspectRatio="none"
           />
           <BalconyArtwork
+            art={homeSceneArt}
             garden={{
               pots: save.pots,
               curtain: showCurtain ? curtainStyle : undefined,
@@ -104,7 +103,14 @@ export function DecorationsShop({
           />
           {LAMP_HOOKS.map((id) => {
             if (save.lamps.includes(id) || (!isCurtain && hook === id)) {
-              return <HangingLantern key={id} hook={id} lit={!isCurtain} />
+              return (
+                <HangingLantern
+                  key={id}
+                  src={homeSceneArt.lamp}
+                  hook={id}
+                  lit={!isCurtain}
+                />
+              )
             }
             if (isCurtain) return null
             return (

@@ -1,7 +1,6 @@
 import { useId } from 'react'
-import bellflower from './assets/scene/bellflower-lantern.png'
 
-export function Lantern({ lit }: { lit: boolean }) {
+export function Lantern({ lit, src }: { lit: boolean; src: string }) {
   const halo = useId()
   const core = useId()
 
@@ -36,11 +35,11 @@ export function Lantern({ lit }: { lit: boolean }) {
         </radialGradient>
       </defs>
       {lit && (
-        <ellipse cx="60" cy="82" rx="77" ry="68" fill={`url(#${halo})`} />
+        <ellipse cx="60" cy="62" rx="77" ry="68" fill={`url(#${halo})`} />
       )}
-      <image href={bellflower} width="120" height="110" />
+      <image href={src} width="120" height="110" />
       {lit && (
-        <ellipse cx="59" cy="94" rx="14" ry="12" fill={`url(#${core})`} />
+        <ellipse cx="60" cy="62" rx="20" ry="18" fill={`url(#${core})`} />
       )}
     </svg>
   )

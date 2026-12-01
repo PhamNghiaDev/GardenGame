@@ -4,10 +4,12 @@ import type { LampHook } from '../game/config/economy'
 export const hookX = { left: 210, center: 1195, right: 1695 }
 
 export function HangingLantern({
+  src,
   hook,
   lit,
 }: {
   hook: LampHook
+  src: string
   lit: boolean
 }) {
   return (
@@ -26,7 +28,7 @@ export function HangingLantern({
         viewBox="0 0 120 110"
         overflow="visible"
       >
-        <Lantern lit={lit} />
+        <Lantern src={src} lit={lit} />
       </svg>
     </g>
   )

@@ -8,6 +8,12 @@
 
 - Thêm Chuỗi ngọc, Dây trái tim, Hoa giấy và Dây chuông tím. Mỗi loài có bốn hình theo giai đoạn, mở hạt khi có chậu treo. Đã thử mua hạt và xem cây ở Full, Compact. Migration đã chạy trên GardenGame Cloud. Đã kiểm tra gửi, nhận quà và ghé vườn bằng hai người chơi thử cho cả bốn loài.
 
+- Năm cảnh dùng năm cặp rèm và đèn treo riêng trong vườn và Shop. Đồ đã lắp dùng hình tương ứng với cảnh. Đã kiểm tra ban ngày, ban đêm, Full, Compact 400×300 và xem trước móc treo ở cả năm cảnh.
+
+- Mỗi cảnh có một chậu đặt và một chậu treo riêng, dùng trong vườn, thẻ sản phẩm và khung xem trước đồ trang trí. Mười ảnh WebP dùng chung điểm neo ở mặt đất trong chậu. Đã kiểm tra cả năm cảnh ở Full và Compact 400×300, ban ngày và ban đêm, với chậu trống, Cúc Rosie và Trầu bà lá tim.
+
+- Vẽ năm lan can cho ban công gốc, Làng ven hồ, Đồi trà trong sương, Phố đèn lồng và Hải đăng đón gió. Mỗi lan can dùng chung sàn gỗ gốc. Có thể xem trước bốn cảnh mới bằng `?scene=lakeside-village`, `?scene=misty-tea-hills`, `?scene=lantern-river` hoặc `?scene=seabreeze-lighthouse`. Đã đối chiếu cả năm cảnh ban ngày và ban đêm ở Full và Compact 400×300.
+
 - Phase Dynamic Tier 1 · Shop có tab Trang trí cho đèn hoa chuông và rèm vải xanh ở cửa sổ trái. Rèm giá 120 vàng, xem trước được, tháo và lắp lại miễn phí. Save v10 giữ trạng thái rèm và tiến độ v9. Đã kiểm tra mua, tải lại, tiếng Việt và English ở Full, màn hình rộng 320 px và Compact. Migration đã chạy trên GardenGame Cloud. Hai phiên thử nghiệm xác nhận khách thấy rèm thay đổi ở vườn bạn mà không đổi save của mình.
 
 - Làm mới Hộp thư theo phong cách bưu thiếp. Thông báo có số lời mời và quà đang chờ. Tìm bạn báo lỗi ngay dưới ô ID, danh sách ưu tiên Ghé chơi và vẫn xác nhận khi xóa bạn. Đã kiểm tra Tiếng Việt và English ở Full, màn hình rộng 320 px và Compact.

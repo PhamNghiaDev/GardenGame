@@ -62,6 +62,7 @@ function Insects({ butterfly }: { butterfly: boolean }) {
 }
 
 export function GardenAtmosphere({
+  lamp,
   phase,
   sceneWindow,
   garden,
@@ -71,6 +72,7 @@ export function GardenAtmosphere({
   sceneWindow: Window
   garden: GardenPreview
   visitCode?: string
+  lamp: string
 }) {
   const muted = useGameStore((state) => state.save.audioMuted)
   const effectsVolume = useGameStore((state) => state.save.audio.effectsVolume)
@@ -105,6 +107,7 @@ export function GardenAtmosphere({
     <g pointerEvents="none" aria-hidden="true">
       {garden.lamps.map((hook) => (
         <HangingLantern
+          src={lamp}
           key={hook}
           hook={hook}
           lit={phase === 'night' || phase === 'dusk'}

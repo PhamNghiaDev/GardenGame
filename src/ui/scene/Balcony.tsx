@@ -1,15 +1,19 @@
 import { useTranslation } from '../i18n'
 import { useId } from 'react'
-import { CurtainArtwork } from '../../art/CurtainArtwork'
 import { PlantArtwork } from '../../art/PlantArtwork'
 import { PotArtwork } from '../../art/PotArtwork'
-import background from '../../art/assets/scene/background.jpg'
-import balcony from '../../art/assets/scene/balcony.png'
+import deck from '../../art/assets/scene/balcony-deck.webp'
 import { POT_IDS, HANGING_IDS, isHanging } from '../../game/config/economy'
 import { getPlantStage } from '../../game/systems/growth'
 import type { GardenPreview } from '../../game/systems/gardenPreview'
 import { DaylightLayer } from './DaylightLayer'
 import { leftWindowCurtain, potLayout, stageHeight, stageWidth } from './layout'
+import { homeSceneArt, originalSceneArt } from './sceneArt'
+
+// Coordinates in the original 1920 × 1440 artwork. The posts overlap the floor lip.
+const deckTop = 1094
+const railingTop = 718
+const railingHeight = 384
 
 interface BalconyProps {
   garden: GardenPreview
@@ -22,6 +26,7 @@ export function Balcony({ garden, now, sceneWindow, visitCode }: BalconyProps) {
   const t = useTranslation()
   const titleId = useId()
   const { pots } = garden
+  const art = visitCode ? originalSceneArt : homeSceneArt
 
   return (
     <svg
@@ -39,17 +44,19 @@ export function Balcony({ garden, now, sceneWindow, visitCode }: BalconyProps) {
             )}
       </title>
       <image
-        href={background}
+        href={art.day}
         width={stageWidth}
         height={stageHeight}
         preserveAspectRatio="none"
       />
       <DaylightLayer
+        nightBackground={art.night}
+        lamp={art.lamp}
         garden={garden}
         sceneWindow={sceneWindow}
         visitCode={visitCode}
       >
-        <BalconyArtwork garden={garden} now={now} />
+        <BalconyArtwork garden={garden} now={now} art={art} />
       </DaylightLayer>
     </svg>
   )
@@ -58,30 +65,45 @@ export function Balcony({ garden, now, sceneWindow, visitCode }: BalconyProps) {
 export function BalconyArtwork({
   garden: { pots, curtain },
   now,
+  art,
 }: {
   garden: Pick<GardenPreview, 'pots' | 'curtain'>
   now: number
+  art: typeof originalSceneArt
 }) {
   return (
     <>
       {curtain && (
         <g data-curtain={curtain}>
-          <CurtainArtwork {...leftWindowCurtain} />
+          <image
+            href={art.curtain}
+            {...leftWindowCurtain}
+            pointerEvents="none"
+          />
         </g>
       )}
       <image
-        href={balcony}
+        href={deck}
+        y={deckTop}
         width={stageWidth}
-        height={stageHeight}
+        height={stageHeight - deckTop}
+        preserveAspectRatio="none"
+      />
+      <image
+        href={art.railing}
+        y={railingTop}
+        width={stageWidth}
+        height={railingHeight}
         preserveAspectRatio="none"
       />
 
       {POT_IDS.map((id) => {
         if (pots[id] === undefined) return null
         const { x, y, size } = potLayout(id)
+        const hanging = isHanging(id)
         return (
           <g key={id}>
-            {isHanging(id) && (
+            {hanging && (
               <path
                 d={`M ${x} 0 V ${y - size * 0.68} L ${x - size * 0.43} ${y + size * 0.17} M ${x} ${y - size * 0.68} L ${x + size * 0.43} ${y + size * 0.17}`}
                 fill="none"
@@ -90,7 +112,12 @@ export function BalconyArtwork({
                 strokeLinecap="round"
               />
             )}
-            <PotArtwork x={x - size / 2} y={y} size={size} />
+            <PotArtwork
+              src={hanging ? art.hangingPot : art.floorPot}
+              x={x - size / 2}
+              y={y}
+              size={size}
+            />
           </g>
         )
       })}

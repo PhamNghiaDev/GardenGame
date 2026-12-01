@@ -12,6 +12,8 @@ const english = {
   'Trang trí': 'Decorations',
   'Chọn đồ trang trí': 'Choose a decoration',
   'Đèn hoa chuông': 'Bellflower lantern',
+  'Đèn treo': 'Hanging lantern',
+  'Rèm cửa': 'Window curtains',
   'Rèm vải xanh lá': 'Sage linen curtains',
   'Xem trước rèm ở cửa sổ trái': 'Preview the curtains on the left window',
   'Cửa sổ trái': 'Left window',

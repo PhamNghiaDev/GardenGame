@@ -318,7 +318,9 @@
   border-radius: 0.7rem;
   background: var(--color-garden-paper);
 }
+.decoration-thumbnail > img,
 .decoration-thumbnail > svg {
+  object-fit: contain;
   width: 86%;
   height: 86%;
 }

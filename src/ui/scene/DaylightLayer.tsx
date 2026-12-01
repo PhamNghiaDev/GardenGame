@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { GardenPreview } from '../../game/systems/gardenPreview'
 import { GardenAtmosphere } from './GardenAtmosphere'
-import nightBackground from '../../art/assets/scene/background-night.png'
 import { getDaylight } from '../../game/systems/daylight'
 import { stageHeight, stageWidth } from './layout'
 
@@ -10,11 +9,15 @@ const refreshMs = 500
 
 export function DaylightLayer({
   children,
+  nightBackground,
+  lamp,
   sceneWindow,
   garden,
   visitCode,
 }: {
   children: ReactNode
+  nightBackground: string
+  lamp: string
   sceneWindow: Window
   garden: GardenPreview
   visitCode?: string
@@ -82,6 +85,7 @@ export function DaylightLayer({
         />
       </g>
       <GardenAtmosphere
+        lamp={lamp}
         garden={garden}
         phase={light.phase}
         sceneWindow={sceneWindow}

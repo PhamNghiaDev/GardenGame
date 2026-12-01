@@ -13,7 +13,8 @@ import { GardenDialog } from '../GardenDialog'
 import rosiePlant from '../../art/assets/rosie/stage-3.png'
 import { PlantArtwork } from '../../art/PlantArtwork'
 import { isSeedUnlocked } from '../../game/systems/garden'
-import potArt from '../../art/assets/scene/pot.png'
+import { homeSceneArt } from '../scene/sceneArt'
+import { potSoilLevel } from '../scene/layout'
 import { DecorationsShop } from './DecorationsShop'
 import {
   HANGING_POT_PRICE,
@@ -53,7 +54,13 @@ function PlantDisplay({ id }: { id: PlantId }) {
   if (isVine(id))
     return (
       <svg viewBox="-180 -135 360 546">
-        <image href={potArt} x="-125" y="-10" width="250" height="250" />
+        <image
+          href={homeSceneArt.hangingPot}
+          x="-125"
+          y={-250 * potSoilLevel}
+          width="250"
+          height="250"
+        />
         <PlantArtwork plantId={id} stage="mature" x={0} y={0} scale={1} />
       </svg>
     )
@@ -144,7 +151,7 @@ export function Shop({
               aria-pressed={category === 'pot'}
               onClick={() => setCategory('pot')}
             >
-              <img alt="" src={potArt} />
+              <img alt="" src={homeSceneArt.floorPot} />
               {t('Kiểu chậu')}
             </button>
             <button
@@ -169,21 +176,27 @@ export function Shop({
           <ul className="market-grid">
             <ProductCard
               tone="clay"
-              art={<img src={potArt} alt="" />}
+              art={<img src={homeSceneArt.floorPot} alt="" />}
               name={t('Chậu đặt')}
               description={t('Có sẵn 3 chậu trên ban công.')}
             />
             <ProductCard
               tone="leaf"
               art={
-                <svg viewBox="0 0 100 120">
+                <svg viewBox="0 0 100 104">
                   <path
-                    d="M50 0 V10 L18 56 M50 10 L82 56"
+                    d="M50 0 V10 L19 61 M50 10 L81 61"
                     fill="none"
                     stroke="var(--color-garden-ink)"
                     strokeWidth="2.5"
                   />
-                  <image href={potArt} x="14" y="48" width="72" height="72" />
+                  <image
+                    href={homeSceneArt.hangingPot}
+                    x="14"
+                    y="48"
+                    width="72"
+                    height="72"
+                  />
                 </svg>
               }
               name={t('Chậu treo')}
