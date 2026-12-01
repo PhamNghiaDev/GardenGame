@@ -12,7 +12,7 @@ import { curtainStyle } from '../../game/systems/gardenPreview'
 import type { GameSave } from '../../game/types'
 import { useTranslation } from '../i18n'
 import { BalconyArtwork } from '../scene/Balcony'
-import { homeSceneArt } from '../scene/sceneArt'
+import { sceneArt } from '../scene/sceneArt'
 import { stageHeight, stageWidth } from '../scene/layout'
 
 const hookLabels = {
@@ -22,7 +22,7 @@ const hookLabels = {
 } as const
 
 interface DecorationsShopProps {
-  save: Pick<GameSave, 'coins' | 'pots' | 'lamps' | 'curtain'>
+  save: Pick<GameSave, 'coins' | 'pots' | 'lamps' | 'curtain' | 'scene'>
   now: number
   onBuyLamp: (hook: LampHook) => void
   onBuyCurtain: () => void
@@ -37,6 +37,7 @@ export function DecorationsShop({
   onInstallCurtain,
 }: DecorationsShopProps) {
   const t = useTranslation()
+  const homeSceneArt = sceneArt[save.scene]
   const [item, setItem] = useState<'curtain' | 'lamp'>('curtain')
   const [hook, setHook] = useState<LampHook | null>(null)
   const [previewCurtain, setPreviewCurtain] = useState<boolean | null>(null)

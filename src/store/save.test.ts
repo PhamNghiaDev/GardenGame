@@ -158,6 +158,8 @@ it('upgrades v3 without losing hanging plants and round-trips disabled custom li
   const migrated = migrateSave(v3, 3)
   expect(migrated).toEqual({
     ...v3,
+    scene: 'original',
+    ownedScenes: ['original'],
     lamps: [],
     curtain: 'not-owned',
     audio: DEFAULT_AUDIO,
@@ -195,6 +197,8 @@ it('defaults a v4 garden to Vietnamese and restores English without changing pro
   }
   const migrated = {
     ...v4,
+    scene: 'original',
+    ownedScenes: ['original'],
     lamps: [],
     curtain: 'not-owned',
     language: 'vi',
@@ -414,4 +418,30 @@ it('keeps a gift reservation when a stale tab tries to save', () => {
   } finally {
     vi.unstubAllGlobals()
   }
+})
+it('upgrades v10 with only the original scene and persists ownership independently of the equipped scene', () => {
+  const { scene, ownedScenes, ...previous } = createInitialSave()
+  const v10 = {
+    ...previous,
+    coins: 317,
+    unlockedPlantIds: ['rosie', 'plant-2'],
+    pots: { ...previous.pots, left: { plantId: 'plant-2', plantedAt: now } },
+  }
+  const migrated = migrateSave(v10, 10)
+  expect(migrated).toEqual({ ...v10, scene, ownedScenes })
+  const equipped = {
+    ...migrated,
+    scene: 'lantern-river',
+    ownedScenes: ['original', 'lantern-river'],
+  }
+  expect(readGameSave(JSON.parse(JSON.stringify(equipped)))).toEqual(equipped)
+  expect(() =>
+    readGameSave({ ...equipped, ownedScenes: ['original'] }),
+  ).toThrow()
+  expect(() =>
+    readGameSave({
+      ...equipped,
+      ownedScenes: ['original', 'lantern-river', 'unknown'],
+    }),
+  ).toThrow()
 })

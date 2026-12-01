@@ -1,3 +1,4 @@
+import type { SceneId } from '../../game/config/scenes'
 import originalDay from '../../art/assets/scene/background.jpg'
 import originalCurtain from '../../art/assets/decor/original-curtain.webp'
 import originalLamp from '../../art/assets/decor/original-lamp.webp'
@@ -44,58 +45,42 @@ export const originalSceneArt = {
   lamp: originalLamp,
 }
 
-const scenes = new Map<string, typeof originalSceneArt>([
-  [
-    'lakeside-village',
-    {
-      day: lakesideDay,
-      night: lakesideNight,
-      railing: lakesideRailing,
-      floorPot: lakesideFloorPot,
-      hangingPot: lakesideHangingPot,
-      curtain: lakesideCurtain,
-      lamp: lakesideLamp,
-    },
-  ],
-  [
-    'misty-tea-hills',
-    {
-      day: teaDay,
-      night: teaNight,
-      railing: teaRailing,
-      floorPot: teaFloorPot,
-      hangingPot: teaHangingPot,
-      curtain: teaCurtain,
-      lamp: teaLamp,
-    },
-  ],
-  [
-    'lantern-river',
-    {
-      day: lanternDay,
-      night: lanternNight,
-      railing: lanternRailing,
-      floorPot: lanternFloorPot,
-      hangingPot: lanternHangingPot,
-      curtain: lanternCurtain,
-      lamp: lanternLamp,
-    },
-  ],
-  [
-    'seabreeze-lighthouse',
-    {
-      day: lighthouseDay,
-      night: lighthouseNight,
-      railing: lighthouseRailing,
-      floorPot: lighthouseFloorPot,
-      hangingPot: lighthouseHangingPot,
-      curtain: lighthouseCurtain,
-      lamp: lighthouseLamp,
-    },
-  ],
-])
-
-// The opening tab owns the art preview, including its Compact window.
-const search = typeof window === 'undefined' ? '' : window.location.search
-export const homeSceneArt =
-  scenes.get(new URLSearchParams(search).get('scene') ?? '') ?? originalSceneArt
+export const sceneArt = {
+  original: originalSceneArt,
+  'lakeside-village': {
+    day: lakesideDay,
+    night: lakesideNight,
+    railing: lakesideRailing,
+    floorPot: lakesideFloorPot,
+    hangingPot: lakesideHangingPot,
+    curtain: lakesideCurtain,
+    lamp: lakesideLamp,
+  },
+  'misty-tea-hills': {
+    day: teaDay,
+    night: teaNight,
+    railing: teaRailing,
+    floorPot: teaFloorPot,
+    hangingPot: teaHangingPot,
+    curtain: teaCurtain,
+    lamp: teaLamp,
+  },
+  'lantern-river': {
+    day: lanternDay,
+    night: lanternNight,
+    railing: lanternRailing,
+    floorPot: lanternFloorPot,
+    hangingPot: lanternHangingPot,
+    curtain: lanternCurtain,
+    lamp: lanternLamp,
+  },
+  'seabreeze-lighthouse': {
+    day: lighthouseDay,
+    night: lighthouseNight,
+    railing: lighthouseRailing,
+    floorPot: lighthouseFloorPot,
+    hangingPot: lighthouseHangingPot,
+    curtain: lighthouseCurtain,
+    lamp: lighthouseLamp,
+  },
+} satisfies Record<SceneId, typeof originalSceneArt>

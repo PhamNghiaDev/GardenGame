@@ -9,9 +9,11 @@ import {
   STARTING_COINS,
 } from '../config/economy'
 import { PLANTS } from '../config/plants'
+import { SCENE_IDS, SCENES } from '../config/scenes'
 import type { GameSave } from '../types'
 import {
   buyCurtain,
+  chooseScene,
   buyLamp,
   buyHangingPot,
   buySeed,
@@ -28,6 +30,8 @@ const now = Date.UTC(2026, 0, 1)
 
 function fresh(): GameSave {
   return {
+    scene: 'original',
+    ownedScenes: ['original'],
     coins: STARTING_COINS,
     seedCounts: {},
     harvestCounts: {},
@@ -50,6 +54,27 @@ function changed(result: GardenResult): GameSave {
 }
 
 describe('garden transactions', () => {
+  it.each(SCENE_IDS.filter((id) => id !== 'original'))(
+    'buys %s once and changes owned scenes without charging again',
+    (id) => {
+      const price = SCENES[id].price
+      const start = { ...fresh(), coins: price }
+      expect(chooseScene({ ...start, coins: price - 1 }, id)).toEqual({
+        kind: 'low-coins',
+      })
+      const purchased = changed(chooseScene(start, id))
+      expect(purchased).toEqual({
+        ...start,
+        coins: 0,
+        scene: id,
+        ownedScenes: ['original', id],
+      })
+      expect(changed(chooseScene(purchased, id))).toBe(purchased)
+      const original = changed(chooseScene(purchased, 'original'))
+      expect(original.scene).toBe('original')
+      expect(changed(chooseScene(original, id))).toEqual(purchased)
+    },
+  )
   it.each(['plant-2', 'plant-3', 'plant-4', 'plant-5'] as const)(
     'unlocks %s exactly once, then buys and plants its seed',
     (id) => {

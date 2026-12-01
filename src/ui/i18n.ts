@@ -2,6 +2,21 @@ import { useGameStore } from '../store/gameStore'
 import type { Language } from '../game/types'
 
 const english = {
+  'Ban công gốc': 'Original balcony',
+  'Làng ven hồ': 'Lakeside village',
+  'Đồi trà trong sương': 'Misty tea hills',
+  'Phố đèn lồng': 'Lantern river',
+  'Hải đăng đón gió': 'Seabreeze lighthouse',
+  'Cảnh ban công': 'Balcony scenes',
+  'Chọn cảnh để xem thử': 'Choose a scene to preview',
+  'Xem thử {0}': 'Preview {0}',
+  'Xem ban đêm': 'Night preview',
+  'Đang dùng': 'In use',
+  'Mua một lần và dùng ngay.': 'Buy once and equip now.',
+  'Đổi miễn phí giữa các cảnh đã mua.': 'Switch between owned scenes for free.',
+  'Mua và dùng': 'Buy and equip',
+  'Dùng cảnh này': 'Equip scene',
+  'Đã chọn cảnh {0}.': '{0} equipped.',
   'Về ban công': 'Back to balcony',
   'Đã treo đủ ba đèn.': 'All three lanterns are in place.',
   'Xem trước vị trí đèn trên ban công':

@@ -1,5 +1,6 @@
 import { isVine, PLANTS, PLANT_IDS } from '../config/plants'
 import type { PlantId } from '../config/plants'
+import { SCENES, type SceneId } from '../config/scenes'
 import type { GameSave, PlantedPot, PotId, Tool } from '../types'
 import { getPlantStage, waterPlant } from './growth'
 
@@ -92,6 +93,7 @@ type Rejected =
   | 'gift-pending'
 
 export type GardenResult =
+  | { kind: 'bought-scene' | 'selected-scene'; save: GameSave; scene: SceneId }
   | { kind: 'bought-pot'; save: GameSave }
   | { kind: 'bought-lamp'; save: GameSave }
   | { kind: 'bought-curtain'; save: GameSave }
@@ -105,6 +107,28 @@ export function isSeedUnlocked(save: GameSave, id: PlantId) {
   return isVine(id)
     ? save.pots.hanging !== undefined
     : save.unlockedPlantIds.includes(id)
+}
+
+export function chooseScene(save: GameSave, scene: SceneId): GardenResult {
+  if (save.ownedScenes.includes(scene)) {
+    return {
+      kind: 'selected-scene',
+      scene,
+      save: save.scene === scene ? save : { ...save, scene },
+    }
+  }
+  const price = SCENES[scene].price
+  if (save.coins < price) return { kind: 'low-coins' }
+  return {
+    kind: 'bought-scene',
+    scene,
+    save: {
+      ...save,
+      coins: save.coins - price,
+      scene,
+      ownedScenes: [...save.ownedScenes, scene],
+    },
+  }
 }
 
 export function unlockPlant(save: GameSave, plantId: PlantId): GardenResult {

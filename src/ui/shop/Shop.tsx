@@ -14,7 +14,9 @@ import rosiePlant from '../../art/assets/rosie/stage-3.png'
 import { PlantArtwork } from '../../art/PlantArtwork'
 import { PlantIcon } from '../../art/PlantIcon'
 import { isSeedUnlocked } from '../../game/systems/garden'
-import { homeSceneArt } from '../scene/sceneArt'
+import { SceneShop } from './SceneShop'
+import { isSceneId, type SceneId } from '../../game/config/scenes'
+import { sceneArt } from '../scene/sceneArt'
 import { potSoilLevel } from '../scene/layout'
 import { DecorationsShop } from './DecorationsShop'
 import {
@@ -50,13 +52,13 @@ function ProductCard({
   )
 }
 
-function PlantDisplay({ id }: { id: PlantId }) {
+function PlantDisplay({ id, scene }: { id: PlantId; scene: SceneId }) {
   if (id === 'rosie') return <img src={rosiePlant} alt="" />
   if (isVine(id))
     return (
       <svg viewBox="-180 -135 360 546">
         <image
-          href={homeSceneArt.hangingPot}
+          href={sceneArt[scene].hangingPot}
           x="-125"
           y={-250 * potSoilLevel}
           width="250"
@@ -71,6 +73,7 @@ function PlantDisplay({ id }: { id: PlantId }) {
 interface ShopProps {
   now: number
   notice: string
+  onChooseScene: (scene: SceneId) => void
   onBuyLamp: (hook: LampHook) => void
   onBuyCurtain: () => void
   onInstallCurtain: (installed: boolean) => void
@@ -85,6 +88,7 @@ export function Shop({
   now,
   notice,
   onClose,
+  onChooseScene,
   onBuyPot,
   onBuyLamp,
   onBuyCurtain,
@@ -95,8 +99,14 @@ export function Shop({
 }: ShopProps) {
   const t = useTranslation()
   const [tab, setTab] = useState<'buy' | 'sell'>('buy')
-  const [category, setCategory] = useState<'seed' | 'pot' | 'decor'>('seed')
+  const [category, setCategory] = useState<'seed' | 'pot' | 'decor' | 'scene'>(
+    () =>
+      isSceneId(new URLSearchParams(window.location.search).get('scene'))
+        ? 'scene'
+        : 'seed',
+  )
   const save = useGameStore((state) => state.save)
+  const homeSceneArt = sceneArt[save.scene]
   const potCount = HANGING_IDS.filter(
     (id) => save.pots[id] !== undefined,
   ).length
@@ -162,9 +172,18 @@ export function Shop({
               <DecorIcon />
               {t('Trang trí')}
             </button>
+            <button
+              type="button"
+              aria-pressed={category === 'scene'}
+              onClick={() => setCategory('scene')}
+            >
+              {t('Cảnh ban công')}
+            </button>
           </div>
         )}
-        {tab === 'buy' && category === 'decor' ? (
+        {tab === 'buy' && category === 'scene' ? (
+          <SceneShop save={save} now={now} onChoose={onChooseScene} />
+        ) : tab === 'buy' && category === 'decor' ? (
           <DecorationsShop
             save={save}
             now={now}
@@ -244,7 +263,7 @@ export function Shop({
                 <ProductCard
                   key={id}
                   tone={id === 'rosie' ? 'flower' : 'leaf'}
-                  art={<PlantDisplay id={id} />}
+                  art={<PlantDisplay id={id} scene={save.scene} />}
                   name={unlocked || needsPot ? t('Hạt {0}', name) : name}
                   description={description}
                   action={
@@ -294,7 +313,7 @@ export function Shop({
               <ProductCard
                 key={id}
                 tone={id === 'rosie' ? 'flower' : 'leaf'}
-                art={<PlantDisplay id={id} />}
+                art={<PlantDisplay id={id} scene={save.scene} />}
                 name={t(PLANTS[id].name)}
                 description={t('Trong túi') + ' · ' + save.harvestCounts[id]}
                 action={

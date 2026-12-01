@@ -27,6 +27,8 @@ describe('garden previews', () => {
       nightMinutes: 10,
       privateField: 'local',
     },
+    scene: 'misty-tea-hills',
+    ownedScenes: ['original', 'misty-tea-hills'],
     coins: 247,
     seedCounts: { pothos: 3 },
     audioMuted: true,
@@ -36,6 +38,7 @@ describe('garden previews', () => {
   it('copies the visible layout and omits inventory, preferences, and unknown nested fields', () => {
     const preview = makeGardenPreview({ ...garden, lamps: [...garden.lamps] })
     expect(preview).toEqual({
+      scene: 'misty-tea-hills',
       pots: {
         left: {
           plantId: 'rosie',

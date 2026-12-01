@@ -3,9 +3,11 @@ import { persist } from 'zustand/middleware'
 import { validVolume, type AudioChannel } from '../game/config/audio'
 import { validResolution, type Resolution } from '../game/config/display'
 import type { PlantId } from '../game/config/plants'
+import type { SceneId } from '../game/config/scenes'
 import type { GameSave, PlantedPot, PotId, Tool } from '../game/types'
 import {
   buyCurtain,
+  chooseScene,
   buySeed,
   unlockPlant,
   buyLamp,
@@ -41,6 +43,7 @@ interface GameStore {
   setVolume: (channel: AudioChannel, volume: number) => void
   buyLamp: (hook: GameSave['lamps'][number]) => GardenResult
   buyCurtain: () => GardenResult
+  chooseScene: (scene: SceneId) => GardenResult
   setCurtainInstalled: (installed: boolean) => GardenResult
   buyPot: () => GardenResult
   buy: (id: PlantId) => GardenResult
@@ -131,6 +134,10 @@ export const useGameStore = create<GameStore>()(
           return commit(setCurtainInstalled(get().save, installed))
         },
         buyPot: () => commit(buyHangingPot(get().save)),
+        chooseScene: (scene) => {
+          syncGiftRevision()
+          return commit(chooseScene(get().save, scene))
+        },
         buy: (id) => commit(buySeed(get().save, id)),
         unlock: (id) => {
           syncGiftRevision()

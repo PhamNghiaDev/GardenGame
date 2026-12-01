@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(20);
+select plan(24);
 
 insert into auth.users (id) values
   ('71000000-0000-4000-8000-000000000001'),
@@ -86,6 +86,21 @@ do $$ begin
   perform set_config('request.jwt.claim.sub', '71000000-0000-4000-8000-000000000002', true);
 end $$;
 select is(public.visit_friend_garden('72000000-0000-4000-8000-000000000001')->'garden'->>'curtain', null::text, 'a stored curtain disappears');
+do $$ begin perform set_config('request.jwt.claim.sub', '71000000-0000-4000-8000-000000000001', true); end $$;
+select ok(public.publish_garden_preview(current_setting('test.preview')::jsonb || '{"scene":"lantern-river"}'::jsonb), 'owner can equip a known scene');
+select throws_ok(
+  $$select public.publish_garden_preview(current_setting('test.preview')::jsonb || '{"scene":"unknown"}'::jsonb)$$,
+  '22023', 'invalid_garden_preview', 'unknown scene is rejected'
+);
+select throws_ok(
+  $$select public.publish_garden_preview(current_setting('test.preview')::jsonb || '{"ownedScenes":["original"]}'::jsonb)$$,
+  '22023', 'invalid_garden_preview', 'private scene ownership cannot be published'
+);
+do $$ begin
+  perform public.publish_garden_preview(current_setting('test.preview')::jsonb);
+  perform set_config('request.jwt.claim.sub', '71000000-0000-4000-8000-000000000002', true);
+end $$;
+select is(public.visit_friend_garden('72000000-0000-4000-8000-000000000001')->'garden'->>'scene', 'lantern-river', 'a legacy publish preserves the scene seen by a friend');
 do $$ begin perform public.remove_garden_friend('72000000-0000-4000-8000-000000000001'); end $$;
 select is(public.visit_friend_garden('72000000-0000-4000-8000-000000000001')->>'status', 'unavailable', 'unfriending revokes future reads');
 

@@ -8,7 +8,7 @@ import { getPlantStage } from '../../game/systems/growth'
 import type { GardenPreview } from '../../game/systems/gardenPreview'
 import { DaylightLayer } from './DaylightLayer'
 import { leftWindowCurtain, potLayout, stageHeight, stageWidth } from './layout'
-import { homeSceneArt, originalSceneArt } from './sceneArt'
+import { sceneArt, type originalSceneArt } from './sceneArt'
 
 // Coordinates in the original 1920 × 1440 artwork. The posts overlap the floor lip.
 const deckTop = 1094
@@ -26,11 +26,12 @@ export function Balcony({ garden, now, sceneWindow, visitCode }: BalconyProps) {
   const t = useTranslation()
   const titleId = useId()
   const { pots } = garden
-  const art = visitCode ? originalSceneArt : homeSceneArt
+  const art = sceneArt[garden.scene ?? 'original']
 
   return (
     <svg
       className="balcony"
+      data-scene={garden.scene ?? 'original'}
       viewBox={`0 0 ${stageWidth} ${stageHeight}`}
       role="img"
       aria-labelledby={titleId}

@@ -2,9 +2,11 @@
 
 ## Đang làm
 
-- Đã hoàn thành M6 theo [roadmap](ROADMAP.md).
+- M9 đã có chọn cảnh ban công. Phần mở rộng tiếp theo là nội thất theo [roadmap](ROADMAP.md).
 
 ## Xong
+
+- M9 · Shop cho thử bốn cảnh ngày/đêm, mua một lần và đổi miễn phí giữa các cảnh đã sở hữu. Save v11 nâng cấp v10, giữ nguyên cây và tiến độ. Đã thử mua cả bốn cảnh, tải lại, xem Compact và ghé vườn bằng hai phiên trên GardenGame Cloud. Khách thấy cả lần đổi cảnh khi đang ghé.
 
 - Thêm Chuỗi ngọc, Dây trái tim, Hoa giấy và Dây chuông tím. Mỗi loài có bốn hình theo giai đoạn, mở hạt khi có chậu treo. Đã thử mua hạt và xem cây ở Full, Compact. Migration đã chạy trên GardenGame Cloud. Đã kiểm tra gửi, nhận quà và ghé vườn bằng hai người chơi thử cho cả bốn loài.
 
@@ -56,7 +58,7 @@
 
 ## Việc dở
 
-- M9 · Mở rộng tab Trang trí với thêm nội thất và bộ nền sau khi chốt mẫu và cách đặt.
+- M9 · Chọn mẫu và vị trí đặt cho các món nội thất tiếp theo.
 
 ## Quyết định mới
 

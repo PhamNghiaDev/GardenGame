@@ -18,6 +18,8 @@ const now = 200_000
 
 function freshGarden(): GameSave {
   return {
+    scene: 'original',
+    ownedScenes: ['original'],
     daylight: DEFAULT_DAYLIGHT,
     language: 'vi',
     resolution: DEFAULT_RESOLUTION,

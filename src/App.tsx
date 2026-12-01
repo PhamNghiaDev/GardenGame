@@ -7,6 +7,7 @@ import { WATER_BONUS_PERCENT } from './game/config/growth'
 import { PLANTS } from './game/config/plants'
 import type { PlantId } from './game/config/plants'
 import { seedsForPot, type GardenResult } from './game/systems/garden'
+import { SCENES } from './game/config/scenes'
 import { curtainStyle } from './game/systems/gardenPreview'
 import type { PlantedPot, PotId, Tool } from './game/types'
 import type { FriendEntry } from './multiplayer/friendsApi'
@@ -41,6 +42,8 @@ function resultMessage(
   if (result.kind === 'bought-curtain') return t('Đã mua và lắp rèm.')
   if (result.kind === 'installed-curtain') return t('Đã lắp rèm.')
   if (result.kind === 'stored-curtain') return t('Đã tháo và cất rèm.')
+  if ('scene' in result)
+    return t('Đã chọn cảnh {0}.', t(SCENES[result.scene].name))
   if ('save' in result) {
     const name = t(PLANTS[result.plantId].name)
     const messages = {
@@ -294,6 +297,7 @@ export function App() {
     <div className="garden-stage">
       <Balcony
         garden={{
+          scene: save.scene,
           pots: save.pots,
           lamps: save.lamps,
           daylight: save.daylight,
@@ -369,6 +373,10 @@ export function App() {
               now={now}
               notice={notice?.text ?? ''}
               onClose={closePanel}
+              onChooseScene={(scene) => {
+                const result = useGameStore.getState().chooseScene(scene)
+                if (result.kind !== 'confirm-uproot') report(result)
+              }}
               onBuyLamp={(hook) => {
                 const result = useGameStore.getState().buyLamp(hook)
                 if (result.kind !== 'confirm-uproot') report(result)
