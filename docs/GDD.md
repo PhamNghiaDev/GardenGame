@@ -72,7 +72,21 @@ Bước đầu của **Phase Dynamic Tier 1** thêm **Shop → Mua → Trang tr�
 
 **Bàn trà gỗ** kèm tách gốm giá 140 vàng, đặt ở góc sàn bên trái cạnh chậu đầu tiên. Người chơi có thể xem thử ngay tại vị trí đó. Mua một lần rồi cất hoặc đặt lại miễn phí. Save giữ quyền sở hữu và trạng thái đặt bàn. Bạn bè ghé vườn thấy bàn khi chủ vườn đã đặt.
 
+**Phase Dynamic Tier 2 · Mèo ban công.** Bé mèo mướp vàng có sẵn ở vườn nhà. Mèo đi qua lại trước dãy chậu rồi ngồi, nằm thu chân hoặc cuộn tròn ngủ. Khi tỉnh dậy, mèo ngẩng đầu, duỗi hai chân trước để vươn vai rồi ngáp nhẹ tại chỗ trước khi tiếp tục sinh hoạt. Xen kẽ các lượt ngồi nghỉ, mèo nhấc một chân trước, liếm nhẹ rồi vuốt mặt trước khi hạ chân.
+
+Bấm vào mèo để xoa đầu hoặc đặt bát thức ăn miễn phí. Trong một số lượt nghỉ, bé lăn ngửa và menu có nút **Xoa bụng**. Mèo giữ tư thế khi menu mở, lim dim co chân và hiện hai trái tim khi được xoa bụng, sau đó tiếp tục nghỉ tại chỗ. Full, Compact và cửa sổ nổi dùng chung trạng thái trong phiên. Khi bật giảm chuyển động, chuyển tư thế dùng khung tĩnh, lượt liếm lông hiện mèo ngồi yên và vẫn có thể xoa bụng khi bé nằm ngửa.
+
+**Chợp mắt trên ghế.** Khi ghế đẩu đang đặt, cứ xen kẽ một lượt nghỉ, mèo đi tới gần ghế, lấy đà, nhảy lên đệm và cuộn tròn khoảng 15 giây. Bé thức dậy, nhảy xuống rồi đi về chỗ nghỉ trên sàn. Nếu cất ghế, mèo nghỉ trên sàn. Đặt ghế giữa lượt nghỉ thì mèo đợi tới lượt có thể nhảy tiếp theo. Chế độ giảm chuyển động dùng tư thế tĩnh để chuyển giữa sàn và ghế.
+
 Bình minh và ban ngày, từ ba cây trưởng thành trở lên có một lượt bướm ghé tối đa hai phút mỗi ngày trong game, ở các vị trí ngẫu nhiên. Ba trầu bà trưởng thành trong ba chậu treo thêm tiếng chim thưa và nhẹ. Ban đêm có đom đóm khi ban công có tối đa hai đèn của người chơi. Tùy chọn giảm chuyển động của thiết bị giữ cây và côn trùng đứng yên. Nút tắt tiếng áp dụng cho tiếng chim.
+
+**Vờn bướm và đom đóm.** Khi vườn nhà đang có côn trùng, mèo thỉnh thoảng chú ý tới một con bay thấp, chạy theo và khẽ vươn chân. Côn trùng bay lên rồi mèo thong thả quay lại nơi vừa ngồi. Nếu lượt bướm kết thúc hoặc đom đóm tắt, mèo dừng theo và quay về. Khi bật giảm chuyển động, mèo bỏ qua lượt đuổi.
+
+**Ngửi hoa.** Trong một số lượt đi dạo, mèo dừng bên chậu có hoa đã nở và khẽ ngẩng mũi khoảng hai giây. Với hoa ở chậu treo, bé ngửi từ sàn. Mèo đi tiếp từ chỗ dừng sau khi ngửi hoặc khi hoa được thu hoạch. Khi bật giảm chuyển động, mèo bỏ qua lượt ngửi tự động.
+
+**Chơi cuộn len.** Shop → Mua → Trang trí bán cuộn len giá 40 vàng và cho xem thử trên sàn. Mua một lần sẽ đặt ngay. Cất và đặt lại miễn phí. Khi len đang đặt ở vườn nhà, mèo thỉnh thoảng tiến lại, khẽ đẩy bằng chân và bước theo trước khi quay về nghỉ. Len lăn chậm dần rồi dừng. Save giữ quyền sở hữu và trạng thái đặt. Khi tải lại, cuộn len bắt đầu ở vị trí ban đầu. Full, Compact và cửa sổ nổi dùng chung vị trí len trong phiên. Khi bật giảm chuyển động, cuộn len nằm yên trên sàn.
+
+**Độ thân thiết.** Xoa đầu cộng 2 điểm, cho ăn cộng 3 điểm và mỗi lượt mèo đẩy cuộn len lăn cộng 4 điểm. Bấm vào mèo để xem điểm, mốc hiện tại và mục tiêu tiếp theo. Các mốc là Làm quen (0), Quen mặt (20), Thân thiết (50) và Bạn thân (100). Điểm được lưu cùng vườn và giữ nguyên theo thời gian.
 
 ## Kiến trúc triển khai
 

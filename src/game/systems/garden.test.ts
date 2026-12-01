@@ -47,6 +47,8 @@ function fresh(): GameSave {
     curtain: 'not-owned',
     stool: 'not-owned',
     teaTable: 'not-owned',
+    yarnBall: 'not-owned',
+    catBond: 0,
     audio: DEFAULT_AUDIO,
     audioMuted: false,
   }
@@ -59,7 +61,7 @@ function changed(result: GardenResult): GameSave {
 }
 
 describe('garden transactions', () => {
-  it.each(['stool', 'teaTable'] as const)(
+  it.each(['stool', 'teaTable', 'yarnBall'] as const)(
     'charges once for %s and keeps ownership when stored',
     (decoration) => {
       const price = FLOOR_DECOR_PRICES[decoration]

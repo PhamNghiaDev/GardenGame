@@ -1,16 +1,21 @@
 import { useTranslation } from '../i18n'
 import { useId } from 'react'
+import type { ReactNode } from 'react'
 import { PlantArtwork } from '../../art/PlantArtwork'
 import { PotArtwork } from '../../art/PotArtwork'
 import { StoolArtwork } from '../../art/StoolArtwork'
 import { TeaTableArtwork } from '../../art/TeaTableArtwork'
 import deck from '../../art/assets/scene/balcony-deck.webp'
 import { POT_IDS, HANGING_IDS, isHanging } from '../../game/config/economy'
+import { STOOL_LAYOUT } from '../../game/config/scenes'
 import { getPlantStage } from '../../game/systems/growth'
 import type { GardenPreview } from '../../game/systems/gardenPreview'
 import { DaylightLayer } from './DaylightLayer'
+import { BalconyCat } from './BalconyCat'
+import { GardenAtmosphere } from './GardenAtmosphere'
 import { leftWindowCurtain, potLayout, stageHeight, stageWidth } from './layout'
 import { sceneArt, type originalSceneArt } from './sceneArt'
+import { useGardenAtmosphere } from './useGardenAtmosphere'
 
 // Coordinates in the original 1920 × 1440 artwork. The posts overlap the floor lip.
 const deckTop = 1094
@@ -22,46 +27,78 @@ interface BalconyProps {
   sceneWindow: Window
   now: number
   visitCode?: string
+  children?: ReactNode
+  cat?: {
+    toolActive: boolean
+    yarnInstalled: boolean
+    yarnCanPlay: boolean
+  }
 }
 
-export function Balcony({ garden, now, sceneWindow, visitCode }: BalconyProps) {
+export function Balcony({
+  garden,
+  now,
+  sceneWindow,
+  visitCode,
+  children,
+  cat,
+}: BalconyProps) {
   const t = useTranslation()
   const titleId = useId()
   const { pots } = garden
   const art = sceneArt[garden.scene ?? 'original']
+  const { light, prey, birds } = useGardenAtmosphere(
+    garden,
+    sceneWindow,
+    visitCode,
+  )
 
   return (
-    <svg
-      className="balcony"
-      data-scene={garden.scene ?? 'original'}
-      viewBox={`0 0 ${stageWidth} ${stageHeight}`}
-      role="img"
-      aria-labelledby={titleId}
-    >
-      <title id={titleId}>
-        {pots.hanging === undefined
-          ? t('Ban công với ba chậu cây')
-          : t(
-              'Ban công với 3 chậu đặt và {0} chậu treo',
-              HANGING_IDS.filter((id) => pots[id] !== undefined).length,
-            )}
-      </title>
-      <image
-        href={art.day}
-        width={stageWidth}
-        height={stageHeight}
-        preserveAspectRatio="none"
-      />
-      <DaylightLayer
-        nightBackground={art.night}
-        lamp={art.lamp}
-        garden={garden}
-        sceneWindow={sceneWindow}
-        visitCode={visitCode}
+    <>
+      <svg
+        className="balcony"
+        data-scene={garden.scene ?? 'original'}
+        viewBox={`0 0 ${stageWidth} ${stageHeight}`}
+        role="img"
+        aria-labelledby={titleId}
       >
-        <BalconyArtwork garden={garden} now={now} art={art} />
-      </DaylightLayer>
-    </svg>
+        <title id={titleId}>
+          {pots.hanging === undefined
+            ? t('Ban công với ba chậu cây')
+            : t(
+                'Ban công với 3 chậu đặt và {0} chậu treo',
+                HANGING_IDS.filter((id) => pots[id] !== undefined).length,
+              )}
+        </title>
+        <image
+          href={art.day}
+          width={stageWidth}
+          height={stageHeight}
+          preserveAspectRatio="none"
+        />
+        <DaylightLayer nightBackground={art.night} light={light}>
+          <BalconyArtwork garden={garden} now={now} art={art} />
+        </DaylightLayer>
+        <GardenAtmosphere
+          lamp={art.lamp}
+          lamps={garden.lamps}
+          phase={light.phase}
+          sceneWindow={sceneWindow}
+          prey={prey}
+          birds={birds}
+        />
+      </svg>
+      {children}
+      {cat && (
+        <BalconyCat
+          {...cat}
+          sceneWindow={sceneWindow}
+          stoolInstalled={!!garden.stool}
+          prey={prey}
+          pots={pots}
+        />
+      )}
+    </>
   )
 }
 
@@ -104,7 +141,7 @@ export function BalconyArtwork({
       />
 
       {stool && (
-        <svg x={1647} y={1169} width={220} height={183}>
+        <svg {...STOOL_LAYOUT}>
           <StoolArtwork scene={scene} />
         </svg>
       )}

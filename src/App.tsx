@@ -43,6 +43,16 @@ function resultMessage(
   if (result.kind === 'installed-curtain') return t('Đã lắp rèm.')
   if (result.kind === 'stored-curtain') return t('Đã tháo và cất rèm.')
   if ('decoration' in result) {
+    if (result.decoration === 'yarnBall') {
+      const messages = {
+        'bought-floor-decor': 'Đã mua và đặt cuộn len.',
+        'placed-floor-decor': 'Đã đặt cuộn len.',
+        'stored-floor-decor': 'Đã cất cuộn len.',
+        'floor-decor-owned': 'Bạn đã sở hữu cuộn len này.',
+        'floor-decor-not-owned': 'Bạn chưa sở hữu cuộn len này.',
+      } as const
+      return t(messages[result.kind])
+    }
     const stool = result.decoration === 'stool'
     const messages = {
       'bought-floor-decor': stool ? 'Đã mua và đặt ghế.' : 'Đã mua và đặt bàn.',
@@ -117,6 +127,7 @@ export function App() {
     (PotEffect & { sequence: number }) | null
   >(null)
   const save = useGameStore((state) => state.save)
+  const stoolInstalled = save.stool === 'installed'
   useEffect(startGardenMusic, [])
   useEffect(startGardenPreviewSync, [])
   useEffect(() => {
@@ -246,6 +257,7 @@ export function App() {
   }
 
   function finishRestart() {
+    useUiStore.getState().resetCatRoutine()
     setPanel(null)
     setTool(null)
     setSeedPot(null)
@@ -256,6 +268,13 @@ export function App() {
   }
 
   function report(result: SettledResult) {
+    if (
+      (result.kind === 'bought-floor-decor' ||
+        result.kind === 'placed-floor-decor') &&
+      result.decoration === 'stool'
+    ) {
+      useUiStore.getState().recordStoolPlacement(Date.now())
+    }
     playGardenEffect(result.kind)
     setNotice({ text: resultMessage(result, tool, t) })
   }
@@ -313,7 +332,7 @@ export function App() {
       <Balcony
         garden={{
           scene: save.scene,
-          stool: save.stool === 'installed',
+          stool: stoolInstalled,
           teaTable: save.teaTable === 'installed',
           pots: save.pots,
           lamps: save.lamps,
@@ -322,36 +341,42 @@ export function App() {
         }}
         now={now}
         sceneWindow={widget ?? window}
-      />
-      {isCompact ? (
-        <>
-          <button
-            type="button"
-            className="hud-item mode-button compact-friends-button"
-            onClick={() => openPanel('mailbox')}
-          >
-            {t('Bạn bè')}
-          </button>
-          <button
-            type="button"
-            className="hud-item mode-button expand-button"
-            onClick={expand}
-          >
-            {t('Mở rộng')}
-          </button>
-        </>
-      ) : (
-        <>
-          <PotControls
-            pots={save.pots}
-            now={now}
-            seeds={save.seedCounts}
-            tool={tool}
-            onPot={handlePot}
-          />
-          {effect && <PotFeedback key={effect.sequence} effect={effect} />}
-        </>
-      )}
+        cat={{
+          toolActive: !isCompact && tool !== null,
+          yarnInstalled: save.yarnBall === 'installed',
+          yarnCanPlay: panel === null && pending === null,
+        }}
+      >
+        {isCompact ? (
+          <>
+            <button
+              type="button"
+              className="hud-item mode-button compact-friends-button"
+              onClick={() => openPanel('mailbox')}
+            >
+              {t('Bạn bè')}
+            </button>
+            <button
+              type="button"
+              className="hud-item mode-button expand-button"
+              onClick={expand}
+            >
+              {t('Mở rộng')}
+            </button>
+          </>
+        ) : (
+          <>
+            <PotControls
+              pots={save.pots}
+              now={now}
+              seeds={save.seedCounts}
+              tool={tool}
+              onPot={handlePot}
+            />
+            {effect && <PotFeedback key={effect.sequence} effect={effect} />}
+          </>
+        )}
+      </Balcony>
     </div>
   )
 

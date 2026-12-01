@@ -1,5 +1,6 @@
 import { DEFAULT_DAYLIGHT, validMinutes } from '../game/config/daylight'
 import { DEFAULT_AUDIO, validVolume } from '../game/config/audio'
+import { CAT_BOND_MAX } from '../game/config/catBond'
 import { isSceneId } from '../game/config/scenes'
 import { DEFAULT_RESOLUTION, validResolution } from '../game/config/display'
 import type { PersistStorage } from 'zustand/middleware'
@@ -17,7 +18,7 @@ import type { GameSave, PlantedPot, PlantQuantities, Pot } from '../game/types'
 
 export const LEGACY_SAVE_KEY = 'balcony-garden-v1'
 export const SAVE_KEY = 'balcony-garden-save'
-export const SAVE_VERSION = 13
+export const SAVE_VERSION = 15
 
 export function createInitialSave(): GameSave {
   return {
@@ -30,6 +31,8 @@ export function createInitialSave(): GameSave {
     curtain: 'not-owned',
     stool: 'not-owned',
     teaTable: 'not-owned',
+    yarnBall: 'not-owned',
+    catBond: 0,
     coins: STARTING_COINS,
     seedCounts: {},
     harvestCounts: {},
@@ -202,6 +205,11 @@ function isGameSave(value: unknown): value is GameSave {
     (value.teaTable === 'not-owned' ||
       value.teaTable === 'stored' ||
       value.teaTable === 'installed') &&
+    (value.yarnBall === 'not-owned' ||
+      value.yarnBall === 'stored' ||
+      value.yarnBall === 'installed') &&
+    isNonnegativeInteger(value.catBond) &&
+    value.catBond <= CAT_BOND_MAX &&
     isRecord(value.audio) &&
     validVolume(value.audio.musicVolume) &&
     validVolume(value.audio.effectsVolume) &&
@@ -222,6 +230,8 @@ export function migrateSave(saved: unknown, fromVersion: number): GameSave {
     fromVersion < SAVE_VERSION
   ) {
     const next = { ...saved }
+    if (fromVersion < 15) Object.assign(next, { catBond: 0 })
+    if (fromVersion < 14) Object.assign(next, { yarnBall: 'not-owned' })
     if (fromVersion < 13) Object.assign(next, { teaTable: 'not-owned' })
     if (fromVersion < 12) Object.assign(next, { stool: 'not-owned' })
     if (fromVersion < 11)

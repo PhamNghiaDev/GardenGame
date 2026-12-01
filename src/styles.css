@@ -654,11 +654,11 @@
       var(--flight-delay) infinite alternate;
   }
   .butterfly-wings {
-    animation: garden-flutter 0.68s ease-in-out var(--flight-delay) infinite
+    animation: garden-flutter 0.68s ease-in-out var(--flight-delay, 0s) infinite
       alternate;
   }
   .firefly-glow {
-    animation: garden-glow 3.8s ease-in-out var(--flight-delay) infinite
+    animation: garden-glow 3.8s ease-in-out var(--flight-delay, 0s) infinite
       alternate;
   }
 }
@@ -698,5 +698,397 @@
   }
   to {
     opacity: 1;
+  }
+}
+.cat-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.cat-prey-layer,
+.cat-yarn-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.cat-target {
+  --cat-width: 10cqw;
+  position: absolute;
+  display: grid;
+  place-items: end center;
+  min-width: 44px;
+  min-height: 44px;
+  width: var(--cat-width);
+  border-radius: 0.85rem;
+  transform: translateX(-50%);
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.cat-target:disabled {
+  pointer-events: none;
+}
+
+[data-cat-pose='walking'] .cat-target,
+[data-cat-pose='loaf'] .cat-target,
+[data-cat-pose='sleeping'] .cat-target,
+[data-cat-pose='waking'] .cat-target,
+[data-cat-pose='belly-roll'] .cat-target,
+[data-cat-pose='crouch'] .cat-target,
+[data-cat-pose='running'] .cat-target,
+[data-cat-pose='pawing'] .cat-target,
+[data-cat-pose='yarn-push'] .cat-target,
+[data-cat-pose='jump-up'] .cat-target,
+[data-cat-pose='jump-down'] .cat-target {
+  --cat-width: 11.5cqw;
+}
+
+[data-cat-pose='belly-up'] .cat-target,
+[data-cat-pose='belly-rub'] .cat-target {
+  --cat-width: 12.5cqw;
+}
+
+[data-cat-pose='sniffing'] .cat-target {
+  --cat-width: 10.6cqw;
+}
+
+[data-cat-pose='feed'] .cat-target,
+[data-cat-pose='stretching'] .cat-target {
+  --cat-width: 14cqw;
+}
+
+[data-cat-on-stool] .cat-target {
+  --cat-width: 8.8cqw;
+}
+
+.cat-shadow {
+  position: absolute;
+  inset: auto 10% 0;
+  height: max(3px, 1cqw);
+  border-radius: 50%;
+  background: var(--color-garden-ink);
+  opacity: 0.28;
+}
+
+[data-cat-on-stool] .cat-shadow {
+  inset-inline: 14%;
+  opacity: 0.17;
+}
+
+[data-cat-airborne] .cat-shadow {
+  visibility: hidden;
+}
+
+.cat-sprite {
+  position: relative;
+  display: block;
+  width: var(--cat-width);
+  max-width: 100%;
+  height: auto;
+  transform-origin: center bottom;
+}
+
+.cat-sprite[hidden] {
+  display: none;
+}
+
+[data-cat-facing='right'] .cat-sprite {
+  scale: -1 1;
+}
+
+.garden-stage:has([data-daylight-phase='night'])
+  :is(.cat-sprite, .cat-yarn-layer) {
+  filter: brightness(0.82) saturate(0.86);
+}
+
+.cat-actions,
+.cat-reaction {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(3.5rem, 14cqw, 8rem);
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 1rem);
+  color: var(--color-garden-ink);
+  background: var(--color-garden-button);
+  border: 1px solid var(--color-garden-button-edge);
+  border-radius: 1rem;
+  box-shadow: 0 2px 0 var(--color-garden-button-edge);
+}
+
+.cat-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.3rem;
+  padding: 0.35rem;
+  width: 17.5rem;
+  pointer-events: auto;
+}
+
+.cat-bond {
+  display: grid;
+  flex: 1 0 100%;
+  gap: 0.35rem;
+  padding: 0.55rem 0.65rem;
+  border-radius: 0.7rem;
+  background: var(--color-garden-paper);
+  font-size: 0.84rem;
+  line-height: 1.2;
+}
+
+.cat-bond-heading,
+.cat-bond-caption {
+  display: flex;
+  gap: 0.35rem;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.cat-bond-heading strong span {
+  color: var(--color-garden-exit-edge);
+}
+
+.cat-bond-level {
+  padding: 0.2rem 0.45rem;
+  border-radius: 1rem;
+  background: var(--color-garden-sage);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.cat-bond progress {
+  display: block;
+  appearance: none;
+  width: 100%;
+  height: 0.42rem;
+  overflow: hidden;
+  border: 0;
+  border-radius: 1rem;
+  background: var(--color-garden-sage);
+  accent-color: var(--color-garden-focus);
+}
+
+.cat-bond progress::-webkit-progress-bar {
+  background: var(--color-garden-sage);
+}
+
+.cat-bond progress::-webkit-progress-value {
+  border-radius: 1rem;
+  background: var(--color-garden-focus);
+}
+
+.cat-bond progress::-moz-progress-bar {
+  border-radius: 1rem;
+  background: var(--color-garden-focus);
+}
+
+.cat-bond-caption {
+  font-size: 0.72rem;
+}
+
+[data-cat-on-stool] :is(.cat-actions, .cat-reaction) {
+  left: auto;
+  right: max(0.5rem, 3cqw);
+  transform: none;
+}
+
+.cat-actions button {
+  padding: 0.34rem 0.65rem;
+  min-height: 2rem;
+  border-radius: 0.75rem;
+  background: var(--color-garden-sage);
+  font-size: 0.87rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cat-actions .cat-close {
+  padding-inline: 0.55rem;
+  background: var(--color-garden-exit);
+}
+
+.cat-actions .cat-belly-action {
+  background: var(--color-garden-exit);
+}
+
+.cat-target:focus-visible,
+.cat-actions button:focus-visible {
+  outline: 2px solid var(--color-garden-focus);
+  outline-offset: 2px;
+}
+
+.cat-reaction {
+  padding: 0.18rem 0.62rem;
+  text-align: center;
+  font-size: 0.82rem;
+}
+
+.cat-reaction:empty {
+  border: 0;
+  padding: 0;
+  box-shadow: none;
+}
+
+.cat-heart {
+  position: absolute;
+  top: -0.75rem;
+  right: 4%;
+  color: var(--color-garden-exit-edge);
+  font-size: clamp(0.9rem, 3.4cqw, 1.8rem);
+  line-height: 1;
+  text-shadow: 0 1px 1px var(--color-garden-paper);
+}
+
+.cat-belly-hearts {
+  position: absolute;
+  right: 8%;
+  top: clamp(-1.4rem, -2.2cqw, -0.65rem);
+  display: flex;
+  align-items: end;
+  gap: 0.22em;
+  color: var(--color-garden-exit-edge);
+  font-size: clamp(0.75rem, 2.65cqw, 1.45rem);
+  line-height: 1;
+  text-shadow: 0 1px 1px var(--color-garden-paper);
+}
+
+.cat-belly-hearts span + span {
+  font-size: 0.68em;
+  transform: translateY(-0.55em);
+}
+
+.cat-scent {
+  position: absolute;
+  top: 23%;
+  left: -11%;
+  width: clamp(11px, 2.2cqw, 21px);
+  height: clamp(13px, 2.2cqw, 21px);
+  pointer-events: none;
+}
+
+[data-cat-facing='right'] .cat-scent {
+  right: -11%;
+  left: auto;
+  scale: -1 1;
+}
+
+.cat-scent::before,
+.cat-scent::after {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 72%;
+  height: 36%;
+  border-top: 1px solid var(--color-garden-paper);
+  border-radius: 55%;
+  content: '';
+  transform: rotate(22deg);
+}
+
+.cat-scent::after {
+  top: 34%;
+  left: 23%;
+  width: 55%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-cat-pose='sleeping'] .cat-sprite {
+    animation: balcony-cat-breathing 4s ease-in-out infinite;
+  }
+
+  [data-cat-pose='feed'] .cat-sprite {
+    animation: balcony-cat-breathing 0.8s ease-in-out infinite;
+  }
+
+  [data-cat-pose='stretching'] .cat-sprite {
+    transform-origin: right bottom;
+    animation: balcony-cat-stretch 1.15s ease-in-out;
+  }
+
+  [data-cat-pose='yawning'] .cat-sprite {
+    animation: balcony-cat-yawn 0.85s ease-in-out;
+  }
+
+  [data-cat-pose='belly-up'] .cat-sprite {
+    animation: balcony-cat-breathing 4s ease-in-out infinite;
+  }
+
+  [data-cat-pose='belly-rub'] .cat-sprite {
+    animation: balcony-cat-belly-rock 0.95s ease-in-out 2;
+  }
+
+  [data-cat-pose='pawing'] .cat-sprite {
+    animation: balcony-cat-paw 0.7s ease-out;
+  }
+
+  .cat-belly-hearts {
+    animation: balcony-cat-belly-hearts 0.65s ease-out both;
+  }
+
+  .cat-scent {
+    animation: balcony-cat-scent 0.9s ease-out 2 both;
+  }
+}
+
+@keyframes balcony-cat-breathing {
+  50% {
+    transform: scaleY(0.975);
+  }
+}
+
+@keyframes balcony-cat-stretch {
+  0% {
+    transform: scale(0.96, 1.02);
+  }
+
+  62% {
+    transform: scale(1.035, 0.975);
+  }
+}
+
+@keyframes balcony-cat-yawn {
+  46% {
+    transform: scaleY(1.035) rotate(-1.25deg);
+  }
+}
+
+@keyframes balcony-cat-belly-rock {
+  40% {
+    transform: rotate(-2deg) scaleY(1.025);
+  }
+
+  70% {
+    transform: rotate(1.2deg);
+  }
+}
+
+@keyframes balcony-cat-belly-hearts {
+  from {
+    opacity: 0;
+    transform: translateY(0.45em) scale(0.8);
+  }
+}
+
+@keyframes balcony-cat-paw {
+  38% {
+    transform: rotate(-3deg) scaleX(1.025);
+  }
+}
+
+@keyframes balcony-cat-scent {
+  0%,
+  100% {
+    opacity: 0;
+  }
+
+  45% {
+    opacity: 0.85;
+    transform: translateY(-15%);
   }
 }

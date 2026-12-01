@@ -35,6 +35,8 @@ describe('garden previews', () => {
     curtain: 'not-owned',
     stool: 'not-owned',
     teaTable: 'not-owned',
+    yarnBall: 'not-owned',
+    catBond: 0,
   } as const
 
   it('copies the visible layout and omits inventory, preferences, and unknown nested fields', () => {

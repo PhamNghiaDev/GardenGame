@@ -6,6 +6,7 @@ interface PlantDefinition {
   leafyAfterMs?: number
   matureAfterMs: number
   hangingOnly?: true
+  flowersAtMaturity?: true
   unlockPrice: number
 }
 
@@ -23,6 +24,7 @@ const vineDefaults = {
 export const PLANTS = {
   rosie: {
     name: 'Cúc Rosie',
+    flowersAtMaturity: true,
     seedPrice: 20,
     sellPrice: 60,
     sproutAfterMs: 20_000,
@@ -32,10 +34,15 @@ export const PLANTS = {
   pothos: { ...vineDefaults, name: 'Trầu bà lá tim' },
   'string-of-pearls': { ...vineDefaults, name: 'Chuỗi ngọc' },
   'string-of-hearts': { ...vineDefaults, name: 'Dây trái tim' },
-  bougainvillea: { ...vineDefaults, name: 'Hoa giấy' },
-  'purple-bell-vine': { ...vineDefaults, name: 'Dây chuông tím' },
+  bougainvillea: { ...vineDefaults, name: 'Hoa giấy', flowersAtMaturity: true },
+  'purple-bell-vine': {
+    ...vineDefaults,
+    name: 'Dây chuông tím',
+    flowersAtMaturity: true,
+  },
   'plant-2': {
     name: 'Oải hương',
+    flowersAtMaturity: true,
     seedPrice: 30,
     sellPrice: 90,
     sproutAfterMs: 30_000,
@@ -52,6 +59,7 @@ export const PLANTS = {
   },
   'plant-4': {
     name: 'Dâu tây',
+    flowersAtMaturity: true,
     seedPrice: 60,
     sellPrice: 180,
     sproutAfterMs: 60_000,

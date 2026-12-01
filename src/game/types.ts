@@ -57,6 +57,8 @@ export interface GameSave {
   curtain: DecorationState
   stool: DecorationState
   teaTable: DecorationState
+  yarnBall: DecorationState
+  catBond: number
   audio: AudioSettings
   audioMuted: boolean
   giftTransfer?: GiftTransfer

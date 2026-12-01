@@ -4,6 +4,8 @@ import { HangingLantern, hookX } from '../../art/HangingLantern'
 import { Lantern } from '../../art/Lantern'
 import { StoolArtwork } from '../../art/StoolArtwork'
 import { TeaTableArtwork } from '../../art/TeaTableArtwork'
+import { YarnBallArtwork } from '../../art/YarnBallArtwork'
+import yarnThumbnail from '../../art/assets/pets/yarn-ball.webp'
 import {
   CURTAIN_PRICE,
   LAMP_HOOKS,
@@ -46,12 +48,30 @@ const floorDecorDetails = {
     storeLabel: 'Cất bàn',
     viewBox: '0 980 1055 460',
   },
+  yarnBall: {
+    name: 'Cuộn len',
+    location: 'Sàn ban công',
+    previewLabel: 'Xem trước cuộn len trên sàn',
+    toggleLabel: 'Hiện cuộn len xem trước',
+    buyLabel: 'Mua và đặt cuộn len',
+    placeLabel: 'Đặt cuộn len',
+    storeLabel: 'Cất cuộn len',
+    viewBox: '710 1080 700 360',
+  },
 } as const satisfies Record<FloorDecoration, Record<string, string>>
+const floorDecorations = Object.keys(floorDecorDetails) as FloorDecoration[]
 
 interface DecorationsShopProps {
   save: Pick<
     GameSave,
-    'coins' | 'pots' | 'lamps' | 'curtain' | 'stool' | 'teaTable' | 'scene'
+    | 'coins'
+    | 'pots'
+    | 'lamps'
+    | 'curtain'
+    | 'stool'
+    | 'teaTable'
+    | 'yarnBall'
+    | 'scene'
   >
   now: number
   onBuyLamp: (hook: LampHook) => void
@@ -85,7 +105,7 @@ export function DecorationsShop({
   >({})
   const isCurtain = item === 'curtain'
   const isLamp = item === 'lamp'
-  const floorItem = item === 'stool' || item === 'teaTable' ? item : null
+  const floorItem = isCurtain || isLamp ? null : item
   const floorDetails = floorItem && floorDecorDetails[floorItem]
   const floorOwned = floorItem !== null && save[floorItem] !== 'not-owned'
   const floorPlaced = floorItem !== null && save[floorItem] === 'installed'
@@ -127,18 +147,21 @@ export function DecorationsShop({
           </span>
           <span>{t('Đèn treo')}</span>
         </button>
-        {(['stool', 'teaTable'] as const).map((id) => (
+        {floorDecorations.map((id) => (
           <button
             key={id}
             type="button"
+            data-decoration={id}
             aria-pressed={item === id}
             onClick={() => setItem(id)}
           >
             <span className="decoration-thumbnail" aria-hidden="true">
               {id === 'stool' ? (
                 <StoolArtwork scene={save.scene} />
-              ) : (
+              ) : id === 'teaTable' ? (
                 <TeaTableArtwork />
+              ) : (
+                <img src={yarnThumbnail} alt="" />
               )}
             </span>
             <span>{t(floorDecorDetails[id].name)}</span>
@@ -185,6 +208,7 @@ export function DecorationsShop({
             }}
             now={now}
           />
+          {floorItem === 'yarnBall' && showFloor && <YarnBallArtwork />}
           {LAMP_HOOKS.map((id) => {
             if (save.lamps.includes(id) || (isLamp && hook === id)) {
               return (
@@ -292,7 +316,9 @@ export function DecorationsShop({
             <p>
               {!floorOwned && save.coins < floorPrice
                 ? t('Cần thêm {0} vàng', floorPrice - save.coins)
-                : t('Mua một lần, đặt hoặc cất miễn phí.')}
+                : floorItem === 'yarnBall'
+                  ? t('Đặt trên sàn để mèo thỉnh thoảng vờn len.')
+                  : t('Mua một lần, đặt hoặc cất miễn phí.')}
             </p>
           </div>
           <button

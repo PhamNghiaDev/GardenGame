@@ -164,6 +164,8 @@ it('upgrades v3 without losing hanging plants and round-trips disabled custom li
     curtain: 'not-owned',
     stool: 'not-owned',
     teaTable: 'not-owned',
+    yarnBall: 'not-owned',
+    catBond: 0,
     audio: DEFAULT_AUDIO,
     resolution: DEFAULT_RESOLUTION,
     language: 'vi',
@@ -205,6 +207,8 @@ it('defaults a v4 garden to Vietnamese and restores English without changing pro
     curtain: 'not-owned',
     stool: 'not-owned',
     teaTable: 'not-owned',
+    yarnBall: 'not-owned',
+    catBond: 0,
     language: 'vi',
     audio: DEFAULT_AUDIO,
     resolution: DEFAULT_RESOLUTION,
@@ -482,4 +486,47 @@ it('upgrades a v12 save with an existing stool and restores the tea table indepe
     expect(readGameSave(JSON.parse(JSON.stringify(saved)))).toEqual(saved)
   }
   expect(() => readGameSave({ ...migrated, teaTable: true })).toThrow()
+})
+
+it('adds a yarn ball to a v13 save without changing the garden and restores placement', () => {
+  const { yarnBall, ...v13 } = {
+    ...createInitialSave(),
+    coins: 123,
+    stool: 'installed',
+    teaTable: 'stored',
+    seedCounts: { rosie: 3 },
+    pots: {
+      left: { plantId: 'rosie', plantedAt: now },
+      center: null,
+      right: null,
+    },
+  }
+  const migrated = migrateSave(v13, 13)
+  expect(migrated).toEqual({ ...v13, yarnBall })
+  for (const state of ['installed', 'stored']) {
+    const saved = { ...migrated, yarnBall: state }
+    expect(readGameSave(JSON.parse(JSON.stringify(saved)))).toEqual(saved)
+  }
+  expect(() => readGameSave({ ...migrated, yarnBall: true })).toThrow()
+})
+
+it('adds Bond to a v14 garden and preserves scores across reload', () => {
+  const { catBond, ...v14 } = {
+    ...createInitialSave(),
+    coins: 87,
+    yarnBall: 'installed',
+    teaTable: 'stored',
+    seedCounts: { rosie: 3 },
+    pots: {
+      left: { plantId: 'rosie', plantedAt: now },
+      center: null,
+      right: null,
+    },
+  }
+  const migrated = migrateSave(v14, 14)
+  expect(migrated).toEqual({ ...v14, catBond })
+  const saved = { ...migrated, catBond: 55 }
+  expect(readGameSave(JSON.parse(JSON.stringify(saved)))).toEqual(saved)
+  for (const invalid of [-1, 2.5, 101, '12'])
+    expect(() => readGameSave({ ...migrated, catBond: invalid })).toThrow()
 })

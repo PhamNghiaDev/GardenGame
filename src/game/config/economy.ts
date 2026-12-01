@@ -14,7 +14,11 @@ export function isHanging(
 }
 export const LAMP_PRICE = 40
 export const CURTAIN_PRICE = 120
-export const FLOOR_DECOR_PRICES = { stool: 100, teaTable: 140 } as const
+export const FLOOR_DECOR_PRICES = {
+  stool: 100,
+  teaTable: 140,
+  yarnBall: 40,
+} as const
 export type FloorDecoration = keyof typeof FLOOR_DECOR_PRICES
 export function canPlantInPot(
   plantId: PlantId,

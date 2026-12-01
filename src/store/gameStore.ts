@@ -4,6 +4,7 @@ import { validVolume, type AudioChannel } from '../game/config/audio'
 import { validResolution, type Resolution } from '../game/config/display'
 import type { PlantId } from '../game/config/plants'
 import type { FloorDecoration } from '../game/config/economy'
+import type { CatBondAction } from '../game/config/catBond'
 import type { SceneId } from '../game/config/scenes'
 import type { GameSave, PlantedPot, PotId, Tool } from '../game/types'
 import {
@@ -22,6 +23,7 @@ import {
 } from '../game/systems/garden'
 import type { GardenResult } from '../game/systems/garden'
 import { recordGrowth } from '../game/systems/growth'
+import { getCatBondAfterAction } from '../game/systems/catBond'
 import { clearButterflyVisit } from './butterflyVisit'
 import {
   createInitialSave,
@@ -65,6 +67,7 @@ interface GameStore {
   ) => GardenResult
   uproot: (id: PotId, pot: PlantedPot, now: number) => GardenResult
   checkpoint: (now: number, force?: boolean) => void
+  awardCatBond: (action: CatBondAction) => void
 }
 
 let canWriteSave = false
@@ -177,6 +180,12 @@ export const useGameStore = create<GameStore>()(
           const current = get().save
           const save = recordGrowth(current, now, force)
           if (save !== current) set({ save })
+        },
+        awardCatBond: (action) => {
+          syncGiftRevision()
+          const save = get().save
+          const catBond = getCatBondAfterAction(save, action)
+          if (catBond !== save.catBond) set({ save: { ...save, catBond } })
         },
       }
     },
