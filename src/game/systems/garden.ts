@@ -1,4 +1,4 @@
-import { PLANTS, PLANT_IDS } from '../config/plants'
+import { isVine, PLANTS, PLANT_IDS } from '../config/plants'
 import type { PlantId } from '../config/plants'
 import type { GameSave, PlantedPot, PotId, Tool } from '../types'
 import { getPlantStage, waterPlant } from './growth'
@@ -95,7 +95,7 @@ export type GardenResult =
   | { kind: 'confirm-uproot'; pot: PlantedPot }
 
 export function isSeedUnlocked(save: GameSave, id: PlantId) {
-  return id === 'pothos'
+  return isVine(id)
     ? save.pots.hanging !== undefined
     : save.unlockedPlantIds.includes(id)
 }
@@ -185,7 +185,10 @@ export function usePot(
   const eligible = seedsForPot(save.seedCounts, id)
   const plantId = selectedSeed ?? eligible[0]
   if (!plantId || !eligible.includes(plantId)) {
-    if (!isHanging(id) && (save.seedCounts.pothos ?? 0) > 0)
+    if (
+      !isHanging(id) &&
+      PLANT_IDS.some((seed) => isVine(seed) && (save.seedCounts[seed] ?? 0) > 0)
+    )
       return { kind: 'wrong-pot' }
     return { kind: 'no-seeds' }
   }

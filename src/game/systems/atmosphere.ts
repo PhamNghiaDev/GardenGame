@@ -1,3 +1,4 @@
+import { isVine } from '../config/plants'
 import { ATMOSPHERE } from '../config/atmosphere'
 import { HANGING_IDS } from '../config/economy'
 import type { GameSave } from '../types'
@@ -20,9 +21,10 @@ export function gardenWildlife(
         ATMOSPHERE.maturePlantsForButterflies,
     birds:
       daytime &&
-      HANGING_IDS.filter(
-        (id) => pots[id]?.plantId === 'pothos' && mature(pots[id]),
-      ).length >= ATMOSPHERE.matureVinesForBirds,
+      HANGING_IDS.filter((id) => {
+        const pot = pots[id]
+        return pot && isVine(pot.plantId) && mature(pot)
+      }).length >= ATMOSPHERE.matureVinesForBirds,
     fireflies: phase === 'night' && lampCount < ATMOSPHERE.lampsToHideFireflies,
   }
 }

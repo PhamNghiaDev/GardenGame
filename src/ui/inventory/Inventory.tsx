@@ -1,8 +1,7 @@
 import { useTranslation } from '../i18n'
 import { CoinIcon } from '../../art/GardenIcons'
-import { PothosIcon } from '../../art/PothosArtwork'
+import { PlantIcon } from '../../art/PlantIcon'
 import type { PlantId } from '../../game/config/plants'
-import rosieFlower from '../../art/assets/rosie/harvest.png'
 import { PLANT_IDS, PLANTS } from '../../game/config/plants'
 import { useGameStore } from '../../store/gameStore'
 import { GardenDialog } from '../GardenDialog'
@@ -19,8 +18,7 @@ function InventoryItem({ name, count, plantId, price }: InventoryItemProps) {
   return (
     <li className="inventory-card">
       <div className="inventory-item-art">
-        {plantId === 'rosie' && <img src={rosieFlower} alt="" />}
-        {plantId === 'pothos' && <PothosIcon />}
+        <PlantIcon id={plantId} />
         <span className="inventory-quantity">
           <span className="sr-only">{t('Số lượng')} </span>
           <span aria-hidden="true">×</span>

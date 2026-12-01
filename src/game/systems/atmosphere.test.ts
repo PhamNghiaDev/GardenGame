@@ -7,8 +7,8 @@ const pots = {
   center: null,
   right: null,
   hanging: vine,
-  hangingLeft: vine,
-  hangingRight: vine,
+  hangingLeft: { ...vine, plantId: 'string-of-pearls' as const },
+  hangingRight: { ...vine, plantId: 'purple-bell-vine' as const },
 }
 it('only counts mature vines in hanging pots for birds, and any three mature plants for butterflies', () => {
   expect(gardenWildlife(pots, 0, 'day', 89999).birds).toBe(false)

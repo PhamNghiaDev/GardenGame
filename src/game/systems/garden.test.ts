@@ -148,26 +148,36 @@ describe('garden transactions', () => {
 })
 
 describe('trailing vine transactions', () => {
-  it('unlocks with the pot, only plants in a hanging slot and sells the final stage', () => {
-    expect(buySeed(fresh(), 'pothos').kind).toBe('locked')
-    const owned = changed(buyHangingPot(fresh()))
-    const bought = changed(buySeed(owned, 'pothos'))
-    expect(bought.coins).toBe(owned.coins - 30)
-    expect(usePot(bought, 'left', null, now).kind).toBe('wrong-pot')
-    const mixed = { ...bought, seedCounts: { ...bought.seedCounts, rosie: 2 } }
-    const planted = changed(usePot(mixed, 'hanging', null, now, 'pothos'))
-    expect(planted.seedCounts.rosie).toBe(2)
-    expect(usePot(planted, 'hanging', 'shovel', now + 89_999).kind).toBe(
-      'confirm-uproot',
-    )
-    const harvested = changed(
-      usePot(planted, 'hanging', 'shovel', now + 90_000),
-    )
-    expect(harvested.pots.hanging).toBeNull()
-    expect(changed(sellFlower(harvested, 'pothos')).coins).toBe(
-      bought.coins + 90,
-    )
-  })
+  it.each([
+    'pothos',
+    'string-of-pearls',
+    'string-of-hearts',
+    'bougainvillea',
+    'purple-bell-vine',
+  ] as const)(
+    'unlocks %s with a hanging pot and sells the final stage',
+    (vine) => {
+      expect(buySeed(fresh(), vine).kind).toBe('locked')
+      const owned = changed(buyHangingPot(fresh()))
+      const bought = changed(buySeed(owned, vine))
+      expect(bought.coins).toBe(owned.coins - 30)
+      expect(usePot(bought, 'left', null, now).kind).toBe('wrong-pot')
+      const mixed = {
+        ...bought,
+        seedCounts: { ...bought.seedCounts, rosie: 2 },
+      }
+      const planted = changed(usePot(mixed, 'hanging', null, now, vine))
+      expect(planted.seedCounts.rosie).toBe(2)
+      expect(usePot(planted, 'hanging', 'shovel', now + 89_999).kind).toBe(
+        'confirm-uproot',
+      )
+      const harvested = changed(
+        usePot(planted, 'hanging', 'shovel', now + 90_000),
+      )
+      expect(harvested.pots.hanging).toBeNull()
+      expect(changed(sellFlower(harvested, vine)).coins).toBe(bought.coins + 90)
+    },
+  )
 })
 
 describe('balcony expansion', () => {

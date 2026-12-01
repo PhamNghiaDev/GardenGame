@@ -1,3 +1,4 @@
+import { isVine } from '../../game/config/plants'
 import { useTranslation } from '../i18n'
 import { isHanging, POT_IDS } from '../../game/config/economy'
 import { seedsForPot } from '../../game/systems/garden'
@@ -43,7 +44,7 @@ export function PotControls({
             pot.wetUntil
         const status =
           stage === 'mature'
-            ? pot?.plantId === 'pothos'
+            ? pot && isVine(pot.plantId)
               ? t('Dây leo rũ · có thể thu hoạch')
               : t('Trưởng thành')
             : wet

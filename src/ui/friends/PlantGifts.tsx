@@ -1,6 +1,5 @@
 import { useId, useState } from 'react'
-import { PothosIcon } from '../../art/PothosArtwork'
-import rosieFlower from '../../art/assets/rosie/harvest.png'
+import { PlantIcon } from '../../art/PlantIcon'
 import { PLANTS } from '../../game/config/plants'
 import { giftablePlants, giftPlantingSlots } from '../../game/systems/gifts'
 import type { PotId } from '../../game/types'
@@ -118,8 +117,7 @@ function GiftCard({
   return (
     <li className="mailbox-gift-card">
       <div className="mailbox-gift-heading">
-        {gift.plantId === 'rosie' && <img src={rosieFlower} alt="" />}
-        {gift.plantId === 'pothos' && <PothosIcon />}
+        <PlantIcon id={gift.plantId} />
         <div>
           <strong>{name}</strong>
           <p>{t('Từ {0} · Trưởng thành', gift.senderCode)}</p>

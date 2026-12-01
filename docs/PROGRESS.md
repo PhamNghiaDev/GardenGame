@@ -6,6 +6,8 @@
 
 ## Xong
 
+- Thêm Chuỗi ngọc, Dây trái tim, Hoa giấy và Dây chuông tím. Mỗi loài có bốn hình theo giai đoạn, mở hạt khi có chậu treo. Đã thử mua hạt và xem cây ở Full, Compact. Migration đã chạy trên GardenGame Cloud. Đã kiểm tra gửi, nhận quà và ghé vườn bằng hai người chơi thử cho cả bốn loài.
+
 - Phase Dynamic Tier 1 · Shop có tab Trang trí cho đèn hoa chuông và rèm vải xanh ở cửa sổ trái. Rèm giá 120 vàng, xem trước được, tháo và lắp lại miễn phí. Save v10 giữ trạng thái rèm và tiến độ v9. Đã kiểm tra mua, tải lại, tiếng Việt và English ở Full, màn hình rộng 320 px và Compact. Migration đã chạy trên GardenGame Cloud. Hai phiên thử nghiệm xác nhận khách thấy rèm thay đổi ở vườn bạn mà không đổi save của mình.
 
 - Làm mới Hộp thư theo phong cách bưu thiếp. Thông báo có số lời mời và quà đang chờ. Tìm bạn báo lỗi ngay dưới ô ID, danh sách ưu tiên Ghé chơi và vẫn xác nhận khi xóa bạn. Đã kiểm tra Tiếng Việt và English ở Full, màn hình rộng 320 px và Compact.

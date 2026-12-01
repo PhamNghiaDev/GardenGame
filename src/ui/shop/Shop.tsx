@@ -5,13 +5,13 @@ import type { ReactNode } from 'react'
 import { DecorIcon } from '../../art/CurtainArtwork'
 import { CoinIcon } from '../../art/GardenIcons'
 import rosieFlower from '../../art/assets/rosie/harvest.png'
-import { PLANT_IDS, PLANTS } from '../../game/config/plants'
+import { isVine, PLANT_IDS, PLANTS } from '../../game/config/plants'
 import type { PlantId } from '../../game/config/plants'
 import { useGameStore } from '../../store/gameStore'
 import { GardenDialog } from '../GardenDialog'
 
 import rosiePlant from '../../art/assets/rosie/stage-3.png'
-import { PothosArtwork } from '../../art/PothosArtwork'
+import { PlantArtwork } from '../../art/PlantArtwork'
 import { isSeedUnlocked } from '../../game/systems/garden'
 import potArt from '../../art/assets/scene/pot.png'
 import { DecorationsShop } from './DecorationsShop'
@@ -50,11 +50,11 @@ function ProductCard({
 
 function PlantDisplay({ id }: { id: PlantId }) {
   if (id === 'rosie') return <img src={rosiePlant} alt="" />
-  if (id === 'pothos')
+  if (isVine(id))
     return (
       <svg viewBox="-180 -135 360 546">
         <image href={potArt} x="-125" y="-10" width="250" height="250" />
-        <PothosArtwork stage="mature" />
+        <PlantArtwork plantId={id} stage="mature" x={0} y={0} scale={1} />
       </svg>
     )
   return null
@@ -93,7 +93,7 @@ export function Shop({
   const flowers = PLANT_IDS.filter((id) => (save.harvestCounts[id] ?? 0) > 0)
 
   const locked = PLANT_IDS.filter(
-    (id) => id !== 'rosie' && id !== 'pothos' && !isSeedUnlocked(save, id),
+    (id) => id !== 'rosie' && !isVine(id) && !isSeedUnlocked(save, id),
   )
   return (
     <GardenDialog
@@ -211,7 +211,7 @@ export function Shop({
             <ul className="market-grid">
               {PLANT_IDS.filter(
                 (id) =>
-                  id === 'rosie' || id === 'pothos' || isSeedUnlocked(save, id),
+                  id === 'rosie' || isVine(id) || isSeedUnlocked(save, id),
               ).map((id) => {
                 const plant = PLANTS[id],
                   unlocked = isSeedUnlocked(save, id)
@@ -224,7 +224,7 @@ export function Shop({
                     description={
                       id === 'rosie'
                         ? t('Hoa cúc vàng nhỏ xinh, dễ trồng.')
-                        : id === 'pothos'
+                        : isVine(id)
                           ? t(
                               unlocked
                                 ? 'Gieo ở chậu treo. Dây rũ xuống khi trưởng thành.'

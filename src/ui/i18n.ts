@@ -240,6 +240,11 @@ const english = {
   'Chậu đã thay đổi. Chạm lại để tiếp tục.':
     'The pot has changed. Tap again to continue.',
   'Cúc Rosie': 'Rosie Daisy',
+  'Chuỗi ngọc': 'String of pearls',
+  'Dây trái tim': 'String of hearts',
+  'Hoa giấy': 'Bougainvillea',
+  'Dây chuông tím': 'Purple bell vine',
+  'Dây leo cần được gieo ở chậu treo.': 'Trailing vines need a hanging pot.',
   'Trầu bà lá tim': 'Heartleaf Pothos',
   'Loài cây 2 (tạm)': 'Plant 2 (placeholder)',
   'Loài cây 3 (tạm)': 'Plant 3 (placeholder)',

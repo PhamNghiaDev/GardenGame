@@ -1,3 +1,4 @@
+import { isVine } from './plants'
 import type { PlantId } from './plants'
 
 export const STARTING_COINS = 100 // Provisional value from the prototype.
@@ -17,7 +18,7 @@ export function canPlantInPot(
   plantId: PlantId,
   potId: (typeof POT_IDS)[number],
 ) {
-  return plantId !== 'pothos' || isHanging(potId)
+  return !isVine(plantId) || isHanging(potId)
 }
 export const LAMP_HOOKS = ['left', 'center', 'right'] as const
 export type LampHook = (typeof LAMP_HOOKS)[number]

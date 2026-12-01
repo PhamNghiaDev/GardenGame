@@ -61,7 +61,7 @@ function resultMessage(
     'curtain-not-owned': t('Bạn chưa sở hữu rèm này.'),
     'pot-locked': t('Chậu treo chưa mở.'),
     locked: t('Loài cây này đang khóa.'),
-    'wrong-pot': t('Trầu bà lá tim cần được gieo ở chậu treo.'),
+    'wrong-pot': t('Dây leo cần được gieo ở chậu treo.'),
     'low-coins': t('Chưa đủ vàng.'),
     'no-harvest': t('Chưa có hoa này trong túi.'),
     'no-seeds': t('Chưa có hạt giống. Ghé cửa hàng nhé.'),
