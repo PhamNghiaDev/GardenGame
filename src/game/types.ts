@@ -56,6 +56,7 @@ export interface GameSave {
   lamps: LampHook[]
   curtain: DecorationState
   stool: DecorationState
+  teaTable: DecorationState
   audio: AudioSettings
   audioMuted: boolean
   giftTransfer?: GiftTransfer

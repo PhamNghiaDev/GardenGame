@@ -11,7 +11,8 @@ import {
   HANGING_IDS,
   isHanging,
   LAMP_PRICE,
-  STOOL_PRICE,
+  FLOOR_DECOR_PRICES,
+  type FloorDecoration,
   type LampHook,
 } from '../config/economy'
 
@@ -67,21 +68,33 @@ export function setCurtainInstalled(
   }
 }
 
-export function buyStool(save: GameSave): GardenResult {
-  if (save.stool !== 'not-owned') return { kind: 'stool-owned' }
-  if (save.coins < STOOL_PRICE) return { kind: 'low-coins' }
+export function buyFloorDecoration(
+  save: GameSave,
+  decoration: FloorDecoration,
+): GardenResult {
+  if (save[decoration] !== 'not-owned')
+    return { kind: 'floor-decor-owned', decoration }
+  const price = FLOOR_DECOR_PRICES[decoration]
+  if (save.coins < price) return { kind: 'low-coins' }
   return {
-    kind: 'bought-stool',
-    save: { ...save, coins: save.coins - STOOL_PRICE, stool: 'installed' },
+    kind: 'bought-floor-decor',
+    decoration,
+    save: { ...save, coins: save.coins - price, [decoration]: 'installed' },
   }
 }
 
-export function setStoolPlaced(save: GameSave, placed: boolean): GardenResult {
-  if (save.stool === 'not-owned') return { kind: 'stool-not-owned' }
-  const stool = placed ? 'installed' : 'stored'
+export function setFloorDecorationPlaced(
+  save: GameSave,
+  decoration: FloorDecoration,
+  placed: boolean,
+): GardenResult {
+  if (save[decoration] === 'not-owned')
+    return { kind: 'floor-decor-not-owned', decoration }
+  const state = placed ? 'installed' : 'stored'
   return {
-    kind: placed ? 'placed-stool' : 'stored-stool',
-    save: save.stool === stool ? save : { ...save, stool },
+    kind: placed ? 'placed-floor-decor' : 'stored-floor-decor',
+    decoration,
+    save: save[decoration] === state ? save : { ...save, [decoration]: state },
   }
 }
 
@@ -99,8 +112,6 @@ type Rejected =
   | 'plant-unlocked'
   | 'curtain-owned'
   | 'curtain-not-owned'
-  | 'stool-owned'
-  | 'stool-not-owned'
   | 'pot-locked'
   | 'locked'
   | 'low-coins'
@@ -120,9 +131,15 @@ export type GardenResult =
   | { kind: 'bought-curtain'; save: GameSave }
   | { kind: 'installed-curtain'; save: GameSave }
   | { kind: 'stored-curtain'; save: GameSave }
-  | { kind: 'bought-stool'; save: GameSave }
-  | { kind: 'placed-stool'; save: GameSave }
-  | { kind: 'stored-stool'; save: GameSave }
+  | {
+      kind: 'bought-floor-decor' | 'placed-floor-decor' | 'stored-floor-decor'
+      save: GameSave
+      decoration: FloorDecoration
+    }
+  | {
+      kind: 'floor-decor-owned' | 'floor-decor-not-owned'
+      decoration: FloorDecoration
+    }
   | { kind: Changed; save: GameSave; plantId: PlantId }
   | { kind: Rejected }
   | { kind: 'confirm-uproot'; pot: PlantedPot }

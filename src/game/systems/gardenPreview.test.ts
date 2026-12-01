@@ -34,6 +34,7 @@ describe('garden previews', () => {
     audioMuted: true,
     curtain: 'not-owned',
     stool: 'not-owned',
+    teaTable: 'not-owned',
   } as const
 
   it('copies the visible layout and omits inventory, preferences, and unknown nested fields', () => {
@@ -55,6 +56,7 @@ describe('garden previews', () => {
       daylight: { enabled: false, dayMinutes: 15, nightMinutes: 10 },
       curtain: null,
       stool: false,
+      teaTable: false,
     })
     expect(preview.pots.hangingLeft).toBeUndefined()
     expect(preview.pots).not.toBe(garden.pots)
@@ -84,6 +86,19 @@ describe('garden previews', () => {
     const save = { ...garden, lamps: [...garden.lamps] }
     expect(makeGardenPreview({ ...save, stool: 'installed' }).stool).toBe(true)
     expect(makeGardenPreview({ ...save, stool: 'stored' })).toEqual(
+      makeGardenPreview(save),
+    )
+  })
+
+  it('shares the table placement independently of the stool', () => {
+    const save = { ...garden, lamps: [...garden.lamps] }
+    expect(makeGardenPreview({ ...save, teaTable: 'installed' })).toMatchObject(
+      {
+        teaTable: true,
+        stool: false,
+      },
+    )
+    expect(makeGardenPreview({ ...save, teaTable: 'stored' })).toEqual(
       makeGardenPreview(save),
     )
   })

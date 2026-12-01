@@ -2,6 +2,18 @@ import { useGameStore } from '../store/gameStore'
 import type { Language } from '../game/types'
 
 const english = {
+  'Bàn trà gỗ': 'Wooden tea table',
+  'Góc sàn bên trái': 'Left corner',
+  'Xem trước bàn cạnh chậu bên trái': 'Preview the table beside the left pot',
+  'Hiện bàn xem trước': 'Show table in preview',
+  'Mua và đặt bàn': 'Buy and place table',
+  'Cất bàn': 'Store table',
+  'Đặt bàn': 'Place table',
+  'Đã mua và đặt bàn.': 'Table purchased and placed.',
+  'Đã đặt bàn.': 'Table placed.',
+  'Đã cất bàn.': 'Table stored.',
+  'Bạn đã sở hữu bàn này.': 'You already own this table.',
+  'Bạn chưa sở hữu bàn này.': 'You do not own this table yet.',
   'Ghế đẩu gỗ': 'Wooden stool',
   'Góc sàn bên phải': 'Right corner',
   'Xem trước ghế cạnh chậu bên phải': 'Preview the stool beside the right pot',

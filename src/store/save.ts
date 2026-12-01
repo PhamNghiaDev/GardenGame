@@ -17,7 +17,7 @@ import type { GameSave, PlantedPot, PlantQuantities, Pot } from '../game/types'
 
 export const LEGACY_SAVE_KEY = 'balcony-garden-v1'
 export const SAVE_KEY = 'balcony-garden-save'
-export const SAVE_VERSION = 12
+export const SAVE_VERSION = 13
 
 export function createInitialSave(): GameSave {
   return {
@@ -29,6 +29,7 @@ export function createInitialSave(): GameSave {
     lamps: [],
     curtain: 'not-owned',
     stool: 'not-owned',
+    teaTable: 'not-owned',
     coins: STARTING_COINS,
     seedCounts: {},
     harvestCounts: {},
@@ -198,6 +199,9 @@ function isGameSave(value: unknown): value is GameSave {
     (value.stool === 'not-owned' ||
       value.stool === 'stored' ||
       value.stool === 'installed') &&
+    (value.teaTable === 'not-owned' ||
+      value.teaTable === 'stored' ||
+      value.teaTable === 'installed') &&
     isRecord(value.audio) &&
     validVolume(value.audio.musicVolume) &&
     validVolume(value.audio.effectsVolume) &&
@@ -218,6 +222,7 @@ export function migrateSave(saved: unknown, fromVersion: number): GameSave {
     fromVersion < SAVE_VERSION
   ) {
     const next = { ...saved }
+    if (fromVersion < 13) Object.assign(next, { teaTable: 'not-owned' })
     if (fromVersion < 12) Object.assign(next, { stool: 'not-owned' })
     if (fromVersion < 11)
       Object.assign(next, { scene: 'original', ownedScenes: ['original'] })

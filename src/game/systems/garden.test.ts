@@ -7,15 +7,15 @@ import {
   HANGING_POT_PRICE,
   STARTER_PLANT,
   STARTING_COINS,
-  STOOL_PRICE,
+  FLOOR_DECOR_PRICES,
 } from '../config/economy'
 import { PLANTS } from '../config/plants'
 import { SCENE_IDS, SCENES } from '../config/scenes'
 import type { GameSave } from '../types'
 import {
   buyCurtain,
-  buyStool,
-  setStoolPlaced,
+  buyFloorDecoration,
+  setFloorDecorationPlaced,
   chooseScene,
   buyLamp,
   buyHangingPot,
@@ -46,6 +46,7 @@ function fresh(): GameSave {
     lamps: [],
     curtain: 'not-owned',
     stool: 'not-owned',
+    teaTable: 'not-owned',
     audio: DEFAULT_AUDIO,
     audioMuted: false,
   }
@@ -58,19 +59,33 @@ function changed(result: GardenResult): GameSave {
 }
 
 describe('garden transactions', () => {
-  it('buys the stool once and keeps ownership while moving it in and out of storage', () => {
-    const start = { ...fresh(), coins: STOOL_PRICE }
-    expect(buyStool({ ...start, coins: STOOL_PRICE - 1 })).toEqual({
-      kind: 'low-coins',
-    })
-    expect(setStoolPlaced(start, true)).toEqual({ kind: 'stool-not-owned' })
-    const bought = changed(buyStool(start))
-    expect(bought).toEqual({ ...start, coins: 0, stool: 'installed' })
-    const stored = changed(setStoolPlaced(bought, false))
-    expect(stored).toEqual({ ...bought, stool: 'stored' })
-    expect(buyStool(stored)).toEqual({ kind: 'stool-owned' })
-    expect(changed(setStoolPlaced(stored, true))).toEqual(bought)
-  })
+  it.each(['stool', 'teaTable'] as const)(
+    'charges once for %s and keeps ownership when stored',
+    (decoration) => {
+      const price = FLOOR_DECOR_PRICES[decoration]
+      const start = { ...fresh(), coins: price }
+      expect(
+        buyFloorDecoration({ ...start, coins: price - 1 }, decoration),
+      ).toEqual({ kind: 'low-coins' })
+      expect(setFloorDecorationPlaced(start, decoration, true)).toEqual({
+        kind: 'floor-decor-not-owned',
+        decoration,
+      })
+      const bought = changed(buyFloorDecoration(start, decoration))
+      expect(bought).toEqual({ ...start, coins: 0, [decoration]: 'installed' })
+      const stored = changed(
+        setFloorDecorationPlaced(bought, decoration, false),
+      )
+      expect(stored).toEqual({ ...bought, [decoration]: 'stored' })
+      expect(buyFloorDecoration(stored, decoration)).toEqual({
+        kind: 'floor-decor-owned',
+        decoration,
+      })
+      expect(
+        changed(setFloorDecorationPlaced(stored, decoration, true)),
+      ).toEqual(bought)
+    },
+  )
   it.each(SCENE_IDS.filter((id) => id !== 'original'))(
     'buys %s once and changes owned scenes without charging again',
     (id) => {

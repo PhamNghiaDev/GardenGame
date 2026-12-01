@@ -70,6 +70,8 @@ Bước đầu của **Phase Dynamic Tier 1** thêm **Shop → Mua → Trang tr�
 
 **Ghế đẩu gỗ** giá 100 vàng trong mục Trang trí. Người chơi có thể xem thử ghế ở góc sàn bên phải, cạnh chậu thứ ba. Mua một lần rồi cất hoặc đặt lại miễn phí. Ghế dùng đệm màu theo cảnh đang chọn và hiện ở Full, Compact và vườn bạn bè khi đã đặt.
 
+**Bàn trà gỗ** kèm tách gốm giá 140 vàng, đặt ở góc sàn bên trái cạnh chậu đầu tiên. Người chơi có thể xem thử ngay tại vị trí đó. Mua một lần rồi cất hoặc đặt lại miễn phí. Save giữ quyền sở hữu và trạng thái đặt bàn. Bạn bè ghé vườn thấy bàn khi chủ vườn đã đặt.
+
 Bình minh và ban ngày, từ ba cây trưởng thành trở lên có một lượt bướm ghé tối đa hai phút mỗi ngày trong game, ở các vị trí ngẫu nhiên. Ba trầu bà trưởng thành trong ba chậu treo thêm tiếng chim thưa và nhẹ. Ban đêm có đom đóm khi ban công có tối đa hai đèn của người chơi. Tùy chọn giảm chuyển động của thiết bị giữ cây và côn trùng đứng yên. Nút tắt tiếng áp dụng cho tiếng chim.
 
 ## Kiến trúc triển khai

@@ -163,6 +163,7 @@ it('upgrades v3 without losing hanging plants and round-trips disabled custom li
     lamps: [],
     curtain: 'not-owned',
     stool: 'not-owned',
+    teaTable: 'not-owned',
     audio: DEFAULT_AUDIO,
     resolution: DEFAULT_RESOLUTION,
     language: 'vi',
@@ -203,6 +204,7 @@ it('defaults a v4 garden to Vietnamese and restores English without changing pro
     lamps: [],
     curtain: 'not-owned',
     stool: 'not-owned',
+    teaTable: 'not-owned',
     language: 'vi',
     audio: DEFAULT_AUDIO,
     resolution: DEFAULT_RESOLUTION,
@@ -466,4 +468,18 @@ it('migrates a v11 save with its equipped scene, plants and gold and restores th
     expect(readGameSave(JSON.parse(JSON.stringify(saved)))).toEqual(saved)
   }
   expect(() => readGameSave({ ...migrated, stool: true })).toThrow()
+})
+it('upgrades a v12 save with an existing stool and restores the tea table independently', () => {
+  const { teaTable, ...v12 } = {
+    ...createInitialSave(),
+    stool: 'installed',
+    coins: 240,
+  }
+  const migrated = migrateSave(v12, 12)
+  expect(migrated).toEqual({ ...v12, teaTable })
+  for (const state of ['installed', 'stored']) {
+    const saved = { ...migrated, teaTable: state }
+    expect(readGameSave(JSON.parse(JSON.stringify(saved)))).toEqual(saved)
+  }
+  expect(() => readGameSave({ ...migrated, teaTable: true })).toThrow()
 })

@@ -26,6 +26,7 @@ function freshGarden(): GameSave {
     lamps: [],
     curtain: 'not-owned',
     stool: 'not-owned',
+    teaTable: 'not-owned',
     coins: STARTING_COINS,
     seedCounts: {},
     harvestCounts: {},

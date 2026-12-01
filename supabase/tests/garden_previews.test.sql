@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(28);
+select plan(32);
 
 insert into auth.users (id) values
   ('71000000-0000-4000-8000-000000000001'),
@@ -118,6 +118,23 @@ do $$ begin
   perform set_config('request.jwt.claim.sub', '71000000-0000-4000-8000-000000000002', true);
 end $$;
 select is(public.visit_friend_garden('72000000-0000-4000-8000-000000000001')->'garden'->'stool', 'false'::jsonb, 'storing the stool hides it from friends');
+do $$ begin perform set_config('request.jwt.claim.sub', '71000000-0000-4000-8000-000000000001', true); end $$;
+select ok(public.publish_garden_preview(current_setting('test.preview')::jsonb || '{"teaTable":true}'::jsonb), 'owner can place the tea table');
+select throws_ok(
+  $$select public.publish_garden_preview(current_setting('test.preview')::jsonb || '{"teaTable":"installed"}'::jsonb)$$,
+  '22023', 'invalid_garden_preview', 'only the tea table placement flag can be shared'
+);
+do $$ begin
+  perform public.publish_garden_preview(current_setting('test.preview')::jsonb || '{"stool":true}'::jsonb);
+  perform set_config('request.jwt.claim.sub', '71000000-0000-4000-8000-000000000002', true);
+end $$;
+select is(public.visit_friend_garden('72000000-0000-4000-8000-000000000001')->'garden'->'teaTable', 'true'::jsonb, 'an older client cannot erase the tea table');
+do $$ begin
+  perform set_config('request.jwt.claim.sub', '71000000-0000-4000-8000-000000000001', true);
+  perform public.publish_garden_preview(current_setting('test.preview')::jsonb || '{"teaTable":false}'::jsonb);
+  perform set_config('request.jwt.claim.sub', '71000000-0000-4000-8000-000000000002', true);
+end $$;
+select is(public.visit_friend_garden('72000000-0000-4000-8000-000000000001')->'garden'->'teaTable', 'false'::jsonb, 'storing the tea table hides it from friends');
 do $$ begin perform public.remove_garden_friend('72000000-0000-4000-8000-000000000001'); end $$;
 select is(public.visit_friend_garden('72000000-0000-4000-8000-000000000001')->>'status', 'unavailable', 'unfriending revokes future reads');
 

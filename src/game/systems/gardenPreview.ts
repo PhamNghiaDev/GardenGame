@@ -7,6 +7,7 @@ export const curtainStyle = 'sage-linen'
 export type GardenPreview = Pick<GameSave, 'pots' | 'lamps' | 'daylight'> & {
   curtain?: typeof curtainStyle | null
   stool?: boolean
+  teaTable?: boolean
   scene?: SceneId
 }
 
@@ -16,10 +17,11 @@ export function makeGardenPreview({
   daylight,
   curtain,
   stool,
+  teaTable,
   scene,
 }: Pick<
   GameSave,
-  'pots' | 'lamps' | 'daylight' | 'curtain' | 'stool' | 'scene'
+  'pots' | 'lamps' | 'daylight' | 'curtain' | 'stool' | 'teaTable' | 'scene'
 >): GardenPreview {
   const visiblePots: GardenPreview['pots'] = {
     left: null,
@@ -52,6 +54,7 @@ export function makeGardenPreview({
     lamps: [...lamps],
     curtain: curtain === 'installed' ? curtainStyle : null,
     stool: stool === 'installed',
+    teaTable: teaTable === 'installed',
     daylight: {
       enabled: daylight.enabled,
       dayMinutes: daylight.dayMinutes,

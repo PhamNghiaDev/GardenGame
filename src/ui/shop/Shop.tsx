@@ -23,6 +23,7 @@ import {
   HANGING_POT_PRICE,
   HANGING_IDS,
   type LampHook,
+  type FloorDecoration,
 } from '../../game/config/economy'
 
 function ProductCard({
@@ -76,8 +77,11 @@ interface ShopProps {
   onChooseScene: (scene: SceneId) => void
   onBuyLamp: (hook: LampHook) => void
   onBuyCurtain: () => void
-  onBuyStool: () => void
-  onSetStoolPlaced: (placed: boolean) => void
+  onBuyFloorDecoration: (decoration: FloorDecoration) => void
+  onSetFloorDecorationPlaced: (
+    decoration: FloorDecoration,
+    placed: boolean,
+  ) => void
   onInstallCurtain: (installed: boolean) => void
   onBuyPot: () => void
   onClose: () => void
@@ -94,8 +98,8 @@ export function Shop({
   onBuyPot,
   onBuyLamp,
   onBuyCurtain,
-  onBuyStool,
-  onSetStoolPlaced,
+  onBuyFloorDecoration,
+  onSetFloorDecorationPlaced,
   onInstallCurtain,
   onBuy,
   onUnlock,
@@ -193,8 +197,8 @@ export function Shop({
             now={now}
             onBuyLamp={onBuyLamp}
             onBuyCurtain={onBuyCurtain}
-            onBuyStool={onBuyStool}
-            onSetStoolPlaced={onSetStoolPlaced}
+            onBuyFloorDecoration={onBuyFloorDecoration}
+            onSetFloorDecorationPlaced={onSetFloorDecorationPlaced}
             onInstallCurtain={onInstallCurtain}
           />
         ) : tab === 'buy' && category === 'pot' ? (

@@ -59,6 +59,7 @@ export function startGardenPreviewSync() {
       save.lamps !== previous.save.lamps ||
       save.curtain !== previous.save.curtain ||
       save.stool !== previous.save.stool ||
+      save.teaTable !== previous.save.teaTable ||
       save.scene !== previous.save.scene ||
       save.daylight !== previous.save.daylight
     )

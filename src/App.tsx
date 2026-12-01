@@ -42,9 +42,21 @@ function resultMessage(
   if (result.kind === 'bought-curtain') return t('Đã mua và lắp rèm.')
   if (result.kind === 'installed-curtain') return t('Đã lắp rèm.')
   if (result.kind === 'stored-curtain') return t('Đã tháo và cất rèm.')
-  if (result.kind === 'bought-stool') return t('Đã mua và đặt ghế.')
-  if (result.kind === 'placed-stool') return t('Đã đặt ghế.')
-  if (result.kind === 'stored-stool') return t('Đã cất ghế.')
+  if ('decoration' in result) {
+    const stool = result.decoration === 'stool'
+    const messages = {
+      'bought-floor-decor': stool ? 'Đã mua và đặt ghế.' : 'Đã mua và đặt bàn.',
+      'placed-floor-decor': stool ? 'Đã đặt ghế.' : 'Đã đặt bàn.',
+      'stored-floor-decor': stool ? 'Đã cất ghế.' : 'Đã cất bàn.',
+      'floor-decor-owned': stool
+        ? 'Bạn đã sở hữu ghế này.'
+        : 'Bạn đã sở hữu bàn này.',
+      'floor-decor-not-owned': stool
+        ? 'Bạn chưa sở hữu ghế này.'
+        : 'Bạn chưa sở hữu bàn này.',
+    } as const
+    return t(messages[result.kind])
+  }
   if ('scene' in result)
     return t('Đã chọn cảnh {0}.', t(SCENES[result.scene].name))
   if ('save' in result) {
@@ -67,8 +79,6 @@ function resultMessage(
     'plant-unlocked': t('Loài cây này đã mở khóa.'),
     'curtain-owned': t('Bạn đã sở hữu rèm này.'),
     'curtain-not-owned': t('Bạn chưa sở hữu rèm này.'),
-    'stool-owned': t('Bạn đã sở hữu ghế này.'),
-    'stool-not-owned': t('Bạn chưa sở hữu ghế này.'),
     'pot-locked': t('Chậu treo chưa mở.'),
     locked: t('Loài cây này đang khóa.'),
     'wrong-pot': t('Dây leo cần được gieo ở chậu treo.'),
@@ -304,6 +314,7 @@ export function App() {
         garden={{
           scene: save.scene,
           stool: save.stool === 'installed',
+          teaTable: save.teaTable === 'installed',
           pots: save.pots,
           lamps: save.lamps,
           daylight: save.daylight,
@@ -387,12 +398,16 @@ export function App() {
                 const result = useGameStore.getState().buyLamp(hook)
                 if (result.kind !== 'confirm-uproot') report(result)
               }}
-              onBuyStool={() => {
-                const result = useGameStore.getState().buyStool()
+              onBuyFloorDecoration={(decoration) => {
+                const result = useGameStore
+                  .getState()
+                  .buyFloorDecoration(decoration)
                 if (result.kind !== 'confirm-uproot') report(result)
               }}
-              onSetStoolPlaced={(placed) => {
-                const result = useGameStore.getState().setStoolPlaced(placed)
+              onSetFloorDecorationPlaced={(decoration, placed) => {
+                const result = useGameStore
+                  .getState()
+                  .setFloorDecorationPlaced(decoration, placed)
                 if (result.kind !== 'confirm-uproot') report(result)
               }}
               onBuyPot={() => {

@@ -55,6 +55,7 @@ export function SceneShop({
               pots: save.pots,
               scene: preview,
               stool: save.stool === 'installed',
+              teaTable: save.teaTable === 'installed',
               curtain: save.curtain === 'installed' ? curtainStyle : undefined,
             }}
           />

@@ -3,11 +3,13 @@ import { CoinIcon } from '../../art/GardenIcons'
 import { HangingLantern, hookX } from '../../art/HangingLantern'
 import { Lantern } from '../../art/Lantern'
 import { StoolArtwork } from '../../art/StoolArtwork'
+import { TeaTableArtwork } from '../../art/TeaTableArtwork'
 import {
   CURTAIN_PRICE,
   LAMP_HOOKS,
   LAMP_PRICE,
-  STOOL_PRICE,
+  FLOOR_DECOR_PRICES,
+  type FloorDecoration,
   type LampHook,
 } from '../../game/config/economy'
 import { curtainStyle } from '../../game/systems/gardenPreview'
@@ -23,17 +25,43 @@ const hookLabels = {
   right: 'Móc phải',
 } as const
 
+const floorDecorDetails = {
+  stool: {
+    name: 'Ghế đẩu gỗ',
+    location: 'Góc sàn bên phải',
+    previewLabel: 'Xem trước ghế cạnh chậu bên phải',
+    toggleLabel: 'Hiện ghế xem trước',
+    buyLabel: 'Mua và đặt ghế',
+    placeLabel: 'Đặt ghế',
+    storeLabel: 'Cất ghế',
+    viewBox: '865 980 1055 460',
+  },
+  teaTable: {
+    name: 'Bàn trà gỗ',
+    location: 'Góc sàn bên trái',
+    previewLabel: 'Xem trước bàn cạnh chậu bên trái',
+    toggleLabel: 'Hiện bàn xem trước',
+    buyLabel: 'Mua và đặt bàn',
+    placeLabel: 'Đặt bàn',
+    storeLabel: 'Cất bàn',
+    viewBox: '0 980 1055 460',
+  },
+} as const satisfies Record<FloorDecoration, Record<string, string>>
+
 interface DecorationsShopProps {
   save: Pick<
     GameSave,
-    'coins' | 'pots' | 'lamps' | 'curtain' | 'stool' | 'scene'
+    'coins' | 'pots' | 'lamps' | 'curtain' | 'stool' | 'teaTable' | 'scene'
   >
   now: number
   onBuyLamp: (hook: LampHook) => void
   onBuyCurtain: () => void
   onInstallCurtain: (installed: boolean) => void
-  onBuyStool: () => void
-  onSetStoolPlaced: (placed: boolean) => void
+  onBuyFloorDecoration: (decoration: FloorDecoration) => void
+  onSetFloorDecorationPlaced: (
+    decoration: FloorDecoration,
+    placed: boolean,
+  ) => void
 }
 
 export function DecorationsShop({
@@ -42,23 +70,29 @@ export function DecorationsShop({
   onBuyLamp,
   onBuyCurtain,
   onInstallCurtain,
-  onBuyStool,
-  onSetStoolPlaced,
+  onBuyFloorDecoration,
+  onSetFloorDecorationPlaced,
 }: DecorationsShopProps) {
   const t = useTranslation()
   const homeSceneArt = sceneArt[save.scene]
-  const [item, setItem] = useState<'curtain' | 'lamp' | 'stool'>('curtain')
+  const [item, setItem] = useState<'curtain' | 'lamp' | FloorDecoration>(
+    'curtain',
+  )
   const [hook, setHook] = useState<LampHook | null>(null)
   const [previewCurtain, setPreviewCurtain] = useState<boolean | null>(null)
-  const [previewStool, setPreviewStool] = useState<boolean | null>(null)
+  const [previewFloor, setPreviewFloor] = useState<
+    Partial<Record<FloorDecoration, boolean>>
+  >({})
   const isCurtain = item === 'curtain'
   const isLamp = item === 'lamp'
-  const isStool = item === 'stool'
-  const stoolPlaced = save.stool === 'installed'
-  const stoolOwned = save.stool !== 'not-owned'
-  const showStool = isStool
-    ? (previewStool ?? save.stool !== 'stored')
-    : stoolPlaced
+  const floorItem = item === 'stool' || item === 'teaTable' ? item : null
+  const floorDetails = floorItem && floorDecorDetails[floorItem]
+  const floorOwned = floorItem !== null && save[floorItem] !== 'not-owned'
+  const floorPlaced = floorItem !== null && save[floorItem] === 'installed'
+  const floorPrice = floorItem ? FLOOR_DECOR_PRICES[floorItem] : 0
+  const showFloor =
+    floorItem !== null &&
+    (previewFloor[floorItem] ?? save[floorItem] !== 'stored')
   const installed = save.curtain === 'installed'
   const owned = save.curtain !== 'not-owned'
   const showCurtain = isCurtain
@@ -93,34 +127,41 @@ export function DecorationsShop({
           </span>
           <span>{t('Đèn treo')}</span>
         </button>
-        <button
-          type="button"
-          aria-pressed={isStool}
-          onClick={() => setItem('stool')}
-        >
-          <span className="decoration-thumbnail" aria-hidden="true">
-            <StoolArtwork scene={save.scene} />
-          </span>
-          <span>{t('Ghế đẩu gỗ')}</span>
-        </button>
+        {(['stool', 'teaTable'] as const).map((id) => (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={item === id}
+            onClick={() => setItem(id)}
+          >
+            <span className="decoration-thumbnail" aria-hidden="true">
+              {id === 'stool' ? (
+                <StoolArtwork scene={save.scene} />
+              ) : (
+                <TeaTableArtwork />
+              )}
+            </span>
+            <span>{t(floorDecorDetails[id].name)}</span>
+          </button>
+        ))}
       </div>
 
       <figure className="decoration-preview">
         <svg
           viewBox={
-            isStool
-              ? '865 980 1055 460'
+            floorDetails
+              ? floorDetails.viewBox
               : isCurtain
                 ? '44 74 934 394'
                 : '0 36 1920 810'
           }
           role="img"
           aria-label={
-            isCurtain
-              ? t('Xem trước rèm ở cửa sổ trái')
-              : isLamp
-                ? t('Xem trước vị trí đèn trên ban công')
-                : t('Xem trước ghế cạnh chậu bên phải')
+            floorDetails
+              ? t(floorDetails.previewLabel)
+              : isCurtain
+                ? t('Xem trước rèm ở cửa sổ trái')
+                : t('Xem trước vị trí đèn trên ban công')
           }
         >
           <image
@@ -134,7 +175,12 @@ export function DecorationsShop({
             garden={{
               pots: save.pots,
               scene: save.scene,
-              stool: showStool,
+              stool:
+                floorItem === 'stool' ? showFloor : save.stool === 'installed',
+              teaTable:
+                floorItem === 'teaTable'
+                  ? showFloor
+                  : save.teaTable === 'installed',
               curtain: showCurtain ? curtainStyle : undefined,
             }}
             now={now}
@@ -176,16 +222,18 @@ export function DecorationsShop({
             </button>
           </figcaption>
         )}
-        {isStool && (
+        {floorItem && floorDetails && (
           <figcaption>
-            <span>{t('Góc sàn bên phải')}</span>
+            <span>{t(floorDetails.location)}</span>
             <button
               type="button"
               className="decoration-compare"
-              aria-pressed={showStool}
-              onClick={() => setPreviewStool(!showStool)}
+              aria-pressed={showFloor}
+              onClick={() =>
+                setPreviewFloor({ ...previewFloor, [floorItem]: !showFloor })
+              }
             >
-              {t('Hiện ghế xem trước')}
+              {t(floorDetails.toggleLabel)}
             </button>
           </figcaption>
         )}
@@ -233,39 +281,40 @@ export function DecorationsShop({
             </button>
           )}
         </div>
-      ) : isStool ? (
+      ) : floorItem && floorDetails ? (
         <div className="decoration-purchase">
           <div className="decoration-summary">
-            {stoolOwned && (
+            {floorOwned && (
               <span className="decoration-owned">
-                {stoolPlaced ? t('Đang đặt') : t('Đã cất')}
+                {floorPlaced ? t('Đang đặt') : t('Đã cất')}
               </span>
             )}
             <p>
-              {!stoolOwned && save.coins < STOOL_PRICE
-                ? t('Cần thêm {0} vàng', STOOL_PRICE - save.coins)
+              {!floorOwned && save.coins < floorPrice
+                ? t('Cần thêm {0} vàng', floorPrice - save.coins)
                 : t('Mua một lần, đặt hoặc cất miễn phí.')}
             </p>
           </div>
           <button
             type="button"
             className="trade-button"
-            disabled={!stoolOwned && save.coins < STOOL_PRICE}
+            disabled={!floorOwned && save.coins < floorPrice}
             onClick={() => {
-              if (stoolOwned) onSetStoolPlaced(!stoolPlaced)
-              else onBuyStool()
-              setPreviewStool(null)
+              if (floorOwned)
+                onSetFloorDecorationPlaced(floorItem, !floorPlaced)
+              else onBuyFloorDecoration(floorItem)
+              setPreviewFloor({ ...previewFloor, [floorItem]: undefined })
             }}
           >
-            {stoolOwned ? (
-              stoolPlaced ? (
-                t('Cất ghế')
+            {floorOwned ? (
+              floorPlaced ? (
+                t(floorDetails.storeLabel)
               ) : (
-                t('Đặt ghế')
+                t(floorDetails.placeLabel)
               )
             ) : (
               <>
-                {t('Mua và đặt ghế')} <CoinIcon /> {STOOL_PRICE}
+                {t(floorDetails.buyLabel)} <CoinIcon /> {floorPrice}
               </>
             )}
           </button>

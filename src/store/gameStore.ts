@@ -3,12 +3,13 @@ import { persist } from 'zustand/middleware'
 import { validVolume, type AudioChannel } from '../game/config/audio'
 import { validResolution, type Resolution } from '../game/config/display'
 import type { PlantId } from '../game/config/plants'
+import type { FloorDecoration } from '../game/config/economy'
 import type { SceneId } from '../game/config/scenes'
 import type { GameSave, PlantedPot, PotId, Tool } from '../game/types'
 import {
   buyCurtain,
-  buyStool,
-  setStoolPlaced,
+  buyFloorDecoration,
+  setFloorDecorationPlaced,
   chooseScene,
   buySeed,
   unlockPlant,
@@ -45,8 +46,11 @@ interface GameStore {
   setVolume: (channel: AudioChannel, volume: number) => void
   buyLamp: (hook: GameSave['lamps'][number]) => GardenResult
   buyCurtain: () => GardenResult
-  buyStool: () => GardenResult
-  setStoolPlaced: (placed: boolean) => GardenResult
+  buyFloorDecoration: (decoration: FloorDecoration) => GardenResult
+  setFloorDecorationPlaced: (
+    decoration: FloorDecoration,
+    placed: boolean,
+  ) => GardenResult
   chooseScene: (scene: SceneId) => GardenResult
   setCurtainInstalled: (installed: boolean) => GardenResult
   buyPot: () => GardenResult
@@ -138,13 +142,15 @@ export const useGameStore = create<GameStore>()(
           return commit(setCurtainInstalled(get().save, installed))
         },
         buyPot: () => commit(buyHangingPot(get().save)),
-        buyStool: () => {
+        buyFloorDecoration: (decoration) => {
           syncGiftRevision()
-          return commit(buyStool(get().save))
+          return commit(buyFloorDecoration(get().save, decoration))
         },
-        setStoolPlaced: (placed) => {
+        setFloorDecorationPlaced: (decoration, placed) => {
           syncGiftRevision()
-          return commit(setStoolPlaced(get().save, placed))
+          return commit(
+            setFloorDecorationPlaced(get().save, decoration, placed),
+          )
         },
         chooseScene: (scene) => {
           syncGiftRevision()

@@ -2,9 +2,11 @@
 
 ## Đang làm
 
-- M9 đã có chọn cảnh ban công và món nội thất đầu tiên theo [roadmap](ROADMAP.md).
+- M9 đã có chọn cảnh ban công, ghế đẩu và bàn trà theo [roadmap](ROADMAP.md).
 
 ## Xong
+
+- M9 · Bàn trà gỗ có tách gốm giá 140 vàng, đặt cạnh chậu đầu tiên. Shop cho xem thử, mua một lần rồi cất hoặc đặt lại miễn phí. Save v13 giữ tiến độ và ghế đẩu khi nâng cấp từ v12. Đã kiểm tra Full, Compact 400 × 300, chậu trái với cây trưởng thành và hai phiên trên GardenGame Cloud. Khách thấy bàn xuất hiện hoặc biến mất khi chủ vườn đặt hoặc cất.
 
 - M9 · Ghế đẩu gỗ giá 100 vàng, đặt ở góc sàn bên phải và đổi màu đệm theo cảnh. Shop cho xem thử, mua một lần rồi cất hoặc đặt lại miễn phí. Save v12 nâng cấp v11 và giữ tiến độ. Đã kiểm tra Full, Compact 400 × 300 và thao tác trên chậu bên phải khi cả ba cây đã lớn. Migration đã chạy trên GardenGame Cloud. Hai phiên xác nhận khách thấy ghế hiện hoặc biến mất khi chủ vườn đặt hoặc cất.
 

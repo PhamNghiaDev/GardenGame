@@ -3,6 +3,7 @@ import { useId } from 'react'
 import { PlantArtwork } from '../../art/PlantArtwork'
 import { PotArtwork } from '../../art/PotArtwork'
 import { StoolArtwork } from '../../art/StoolArtwork'
+import { TeaTableArtwork } from '../../art/TeaTableArtwork'
 import deck from '../../art/assets/scene/balcony-deck.webp'
 import { POT_IDS, HANGING_IDS, isHanging } from '../../game/config/economy'
 import { getPlantStage } from '../../game/systems/growth'
@@ -65,11 +66,14 @@ export function Balcony({ garden, now, sceneWindow, visitCode }: BalconyProps) {
 }
 
 export function BalconyArtwork({
-  garden: { pots, curtain, stool, scene = 'original' },
+  garden: { pots, curtain, stool, teaTable, scene = 'original' },
   now,
   art,
 }: {
-  garden: Pick<GardenPreview, 'pots' | 'curtain' | 'stool' | 'scene'>
+  garden: Pick<
+    GardenPreview,
+    'pots' | 'curtain' | 'stool' | 'teaTable' | 'scene'
+  >
   now: number
   art: typeof originalSceneArt
 }) {
@@ -102,6 +106,11 @@ export function BalconyArtwork({
       {stool && (
         <svg x={1647} y={1169} width={220} height={183}>
           <StoolArtwork scene={scene} />
+        </svg>
+      )}
+      {teaTable && (
+        <svg x={23} y={1102} width={174} height={237}>
+          <TeaTableArtwork />
         </svg>
       )}
       {POT_IDS.map((id) => {
