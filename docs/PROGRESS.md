@@ -2,11 +2,13 @@
 
 ## Đang làm
 
-- Sẵn sàng lên kế hoạch M6 theo [roadmap](ROADMAP.md). Cần chốt tên, thông số và asset của bốn loài đang khóa trước khi đưa chúng vào vòng chơi.
+- M6 còn phần mua quyền mở khóa vĩnh viễn và chốt giá cho bốn loài trong [roadmap](ROADMAP.md).
 
 ## Xong
 
 - Thêm Chuỗi ngọc, Dây trái tim, Hoa giấy và Dây chuông tím. Mỗi loài có bốn hình theo giai đoạn, mở hạt khi có chậu treo. Đã thử mua hạt và xem cây ở Full, Compact. Migration đã chạy trên GardenGame Cloud. Đã kiểm tra gửi, nhận quà và ghé vườn bằng hai người chơi thử cho cả bốn loài.
+
+- Oải hương, sen đá, dâu tây và dương xỉ có ảnh riêng cho ba giai đoạn lớn. Có thể xem các loài ở Shop → Hạt giống đang khóa.
 
 - Năm cảnh dùng năm cặp rèm và đèn treo riêng trong vườn và Shop. Đồ đã lắp dùng hình tương ứng với cảnh. Đã kiểm tra ban ngày, ban đêm, Full, Compact 400×300 và xem trước móc treo ở cả năm cảnh.
 

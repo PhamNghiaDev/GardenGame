@@ -449,3 +449,13 @@
 .market-empty p {
   margin: 0.35rem 0 0.85rem;
 }
+.market-locked li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.market-locked li img {
+  width: 3rem;
+  height: 3rem;
+  object-fit: contain;
+}

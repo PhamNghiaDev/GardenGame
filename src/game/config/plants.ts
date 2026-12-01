@@ -35,7 +35,7 @@ export const PLANTS = {
   bougainvillea: { ...vineDefaults, name: 'Hoa giấy' },
   'purple-bell-vine': { ...vineDefaults, name: 'Dây chuông tím' },
   'plant-2': {
-    name: 'Loài cây 2 (tạm)',
+    name: 'Oải hương',
     seedPrice: 30,
     sellPrice: 90,
     sproutAfterMs: 30_000,
@@ -43,7 +43,7 @@ export const PLANTS = {
     unlockPrice: 150,
   },
   'plant-3': {
-    name: 'Loài cây 3 (tạm)',
+    name: 'Sen đá',
     seedPrice: 45,
     sellPrice: 135,
     sproutAfterMs: 45_000,
@@ -51,7 +51,7 @@ export const PLANTS = {
     unlockPrice: 300,
   },
   'plant-4': {
-    name: 'Loài cây 4 (tạm)',
+    name: 'Dâu tây',
     seedPrice: 60,
     sellPrice: 180,
     sproutAfterMs: 60_000,
@@ -59,7 +59,7 @@ export const PLANTS = {
     unlockPrice: 500,
   },
   'plant-5': {
-    name: 'Loài cây 5 (tạm)',
+    name: 'Dương xỉ',
     seedPrice: 80,
     sellPrice: 240,
     sproutAfterMs: 75_000,

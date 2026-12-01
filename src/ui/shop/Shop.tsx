@@ -12,6 +12,7 @@ import { GardenDialog } from '../GardenDialog'
 
 import rosiePlant from '../../art/assets/rosie/stage-3.png'
 import { PlantArtwork } from '../../art/PlantArtwork'
+import { PlantIcon } from '../../art/PlantIcon'
 import { isSeedUnlocked } from '../../game/systems/garden'
 import { homeSceneArt } from '../scene/sceneArt'
 import { potSoilLevel } from '../scene/layout'
@@ -64,7 +65,7 @@ function PlantDisplay({ id }: { id: PlantId }) {
         <PlantArtwork plantId={id} stage="mature" x={0} y={0} scale={1} />
       </svg>
     )
-  return null
+  return <PlantIcon id={id} />
 }
 
 interface ShopProps {
@@ -272,7 +273,10 @@ export function Shop({
                 </summary>
                 <ul>
                   {locked.map((id) => (
-                    <li key={id}>{t(PLANTS[id].name)}</li>
+                    <li key={id}>
+                      <PlantIcon id={id} />
+                      {t(PLANTS[id].name)}
+                    </li>
                   ))}
                 </ul>
               </details>

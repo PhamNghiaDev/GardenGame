@@ -20,21 +20,21 @@ Tưới cây đang lớn tăng tốc 30% trong 30 giây như prototype. Tưới 
 
 ## Cây trồng
 
-Trầu bà lá tim mở bán khi có chậu treo, giá hạt 30 vàng, bán cây 90 vàng. Chỉ gieo loài này ở chậu treo. Cây nhú mầm khi gieo, ra lá ở giây 30, thành bụi ở giây 60 và rũ qua miệng chậu ở giây 90 trước khi tính tăng tốc tưới. Giai đoạn cuối chờ người chơi thu hoạch.
-
 Chuỗi ngọc, Dây trái tim, Hoa giấy và Dây chuông tím dùng cùng điều kiện chậu treo, giá và bốn mốc lớn với Trầu bà. Các loài có thể kết hợp để đạt điều kiện tiếng chim.
+
+Trầu bà lá tim mở bán khi có chậu treo, giá hạt 30 vàng, bán cây 90 vàng. Chỉ gieo loài này ở chậu treo. Cây nhú mầm khi gieo, ra lá ở giây 30, thành bụi ở giây 60 và rũ qua miệng chậu ở giây 90 trước khi tính tăng tốc tưới. Giai đoạn cuối chờ người chơi thu hoạch.
 
 Cúc Rosie mở khóa sẵn. Shop vẫn hiển thị bốn loài bị khóa và giá mở khóa. Khi đã mở, loài cây tiếp tục được mở khi tải lại save.
 
-Các giá dưới đây tính bằng vàng. Thời gian tính từ khi gieo ở mốc 0, chưa áp dụng hiệu ứng tưới. Bản React dùng số liệu prototype cho Rosie. Các thông số cho bốn loài khóa là số tạm. Tên bốn loài khóa cũng là placeholder. [Config cây](../src/game/config/plants.ts)
+Các giá dưới đây tính bằng vàng. Thời gian tính từ khi gieo ở mốc 0, chưa áp dụng hiệu ứng tưới. Bản React dùng số liệu prototype cho Rosie. Các thông số cho bốn loài khóa là số tạm. [Config cây](../src/game/config/plants.ts)
 
 | Loài             | Lúc bắt đầu | Giá hạt | Giá bán | Mầm (giây) | Trưởng thành (giây) | Giá mở khóa |
 | ---------------- | ----------- | ------: | ------: | ---------: | ------------------: | ----------: |
 | Cúc Rosie        | Mở          |      20 |      60 |         20 |                  45 |           0 |
-| Loài cây 2 (tạm) | Khóa        |      30 |      90 |         30 |                  60 |         150 |
-| Loài cây 3 (tạm) | Khóa        |      45 |     135 |         45 |                  90 |         300 |
-| Loài cây 4 (tạm) | Khóa        |      60 |     180 |         60 |                 120 |         500 |
-| Loài cây 5 (tạm) | Khóa        |      80 |     240 |         75 |                 150 |         800 |
+| Oải hương        | Khóa        |      30 |      90 |         30 |                  60 |         150 |
+| Sen đá           | Khóa        |      45 |     135 |         45 |                  90 |         300 |
+| Dâu tây          | Khóa        |      60 |     180 |         60 |                 120 |         500 |
+| Dương xỉ         | Khóa        |      80 |     240 |         75 |                 150 |         800 |
 
 Các mốc Rosie lấy từ prototype. Vàng ban đầu cũng lấy giá trị tạm của prototype. [Config kinh tế](../src/game/config/economy.ts)
 
