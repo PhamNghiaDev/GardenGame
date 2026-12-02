@@ -111,6 +111,8 @@ export function FriendGardenView({
         {garden ? (
           <Balcony
             garden={garden}
+            bench={garden.bench}
+            largePot={garden.largePot}
             visitCode={friend.code}
             now={now}
             sceneWindow={sceneWindow}

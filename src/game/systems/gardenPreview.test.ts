@@ -35,6 +35,8 @@ describe('garden previews', () => {
     curtain: 'not-owned',
     stool: 'not-owned',
     teaTable: 'not-owned',
+    bench: 'not-owned',
+    largePot: false,
     yarnBall: 'not-owned',
     catBond: 0,
   } as const
@@ -59,6 +61,8 @@ describe('garden previews', () => {
       curtain: null,
       stool: false,
       teaTable: false,
+      bench: false,
+      largePot: false,
     })
     expect(preview.pots.hangingLeft).toBeUndefined()
     expect(preview.pots).not.toBe(garden.pots)
@@ -74,19 +78,54 @@ describe('garden previews', () => {
     expect(getPlantStage(preview.pots.left, 80_000)).toBe('mature')
   })
 
-  it('keeps the preview compatible with the deployed plant list when dwarf orange is planted', () => {
+  it('shares placed furniture, special pots and both plants with their growth checkpoints', () => {
     const preview = makeGardenPreview({
       ...garden,
       lamps: [...garden.lamps],
+      bench: 'installed',
+      largePot: true,
       pots: {
         ...garden.pots,
-        center: { plantId: 'dwarf-orange', plantedAt: 1000 },
-        hydroponic: { plantId: 'lettuce', plantedAt: 1000 },
+        left: null,
+        center: {
+          plantId: 'dwarf-orange',
+          plantedAt: 1000,
+          growthCheckpoint: { at: 80_000, elapsedMs: 80_000 },
+        },
+        hydroponic: {
+          plantId: 'lettuce',
+          plantedAt: 1000,
+          growthCheckpoint: { at: 80_000, elapsedMs: 68_000 },
+        },
       },
     })
-    expect(preview.pots.center).toBeNull()
-    expect(preview.pots.hydroponic).toBeUndefined()
+    expect(preview).toMatchObject({
+      bench: true,
+      largePot: true,
+      pots: { left: null },
+    })
+    expect(preview.pots.center?.plantId).toBe('dwarf-orange')
+    expect(getPlantStage(preview.pots.center, 80_000)).toBe('leafy')
+    const lettuce = preview.pots.hydroponic
+    if (!lettuce) throw new Error('Expected lettuce in the shared view')
+    expect(lettuce.plantId).toBe('lettuce')
+    expect(getPlantStage(lettuce, 82_000)).toBe('mature')
+  })
+
+  it('distinguishes a stored bench, an empty owned tube and an unopened tube', () => {
+    const save = {
+      ...garden,
+      lamps: [...garden.lamps],
+      bench: 'stored' as const,
+    }
+    expect(makeGardenPreview(save).pots.hydroponic).toBeUndefined()
+    const preview = makeGardenPreview({
+      ...save,
+      pots: { ...save.pots, hydroponic: null },
+    })
+    expect(preview.bench).toBe(false)
     expect(preview.pots.left?.plantId).toBe('rosie')
+    expect(preview.pots.hydroponic).toBeNull()
   })
 
   it('shares only the installed curtain and removes it from the view when stored', () => {

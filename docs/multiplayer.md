@@ -20,6 +20,8 @@ Trong Full, mở **Hộp thư → Bạn bè** và chọn **Ghé chơi**. Compact
 
 Sau khi người chơi đã mở Hộp thư lần đầu, game đồng bộ cảnh ban công đang dùng cùng cây và mốc lớn trong chậu, đèn đang treo, rèm đang lắp và chu kỳ ngày đêm. Mỗi lần ghé chỉ đọc bản xem mới nhất của người bạn, kể cả khi họ đã đóng game. Cây tiếp tục hiển thị theo mốc thời gian. Tiến độ chính, vàng, túi đồ, danh sách cảnh đã mua, quyền sở hữu rèm và tùy chọn âm thanh lưu trong trình duyệt. Bản xem chỉ khả dụng khi quan hệ bạn bè còn hiệu lực.
 
+Bản xem hiện tại có thêm băng ghế thay chậu trái, chậu lớn và cam lùn ở giữa, ống thủy canh và xà lách. Cất băng ghế sẽ hiện lại chậu trái. Sau khi thu hoạch, ống đã mua vẫn xuất hiện dưới dạng ống trống. RPC `visit_friend_garden_v2` trả bố cục này cho bản web mới. Bản web cũ tiếp tục gọi `visit_friend_garden` để nhận các loại cây và vật trang trí mà nó có thể hiển thị. Danh mục tặng cây giữ nguyên.
+
 ## Chạy cục bộ trên Windows
 
 1. Mở Docker Desktop. Trong thư mục dự án, chạy `npx.cmd --yes supabase@3.4.0 start`. CLI đọc [cấu hình local](../supabase/config.toml) và áp dụng các [migration](../supabase/migrations/).

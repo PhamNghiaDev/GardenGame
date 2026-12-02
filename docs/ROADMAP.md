@@ -40,3 +40,5 @@ Mèo đã có thể đi lại, đổi tư thế, được xoa đầu và cho ăn
 | --- | --- | --- |
 | Chậu lớn và cây cam lùn | Đã có | Xem thử, mua chậu, gieo cam, tải lại và dùng xẻng thu quả. Kiểm tra hình cam ra quả ở Full và Compact. |
 | Ống thủy canh và xà lách | Đã có | Xem thử, mua và gieo rau vào ống gắn trên lan can. Tải lại, kiểm tra Full và Compact, thu hoạch bằng xẻng và bán trong Shop. |
+
+Ghé vườn bạn ở Full và Compact hiển thị băng ghế hoặc chậu trái, chậu lớn và cam lùn, ống thủy canh và xà lách. Tặng cam lùn và xà lách là bước tiếp theo.

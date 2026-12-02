@@ -1,5 +1,4 @@
-import { SHARED_POT_IDS } from '../config/economy'
-import { isHomeOnlyPlant } from '../config/plants'
+import { POT_IDS } from '../config/economy'
 import type { GameSave } from '../types'
 import type { SceneId } from '../config/scenes'
 
@@ -9,6 +8,8 @@ export type GardenPreview = Pick<GameSave, 'pots' | 'lamps' | 'daylight'> & {
   curtain?: typeof curtainStyle | null
   stool?: boolean
   teaTable?: boolean
+  bench?: boolean
+  largePot?: boolean
   scene?: SceneId
 }
 
@@ -19,20 +20,30 @@ export function makeGardenPreview({
   curtain,
   stool,
   teaTable,
+  bench,
+  largePot,
   scene,
 }: Pick<
   GameSave,
-  'pots' | 'lamps' | 'daylight' | 'curtain' | 'stool' | 'teaTable' | 'scene'
+  | 'pots'
+  | 'lamps'
+  | 'daylight'
+  | 'curtain'
+  | 'stool'
+  | 'teaTable'
+  | 'bench'
+  | 'largePot'
+  | 'scene'
 >): GardenPreview {
   const visiblePots: GardenPreview['pots'] = {
     left: null,
     center: null,
     right: null,
   }
-  for (const id of SHARED_POT_IDS) {
+  for (const id of POT_IDS) {
     const pot = pots[id]
     if (pot === undefined) continue
-    if (pot === null || isHomeOnlyPlant(pot.plantId)) {
+    if (pot === null) {
       visiblePots[id] = null
       continue
     }
@@ -56,6 +67,8 @@ export function makeGardenPreview({
     curtain: curtain === 'installed' ? curtainStyle : null,
     stool: stool === 'installed',
     teaTable: teaTable === 'installed',
+    bench: bench === 'installed',
+    largePot,
     daylight: {
       enabled: daylight.enabled,
       dayMinutes: daylight.dayMinutes,

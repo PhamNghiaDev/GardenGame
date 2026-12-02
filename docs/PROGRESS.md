@@ -6,6 +6,8 @@
 
 ## Xong
 
+- Ghé vườn · Đồng bộ băng ghế/chậu trái, chậu lớn/cam lùn và ống thủy canh/xà lách. Migration `20261202000001` đã áp dụng lên GardenGame Cloud. Hai người chơi thử xác nhận vườn hiển thị đúng trong Full và Compact 400 × 300, cất ghế hiện lại chậu trái khi khách đang ghé, thu hoạch rau để lại ống trống và tiến độ khách giữ nguyên. Bản web cũ tiếp tục đọc được bố cục cũ. `pnpm check` qua 141 test, kiểm tra PostgreSQL qua 84 test và build thành công.
+
 - Phase Dynamic Tier 2 · Mèo lấy đà, nhảy lên băng ghế đệm kem, cuộn tròn ngủ rồi nhảy xuống. Có cả hai ghế thì luân phiên các lượt ngủ trên ghế đẩu và băng ghế, xen kẽ lượt trên sàn. Đã thử chuyển Full, Compact 400 × 300 và cửa sổ nổi khi đang ngủ, cất băng ghế giữa lượt và kiểm tra chuyển động giảm. `pnpm check` qua 140 test, build thành công.
 
 - Phase Dynamic Tier 1 · Băng ghế gỗ đệm kem 180 vàng, xem thử cạnh bàn trà trong Shop. Đặt khi chậu trái trống, mua để cất khi chậu đang có cây hoặc chờ nhận quà. Cất ghế trả lại chậu trái, đặt lại miễn phí. Đã thử nâng save v17 lên v18, giữ cây, tải lại khi ghế đang đặt và đã cất, rồi gieo lại ở chậu trái. Đã kiểm tra Full, Compact 400 × 300 và cửa sổ nổi. `pnpm check` qua 137 test, build thành công.

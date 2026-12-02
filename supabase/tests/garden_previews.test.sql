@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(32);
+select plan(49);
 
 insert into auth.users (id) values
   ('71000000-0000-4000-8000-000000000001'),
@@ -19,10 +19,18 @@ do $$ begin perform set_config('test.preview',
   '{"pots":{"left":{"plantId":"rosie","plantedAt":1000},"center":null,"right":null,"hanging":null},"lamps":["right"],"daylight":{"enabled":false,"dayMinutes":15,"nightMinutes":10}}', true);
 end $$;
 
+do $$ begin perform set_config('test.special_preview',
+  '{"bench":true,"largePot":true,"pots":{"left":null,"center":{"plantId":"dwarf-orange","plantedAt":1000,"growthCheckpoint":{"at":81000,"elapsedMs":80000}},"right":null,"hydroponic":{"plantId":"lettuce","plantedAt":2000}},"lamps":[],"daylight":{"enabled":false,"dayMinutes":15,"nightMinutes":10}}', true);
+end $$;
+
 set local role anon;
 select throws_ok(
   $$select public.visit_friend_garden('72000000-0000-4000-8000-000000000001')$$,
   '42501', null, 'a visit requires authentication'
+);
+select throws_ok(
+  $$select public.visit_friend_garden_v2('72000000-0000-4000-8000-000000000001')$$,
+  '42501', null, 'the current visit also requires authentication'
 );
 reset role;
 set local role authenticated;
@@ -135,8 +143,89 @@ do $$ begin
   perform set_config('request.jwt.claim.sub', '71000000-0000-4000-8000-000000000002', true);
 end $$;
 select is(public.visit_friend_garden('72000000-0000-4000-8000-000000000001')->'garden'->'teaTable', 'false'::jsonb, 'storing the tea table hides it from friends');
+
+do $$ begin perform set_config('request.jwt.claim.sub', '71000000-0000-4000-8000-000000000001', true); end $$;
+select throws_ok(
+  $$select public.publish_garden_preview(jsonb_set(current_setting('test.special_preview')::jsonb, '{bench}', '"installed"'))$$,
+  '22023', 'invalid_garden_preview', 'the bench exposes only its placement flag'
+);
+select throws_ok(
+  $$select public.publish_garden_preview(current_setting('test.special_preview')::jsonb - 'bench')$$,
+  '22023', 'invalid_garden_preview', 'a current layout must specify both flags'
+);
+select throws_ok(
+  $$select public.publish_garden_preview(jsonb_set(current_setting('test.special_preview')::jsonb, '{pots,left}', '{"plantId":"rosie","plantedAt":1000}'))$$,
+  '22023', 'invalid_garden_preview', 'a placed bench requires an empty left pot'
+);
+select throws_ok(
+  $$select public.publish_garden_preview(jsonb_set(current_setting('test.special_preview')::jsonb, '{largePot}', 'false'))$$,
+  '22023', 'invalid_garden_preview', 'dwarf orange requires a large pot'
+);
+select throws_ok(
+  $$select public.publish_garden_preview(jsonb_set(current_setting('test.special_preview')::jsonb, '{pots,right}', '{"plantId":"dwarf-orange","plantedAt":1000}'))$$,
+  '22023', 'invalid_garden_preview', 'dwarf orange can only be shared in the middle pot'
+);
+select throws_ok(
+  $$select public.publish_garden_preview(jsonb_set(current_setting('test.special_preview')::jsonb, '{pots,right}', '{"plantId":"lettuce","plantedAt":1000}'))$$,
+  '22023', 'invalid_garden_preview', 'lettuce must be in the hydroponic tube'
+);
+select throws_ok(
+  $$select public.publish_garden_preview(jsonb_set(current_setting('test.special_preview')::jsonb, '{pots,hydroponic,plantId}', '"rosie"'))$$,
+  '22023', 'invalid_garden_preview', 'ordinary plants cannot occupy the tube'
+);
+select ok(public.publish_garden_preview(current_setting('test.special_preview')::jsonb), 'owner can publish the special garden');
+
+do $$ begin perform set_config('request.jwt.claim.sub', '71000000-0000-4000-8000-000000000003', true); end $$;
+select is(public.visit_friend_garden_v2('72000000-0000-4000-8000-000000000001')->>'status', 'unavailable', 'outsiders cannot visit with the current RPC');
+select is(public.visit_friend_garden_v2('72000000-0000-4000-8000-000000000002')->>'status', 'unavailable', 'pending invitations cannot visit with the current RPC');
+
+do $$ begin perform set_config('request.jwt.claim.sub', '71000000-0000-4000-8000-000000000002', true); end $$;
+select is(
+  public.visit_friend_garden_v2('72000000-0000-4000-8000-000000000001')->'garden'->'pots',
+  current_setting('test.special_preview')::jsonb->'pots',
+  'accepted friend sees both plants and their timestamps'
+);
+select is(
+  (public.visit_friend_garden('72000000-0000-4000-8000-000000000001')->'garden') - array['scene','stool','curtain','teaTable'],
+  '{"pots":{"left":null,"center":null,"right":null},"lamps":[],"daylight":{"enabled":false,"dayMinutes":15,"nightMinutes":10}}'::jsonb,
+  'older visitors receive only plants and layout features their renderer supports'
+);
+
+do $$ begin
+  perform set_config('request.jwt.claim.sub', '71000000-0000-4000-8000-000000000001', true);
+  perform public.publish_garden_preview(current_setting('test.preview')::jsonb);
+  perform set_config('request.jwt.claim.sub', '71000000-0000-4000-8000-000000000002', true);
+end $$;
+select ok(
+  public.visit_friend_garden_v2('72000000-0000-4000-8000-000000000001')->'garden' @>
+  (current_setting('test.special_preview')::jsonb - array['lamps','daylight']),
+  'an older publisher preserves the special layout even if it sends a left plant'
+);
+
+do $$ begin
+  perform set_config('request.jwt.claim.sub', '71000000-0000-4000-8000-000000000001', true);
+  perform public.publish_garden_preview(
+    jsonb_set(current_setting('test.preview')::jsonb, '{pots,hydroponic}', 'null') || '{"bench":false,"largePot":true}'::jsonb
+  );
+  perform set_config('request.jwt.claim.sub', '71000000-0000-4000-8000-000000000002', true);
+end $$;
+select ok(
+  public.visit_friend_garden_v2('72000000-0000-4000-8000-000000000001')->'garden'
+    @> '{"bench":false,"largePot":true,"pots":{"left":{"plantId":"rosie"},"hydroponic":null,"center":null}}'::jsonb,
+  'storing the bench restores the left pot and harvest leaves an empty tube'
+);
+do $$ begin
+  perform set_config('request.jwt.claim.sub', '71000000-0000-4000-8000-000000000001', true);
+  perform public.publish_garden_preview(current_setting('test.preview')::jsonb || '{"bench":false,"largePot":false}'::jsonb);
+  perform set_config('request.jwt.claim.sub', '71000000-0000-4000-8000-000000000002', true);
+end $$;
+select is(
+  public.visit_friend_garden_v2('72000000-0000-4000-8000-000000000001')->'garden'#>'{pots,hydroponic}',
+  null::jsonb, 'a new garden can erase a previously installed tube'
+);
 do $$ begin perform public.remove_garden_friend('72000000-0000-4000-8000-000000000001'); end $$;
 select is(public.visit_friend_garden('72000000-0000-4000-8000-000000000001')->>'status', 'unavailable', 'unfriending revokes future reads');
+select is(public.visit_friend_garden_v2('72000000-0000-4000-8000-000000000001')->>'status', 'unavailable', 'unfriending revokes the current visit');
 
 select * from finish();
 rollback;

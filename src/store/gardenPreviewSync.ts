@@ -60,6 +60,8 @@ export function startGardenPreviewSync() {
       save.curtain !== previous.save.curtain ||
       save.stool !== previous.save.stool ||
       save.teaTable !== previous.save.teaTable ||
+      save.bench !== previous.save.bench ||
+      save.largePot !== previous.save.largePot ||
       save.scene !== previous.save.scene ||
       save.daylight !== previous.save.daylight
     )

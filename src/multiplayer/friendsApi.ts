@@ -96,7 +96,7 @@ export async function publishGardenPreview(garden: GardenPreview) {
 export function readFriendGarden(friendshipId: string, signal: AbortSignal) {
   return getClient().then(async (client) => {
     const { data, error } = await client
-      .rpc('visit_friend_garden', { friendship_id: friendshipId })
+      .rpc('visit_friend_garden_v2', { friendship_id: friendshipId })
       .abortSignal(signal)
     if (error) throw error
     return data as FriendGarden

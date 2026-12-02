@@ -90,9 +90,9 @@ Bình minh và ban ngày, từ ba cây trưởng thành trở lên có một lư
 
 **Độ thân thiết.** Xoa đầu cộng 2 điểm, cho ăn cộng 3 điểm và mỗi lượt mèo đẩy cuộn len lăn cộng 4 điểm. Bấm vào mèo để xem điểm, mốc hiện tại và mục tiêu tiếp theo. Các mốc là Làm quen (0), Quen mặt (20), Thân thiết (50) và Bạn thân (100). Điểm được lưu cùng vườn và giữ nguyên theo thời gian.
 
-**Phase Dynamic Tier 3 · Chậu lớn và cam lùn.** Shop → Mua → Kiểu chậu cho xem thử cam đã ra quả ở chậu giữa. Mua chậu lớn một lần với giá 100 vàng sẽ giữ cây đang trồng ở vị trí đó và mở bán hạt cam lùn giá 30 vàng. Chậu lớn vẫn dùng được cho các cây đặt sàn khác. Cam lùn chỉ gieo trong chậu lớn. Cây đi qua bốn giai đoạn theo timestamp gồm hạt, mầm sau 30 giây, cây có hoa sau 80 giây và cây có quả sau 150 giây. Dùng xẻng để thu quả vào Túi đồ và bán mỗi quả với giá 90 vàng. Save v16 lưu quyền sở hữu và tiến độ cây. Full và Compact dùng chung hình chậu và cây. Cam lùn thuộc vườn nhà trong lượt này. Phần ghé vườn và tặng cam cần cập nhật danh mục cây trên Supabase.
+**Phase Dynamic Tier 3 · Chậu lớn và cam lùn.** Shop → Mua → Kiểu chậu cho xem thử cam đã ra quả ở chậu giữa. Mua chậu lớn một lần với giá 100 vàng sẽ giữ cây đang trồng ở vị trí đó và mở bán hạt cam lùn giá 30 vàng. Chậu lớn vẫn dùng được cho các cây đặt sàn khác. Cam lùn chỉ gieo trong chậu lớn. Cây đi qua bốn giai đoạn theo timestamp gồm hạt, mầm sau 30 giây, cây có hoa sau 80 giây và cây có quả sau 150 giây. Dùng xẻng để thu quả vào Túi đồ và bán mỗi quả với giá 90 vàng. Save v16 lưu quyền sở hữu và tiến độ cây. Full và Compact dùng chung hình chậu và cây.
 
-**Phase Dynamic Tier 3 · Ống thủy canh và xà lách.** Shop → Mua → Kiểu chậu cho xem thử xà lách đã lớn trong ống gắn trên lan can. Mua ống với giá 120 vàng sẽ mở thêm một vị trí riêng giữa chậu trái và chậu giữa, đồng thời mở bán hạt xà lách giá 25 vàng. Xà lách chỉ gieo trong ống. Rau nảy mầm sau 18 giây, lên lá sau 42 giây và thu hoạch được sau 70 giây. Dùng xẻng thu rau vào Túi đồ, bán được 75 vàng. Save v17 giữ ống và tiến độ rau. Full và Compact dùng chung hình ống và rau. Ống và xà lách hiện dùng trong vườn nhà.
+**Phase Dynamic Tier 3 · Ống thủy canh và xà lách.** Shop → Mua → Kiểu chậu cho xem thử xà lách đã lớn trong ống gắn trên lan can. Mua ống với giá 120 vàng sẽ mở thêm một vị trí riêng giữa chậu trái và chậu giữa, đồng thời mở bán hạt xà lách giá 25 vàng. Xà lách chỉ gieo trong ống. Rau nảy mầm sau 18 giây, lên lá sau 42 giây và thu hoạch được sau 70 giây. Dùng xẻng thu rau vào Túi đồ, bán được 75 vàng. Save v17 giữ ống và tiến độ rau. Full và Compact dùng chung hình ống và rau.
 
 ## Kiến trúc triển khai
 
@@ -102,7 +102,7 @@ Bình minh và ban ngày, từ ba cây trưởng thành trở lên có một lư
 
 **Phase 4 Tier 3** cho phép chọn một cây trưởng thành còn trong chậu để tặng từ tab Bạn bè. Gửi thành công giải phóng chậu của người gửi. Trong Thông báo, người nhận thu hoạch cây vào Túi đồ hoặc chọn chậu trống phù hợp để trồng lại ở giai đoạn trưởng thành. Trầu bà lá tim cần chậu treo đã mở.
 
-**Phase 4 Tier 4** cho phép ghé ban công của bạn bè đã chấp nhận từ tab Bạn bè ở Full hoặc nút Bạn bè trong Compact. Bản xem trên Supabase gồm cảnh ban công đang dùng, cây trong chậu, vị trí đèn, rèm đang lắp và chu kỳ ngày đêm. Người ghé xem cảnh và nghe nhạc game theo âm lượng của mình. Về nhà đưa người chơi về vườn riêng ở chế độ đang mở.
+**Phase 4 Tier 4** cho phép ghé ban công của bạn bè đã chấp nhận từ tab Bạn bè ở Full hoặc nút Bạn bè trong Compact. Bản xem trên Supabase gồm cảnh ban công đang dùng, cây trong chậu, vị trí đèn, rèm đang lắp và chu kỳ ngày đêm. Khách thấy băng ghế đệm kem hoặc chậu trái theo bố cục chủ vườn, chậu lớn với cam lùn và ống thủy canh với xà lách theo giai đoạn hiện tại. Thu hoạch rau để lại ống trống. Người ghé xem cảnh và nghe nhạc game theo âm lượng của mình. Về nhà đưa người chơi về vườn riêng ở chế độ đang mở.
 
 Bản web dùng Vite, TypeScript strict, React 19, Tailwind CSS 4 và scene SVG. Zustand lưu save có phiên bản vào localStorage. Adapter cửa sổ nổi dành cho Document PiP và wrapper âm thanh dùng Howler. Vitest, ESLint và Prettier dùng để kiểm tra và định dạng code.
 
