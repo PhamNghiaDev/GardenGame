@@ -18,6 +18,8 @@ Xẻng thu hoạch cây trưởng thành. Sau khi người chơi xác nhận nh�
 
 Tưới cây đang lớn tăng tốc 30% trong 30 giây như prototype. Tưới lại làm mới thời lượng. Cây tiếp tục lớn theo thời gian kể cả khi chưa tưới.
 
+Trong vườn mới, bấm chậu trống khi chưa có hạt sẽ hiện **Nhận hạt Cúc Rosie đầu tiên**. Người chơi nhận một hạt miễn phí rồi bấm chậu được làm sáng để gieo. Save v20 nhớ bước hướng dẫn qua lần tải lại. Bấm cây đang lớn hoặc tưới cây sẽ hiện ước tính thời gian nở hay trưởng thành trên thanh điều khiển, tính cùng phần tăng tốc còn lại. Khi gần tới giai đoạn cuối, game báo **Sắp nở rồi** hoặc **Sắp trưởng thành rồi**.
+
 ## Cây trồng
 
 Chuỗi ngọc, Dây trái tim, Hoa giấy và Dây chuông tím dùng cùng điều kiện chậu treo, giá và bốn mốc lớn với Trầu bà. Các loài có thể kết hợp để đạt điều kiện tiếng chim.
@@ -41,6 +43,8 @@ Các mốc Rosie lấy từ prototype. Vàng ban đầu cũng lấy giá trị t
 ## Giao diện
 
 Scene giữ khung 4:3 và vị trí ba chậu từ [ver2.2.html](prototype/ver2.2.html). [Asset scene](../src/art/assets/scene/) chứa ảnh gốc của nền, ban công và chậu. [Asset Rosie](../src/art/assets/rosie/) chứa ba giai đoạn lớn và ảnh hoa vàng dùng chung cho hạt giống và hoa thu hoạch.
+
+Rosie khi nở dùng bản vẽ viền mềm, tán gọn và có bóng nhẹ ở điểm gốc. Sprite dùng chung cho ban công Full, Compact và hình xem trong Shop.
 
 Full đặt thanh điều khiển phía trên và phía dưới khung tranh. Thanh trên có vàng, Túi đồ, Cài đặt, Thu gọn, tắt tiếng và Thoát. Thanh dưới có Cửa hàng, Bình tưới, Xẻng và dòng phản hồi thao tác. Nút dụng cụ đang chọn có dấu tích và viền đậm. Bấm lại hoặc nhấn Esc để cất dụng cụ. Trên máy tính, rê chuột vào chậu để xem trạng thái cây, hoặc thấy hình dụng cụ cạnh con trỏ khi đang cầm dụng cụ.
 

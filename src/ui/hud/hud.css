@@ -232,6 +232,20 @@
   text-align: center;
 }
 
+.hud-starter-action {
+  max-width: 100%;
+  padding: 0.52rem 0.9rem;
+  border: 2px solid var(--color-garden-shop-edge);
+  border-radius: 0.9rem;
+  background: var(--color-garden-shop);
+  color: var(--color-garden-ink);
+  cursor: pointer;
+}
+
+.hud-starter-action:is(:hover, :focus-visible) {
+  border-color: var(--color-garden-coin-edge);
+}
+
 @container (max-width: 580px) {
   .garden-actions {
     grid-template-columns: minmax(0, 1fr) auto;

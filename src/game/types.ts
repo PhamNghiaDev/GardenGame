@@ -52,6 +52,7 @@ export interface GameSave {
   seedCounts: PlantQuantities
   harvestCounts: PlantQuantities
   unlockedPlantIds: PlantId[]
+  starterStep: 'offer' | 'sow' | 'done'
   pots: Record<(typeof FLOOR_POT_IDS)[number], Pot> &
     Partial<Record<(typeof HANGING_IDS)[number] | typeof HYDROPONIC_SLOT, Pot>>
   lamps: LampHook[]

@@ -13,6 +13,7 @@ import {
   setFloorDecorationPlaced,
   chooseScene,
   buySeed,
+  claimStarterSeed,
   unlockPlant,
   buyLamp,
   buyHangingPot,
@@ -60,6 +61,7 @@ interface GameStore {
   buyPot: () => GardenResult
   buyLargePot: () => GardenResult
   buyHydroponicTube: () => GardenResult
+  claimStarterSeed: () => boolean
   buy: (id: PlantId) => GardenResult
   unlock: (id: PlantId) => GardenResult
   sell: (id: PlantId) => GardenResult
@@ -170,6 +172,14 @@ export const useGameStore = create<GameStore>()(
         chooseScene: (scene) => {
           syncGiftRevision()
           return commit(chooseScene(get().save, scene))
+        },
+        claimStarterSeed: () => {
+          syncGiftRevision()
+          const current = get().save
+          const save = claimStarterSeed(current)
+          if (save === current) return false
+          set({ save })
+          return true
         },
         buy: (id) => commit(buySeed(get().save, id)),
         unlock: (id) => {

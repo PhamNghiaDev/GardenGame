@@ -4,13 +4,16 @@ import { createPortal } from 'react-dom'
 import { playGardenEffect, startGardenMusic } from './audio/gardenAudio'
 import { openCompactWindow } from './platform/pip'
 import { WATER_BONUS_PERCENT } from './game/config/growth'
-import { harvestName, PLANTS } from './game/config/plants'
+import { harvestName, hasMatureFlowers, PLANTS } from './game/config/plants'
 import type { PlantId } from './game/config/plants'
 import {
+  canClaimStarterSeed,
   isPotBlockedByBench,
   seedsForPot,
+  starterSowSlot,
   type GardenResult,
 } from './game/systems/garden'
+import { getTimeUntilMature } from './game/systems/growth'
 import { SCENES } from './game/config/scenes'
 import { curtainStyle } from './game/systems/gardenPreview'
 import type { PlantedPot, PotId, Tool } from './game/types'
@@ -35,6 +38,16 @@ import { Shop } from './ui/shop/Shop'
 
 type SettledResult = Exclude<GardenResult, { kind: 'confirm-uproot' }>
 type Panel = 'shop' | 'inventory' | 'settings' | 'mailbox'
+
+function growthEstimate(pot: PlantedPot, now: number, t: Translate) {
+  const seconds = Math.ceil(getTimeUntilMature(pot, now) / 1_000)
+  const flowers = hasMatureFlowers(pot.plantId)
+  if (seconds <= 5)
+    return flowers ? t('Sắp nở rồi.') : t('Sắp trưởng thành rồi.')
+  return flowers
+    ? t('Còn khoảng {0} giây nữa hoa nở.', seconds)
+    : t('Còn khoảng {0} giây nữa cây trưởng thành.', seconds)
+}
 
 function resultMessage(
   result: SettledResult,
@@ -158,17 +171,22 @@ export function App() {
   const opening = useRef(false)
   const [tool, setTool] = useState<Tool | null>(null)
   const [seedPot, setSeedPot] = useState<PotId | null>(null)
+  const [starterPot, setStarterPot] = useState<PotId | null>(null)
   const [panel, setPanel] = useState<Panel | null>(null)
   const [visiting, setVisiting] = useState<FriendEntry | null>(null)
   const [pending, setPending] = useState<{ id: PotId; pot: PlantedPot } | null>(
     null,
   )
-  const [notice, setNotice] = useState<{ text: string } | null>(null)
+  const [notice, setNotice] = useState<{
+    text: string
+    durationMs?: number
+  } | null>(null)
   const [effect, setEffect] = useState<
     (PotEffect & { sequence: number }) | null
   >(null)
   const save = useGameStore((state) => state.save)
   const stoolInstalled = save.stool === 'installed'
+  const sowSlot = tool === null ? starterSowSlot(save, starterPot) : undefined
   useEffect(startGardenMusic, [])
   useEffect(startGardenPreviewSync, [])
   useEffect(() => {
@@ -189,6 +207,7 @@ export function App() {
     function handleKey(event: KeyboardEvent) {
       if (event.key === 'Escape') {
         setSeedPot(null)
+        setStarterPot(null)
         setTool(null)
         setPanel(null)
         setPending(null)
@@ -209,6 +228,7 @@ export function App() {
         ui.setCompact(!ui.isCompact)
       }
       setSeedPot(null)
+      setStarterPot(null)
       setTool(null)
       setPanel(null)
       setPending(null)
@@ -233,7 +253,10 @@ export function App() {
 
   useEffect(() => {
     if (!notice) return
-    const timeout = setTimeout(() => setNotice(null), 1_800)
+    const timeout = setTimeout(
+      () => setNotice(null),
+      notice.durationMs ?? 1_800,
+    )
     return () => clearTimeout(timeout)
   }, [notice])
 
@@ -279,6 +302,7 @@ export function App() {
 
   function openPanel(next: Panel) {
     setTool(null)
+    setStarterPot(null)
     setNotice(null)
     setPanel(next)
   }
@@ -302,6 +326,7 @@ export function App() {
     setPanel(null)
     setTool(null)
     setSeedPot(null)
+    setStarterPot(null)
     setPending(null)
     setEffect(null)
     const nextLanguage = useGameStore.getState().save.language
@@ -326,13 +351,37 @@ export function App() {
       return
     }
     setSeedPot(null)
-    const result = useGameStore.getState().interact(id, tool, Date.now(), seed)
+    const at = Date.now()
+    const result = useGameStore.getState().interact(id, tool, at, seed)
     if (result.kind === 'confirm-uproot') {
       setPending({ id, pot: result.pot })
       return
     }
 
+    const current = useGameStore.getState().save
+    if (result.kind === 'no-seeds' && !tool && canClaimStarterSeed(current)) {
+      setStarterPot(id)
+      setNotice(null)
+      return
+    }
+
+    if (result.kind === 'planted') setStarterPot(null)
     report(result)
+    const plant = current.pots[id]
+    if (plant && (result.kind === 'growing' || result.kind === 'watered')) {
+      const estimate = growthEstimate(plant, at, t)
+      setNotice({
+        text:
+          result.kind === 'watered'
+            ? t(
+                'Đã tưới · lớn nhanh hơn {0}%. {1}',
+                WATER_BONUS_PERCENT,
+                estimate,
+              )
+            : estimate,
+        durationMs: 3_200,
+      })
+    }
     if (
       'save' in result &&
       (result.kind === 'watered' || result.kind === 'harvested')
@@ -410,6 +459,7 @@ export function App() {
               now={now}
               seeds={save.seedCounts}
               tool={tool}
+              starterTarget={sowSlot}
               onPot={handlePot}
             />
             {effect && <PotFeedback key={effect.sequence} effect={effect} />}
@@ -428,10 +478,25 @@ export function App() {
           itemCount={seedCount + flowerCount}
           tool={tool}
           notice={
-            panel === null && pending === null ? (notice?.text ?? '') : ''
+            panel === null && pending === null
+              ? (notice?.text ??
+                (sowSlot ? t('Bấm chậu sáng để gieo Cúc Rosie.') : ''))
+              : ''
+          }
+          onClaimStarterSeed={
+            panel === null &&
+            tool === null &&
+            starterPot !== null &&
+            canClaimStarterSeed(save)
+              ? () => {
+                  if (useGameStore.getState().claimStarterSeed())
+                    setNotice(null)
+                }
+              : undefined
           }
           onTool={(next) => {
             setTool((current) => (current === next ? null : next))
+            setStarterPot(null)
             setNotice(null)
           }}
           onSettings={() => openPanel('settings')}

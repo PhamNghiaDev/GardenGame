@@ -24,7 +24,7 @@ import type { GameSave, PlantedPot, PlantQuantities, Pot } from '../game/types'
 
 export const LEGACY_SAVE_KEY = 'balcony-garden-v1'
 export const SAVE_KEY = 'balcony-garden-save'
-export const SAVE_VERSION = 19
+export const SAVE_VERSION = 20
 
 export function createInitialSave(): GameSave {
   return {
@@ -45,6 +45,7 @@ export function createInitialSave(): GameSave {
     seedCounts: {},
     harvestCounts: {},
     unlockedPlantIds: [STARTER_PLANT],
+    starterStep: 'offer',
     pots: { left: null, center: null, right: null },
     audio: { ...DEFAULT_AUDIO },
     audioMuted: false,
@@ -196,6 +197,9 @@ function isGameSave(value: unknown): value is GameSave {
     Array.isArray(value.unlockedPlantIds) &&
     value.unlockedPlantIds.every(isPlantId) &&
     value.unlockedPlantIds.includes(STARTER_PLANT) &&
+    (value.starterStep === 'offer' ||
+      value.starterStep === 'sow' ||
+      value.starterStep === 'done') &&
     typeof value.largePot === 'boolean' &&
     isRecord(pots) &&
     FLOOR_POT_IDS.every((potId) => isPot(pots[potId])) &&
@@ -261,6 +265,8 @@ export function migrateSave(saved: unknown, fromVersion: number): GameSave {
     fromVersion < SAVE_VERSION
   ) {
     const next = { ...saved }
+    if (fromVersion < 20 && next.starterStep === undefined)
+      next.starterStep = 'done'
     if (fromVersion < 18) Object.assign(next, { bench: 'not-owned' })
     if (
       fromVersion < 17 &&
@@ -289,7 +295,12 @@ export function migrateSave(saved: unknown, fromVersion: number): GameSave {
       const { left, center, right } = saved.pots
       Object.assign(next, { pots: { left, center, right } })
     }
-    return readGameSave(next)
+    const save = readGameSave(next)
+    return fromVersion < 20 &&
+      saved.starterStep === undefined &&
+      isScaffoldSave(save)
+      ? { ...save, starterStep: 'offer' }
+      : save
   }
   throw new Error(`Phiên bản save ${fromVersion} chưa được hỗ trợ.`)
 }
@@ -336,7 +347,7 @@ export function migrateLegacySave(
   if (!isPlantQuantities(seedCounts) || !isPlantQuantities(harvestCounts))
     throw new Error('Túi đồ prototype không đúng định dạng.')
 
-  return {
+  const save: GameSave = {
     ...createInitialSave(),
     coins: value.coins,
     seedCounts,
@@ -348,6 +359,7 @@ export function migrateLegacySave(
       right: migrateLegacyPot(value.pots[2], now),
     },
   }
+  return isScaffoldSave(save) ? save : { ...save, starterStep: 'done' }
 }
 
 function isScaffoldSave(save: GameSave): boolean {
@@ -355,6 +367,8 @@ function isScaffoldSave(save: GameSave): boolean {
     save.coins === STARTING_COINS &&
     save.unlockedPlantIds.length === 1 &&
     FLOOR_POT_IDS.every((id) => save.pots[id] === null) &&
+    HANGING_IDS.every((id) => save.pots[id] === undefined) &&
+    !save.largePot &&
     save.pots[HYDROPONIC_SLOT] === undefined &&
     save.bench === 'not-owned' &&
     Object.values(save.seedCounts).every((count) => count === 0) &&

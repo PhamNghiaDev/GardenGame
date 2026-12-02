@@ -111,6 +111,10 @@ export function needsLargePot(id: PlantId): boolean {
   return 'largePotOnly' in PLANTS[id]
 }
 
+export function hasMatureFlowers(id: PlantId): boolean {
+  return 'flowersAtMaturity' in PLANTS[id]
+}
+
 export function needsHydroponics(id: PlantId): boolean {
   return 'hydroponicOnly' in PLANTS[id]
 }

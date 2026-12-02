@@ -17,6 +17,7 @@ interface HudProps {
   itemCount: number
   tool: Tool | null
   notice: string
+  onClaimStarterSeed?: () => void
   onTool: (tool: Tool) => void
   onSettings: () => void
   onShop: () => void
@@ -31,6 +32,7 @@ export function Hud({
   itemCount,
   tool,
   notice,
+  onClaimStarterSeed,
   onTool,
   onSettings,
   onShop,
@@ -231,9 +233,19 @@ export function Hud({
           ))}
         </div>
 
-        <p className="hud-feedback" role="status">
-          {notice || (tool && toolHint[tool])}
-        </p>
+        <div className="hud-feedback">
+          {onClaimStarterSeed ? (
+            <button
+              type="button"
+              className="hud-starter-action"
+              onClick={onClaimStarterSeed}
+            >
+              {t('Nhận hạt Cúc Rosie đầu tiên')}
+            </button>
+          ) : (
+            <p role="status">{notice || (tool && toolHint[tool])}</p>
+          )}
+        </div>
       </div>
     </div>
   )

@@ -2,7 +2,12 @@ import { describe, expect, it } from 'vitest'
 import { WATER_BONUS_PERCENT, WATER_DURATION_MS } from '../config/growth'
 import { PLANTS } from '../config/plants'
 import type { PlantedPot, PlantStage } from '../types'
-import { getGrowthElapsed, getPlantStage, waterPlant } from './growth'
+import {
+  getGrowthElapsed,
+  getPlantStage,
+  getTimeUntilMature,
+  waterPlant,
+} from './growth'
 
 const plantedAt = Date.UTC(2026, 0, 1)
 const rosie: PlantedPot = { plantId: 'rosie', plantedAt }
@@ -90,6 +95,21 @@ describe('trailing pothos', () => {
 })
 
 describe('watered growth', () => {
+  it('estimates maturity using the rest of the current watering window', () => {
+    const wet = waterPlant(rosie, plantedAt)
+    const now = plantedAt + 12_000
+    expect(getTimeUntilMature(rosie, now)).toBe(33_000)
+    expect(getTimeUntilMature(wet, now)).toBe(24_000)
+    const early = waterPlant(rosie, plantedAt + 25_000)
+    const remaining = getTimeUntilMature(early, plantedAt + 25_000)
+    expect(remaining).toBeCloseTo(20_000 / 1.3)
+    expect(
+      getPlantStage(early, plantedAt + 25_000 + Math.ceil(remaining)),
+    ).toBe('mature')
+    expect(getTimeUntilMature(early, plantedAt + 45_000)).toBe(0)
+    expect(getTimeUntilMature(rosie, plantedAt - 1_000)).toBe(46_000)
+  })
+
   it('applies a temporary bonus and caps the elapsed time at maturity', () => {
     const watered = waterPlant(rosie, plantedAt)
     const wet = (WATER_DURATION_MS * WATER_BONUS_PERCENT) / 100

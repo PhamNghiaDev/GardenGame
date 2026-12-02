@@ -168,6 +168,7 @@ it('upgrades v3 without losing hanging plants and round-trips disabled custom li
     bench: 'not-owned',
     catBond: 0,
     largePot: false,
+    starterStep: 'done',
     audio: DEFAULT_AUDIO,
     resolution: DEFAULT_RESOLUTION,
     language: 'vi',
@@ -213,6 +214,7 @@ it('defaults a v4 garden to Vietnamese and restores English without changing pro
     bench: 'not-owned',
     catBond: 0,
     largePot: false,
+    starterStep: 'done',
     language: 'vi',
     audio: DEFAULT_AUDIO,
     resolution: DEFAULT_RESOLUTION,
@@ -533,6 +535,18 @@ it('adds Bond to a v14 garden and preserves scores across reload', () => {
   expect(readGameSave(JSON.parse(JSON.stringify(saved)))).toEqual(saved)
   for (const invalid of [-1, 2.5, 101, '12'])
     expect(() => readGameSave({ ...migrated, catBond: invalid })).toThrow()
+})
+
+it('offers a starter seed to a pristine v19 garden and keeps existing progress', () => {
+  const { starterStep, ...v19 } = createInitialSave()
+  expect(migrateSave(v19, 19)).toEqual({ ...v19, starterStep })
+  const progressed = { ...v19, seedCounts: { rosie: 1 }, coins: 80 }
+  expect(migrateSave(progressed, 19)).toEqual({
+    ...progressed,
+    starterStep: 'done',
+  })
+  const granted = { ...v19, starterStep: 'sow', seedCounts: { rosie: 1 } }
+  expect(readGameSave(JSON.parse(JSON.stringify(granted)))).toEqual(granted)
 })
 
 it('keeps a v18 garden and restores pending special gifts for the correct pots', () => {

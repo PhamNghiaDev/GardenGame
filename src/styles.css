@@ -122,6 +122,17 @@
   outline-offset: 2px;
 }
 
+.pot-button[data-starter-target]::before {
+  position: absolute;
+  inset: auto 17% 0;
+  height: 39%;
+  border: 2px solid var(--color-garden-coin);
+  border-radius: 36%;
+  box-shadow: 0 0 1.1rem var(--color-garden-shop-edge);
+  content: '';
+  pointer-events: none;
+}
+
 .pot-hint {
   position: absolute;
   top: 54%;

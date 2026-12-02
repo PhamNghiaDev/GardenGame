@@ -22,9 +22,41 @@ import {
   isHanging,
   LAMP_PRICE,
   FLOOR_DECOR_PRICES,
+  FLOOR_POT_IDS,
+  POT_IDS,
+  STARTER_PLANT,
   type FloorDecoration,
   type LampHook,
 } from '../config/economy'
+
+export function canClaimStarterSeed(save: GameSave) {
+  return (
+    save.starterStep === 'offer' &&
+    Object.values(save.seedCounts).every((count) => count === 0) &&
+    POT_IDS.every((id) => !save.pots[id])
+  )
+}
+
+export function claimStarterSeed(save: GameSave): GameSave {
+  if (!canClaimStarterSeed(save)) return save
+  return {
+    ...save,
+    starterStep: 'sow',
+    seedCounts: { ...save.seedCounts, [STARTER_PLANT]: 1 },
+  }
+}
+
+export function starterSowSlot(save: GameSave, preferred: PotId | null) {
+  if (save.starterStep !== 'sow' || (save.seedCounts[STARTER_PLANT] ?? 0) === 0)
+    return undefined
+  const available = FLOOR_POT_IDS.filter(
+    (id) =>
+      save.pots[id] === null &&
+      !isPotBlockedByBench(save, id) &&
+      save.giftTransfer?.potId !== id,
+  )
+  return available.find((id) => id === preferred) ?? available[0]
+}
 
 export function buyHangingPot(save: GameSave): GardenResult {
   const slot = HANGING_IDS.find((id) => save.pots[id] === undefined)
@@ -375,6 +407,7 @@ export function usePot(
     plantId,
     save: {
       ...save,
+      starterStep: 'done',
       seedCounts: {
         ...save.seedCounts,
         [plantId]: (save.seedCounts[plantId] ?? 0) - 1,

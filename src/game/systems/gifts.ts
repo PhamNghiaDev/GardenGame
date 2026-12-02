@@ -59,7 +59,7 @@ export function settleGift(
   operationId: string,
   completed: boolean,
   now: number,
-) {
+): GameSave | undefined {
   const transfer = save.giftTransfer
   if (transfer?.operationId !== operationId) return undefined
 
@@ -82,6 +82,7 @@ export function settleGift(
   }
   return {
     ...next,
+    starterStep: 'done',
     pots: {
       ...save.pots,
       [potId]: {

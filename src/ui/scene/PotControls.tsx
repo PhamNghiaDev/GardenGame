@@ -14,6 +14,7 @@ interface PotControlsProps {
   now: number
   seeds: GameSave['seedCounts']
   tool: Tool | null
+  starterTarget?: PotId
   onPot: (id: PotId) => void
 }
 
@@ -24,6 +25,7 @@ export function PotControls({
   now,
   seeds,
   tool,
+  starterTarget,
   onPot,
 }: PotControlsProps) {
   const t = useTranslation()
@@ -54,6 +56,7 @@ export function PotControls({
         const hint =
           pot === null &&
           tool === null &&
+          (!starterTarget || starterTarget === id) &&
           seedsForPot(seeds, id, largePot).length > 0
         return (
           <button
@@ -61,8 +64,9 @@ export function PotControls({
             type="button"
             className="pot-button"
             data-hanging={isHanging(id) || undefined}
+            data-starter-target={starterTarget === id || undefined}
             title={pot && tool === null ? status : undefined}
-            aria-label={`${potLabel(id, t, largePot)}${pot ? `: ${status}` : ''}`}
+            aria-label={`${potLabel(id, t, largePot)}${pot ? `: ${status}` : starterTarget === id ? `: ${t('Gieo Cúc Rosie')}` : ''}`}
             style={{
               left: `${(x / stageWidth) * 100}%`,
               top: `${(controls.top / stageHeight) * 100}%`,
@@ -71,7 +75,11 @@ export function PotControls({
             }}
             onClick={() => onPot(id)}
           >
-            {hint && <span className="pot-hint">{t('Chạm để gieo')}</span>}
+            {hint && (
+              <span className="pot-hint">
+                {starterTarget === id ? t('Gieo Cúc Rosie') : t('Chạm để gieo')}
+              </span>
+            )}
           </button>
         )
       })}

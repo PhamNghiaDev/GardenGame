@@ -15,6 +15,18 @@ export function getGrowthElapsed(pot: PlantedPot, now: number): number {
   )
 }
 
+export function getTimeUntilMature(pot: PlantedPot, now: number): number {
+  const remaining =
+    PLANTS[pot.plantId].matureAfterMs - getGrowthElapsed(pot, now)
+  if (remaining <= 0) return 0
+
+  const start = Math.max(now, pot.growthCheckpoint?.at ?? pot.plantedAt)
+  const wetMs = Math.max(0, (pot.wetUntil ?? start) - start)
+  const bonus = WATER_BONUS_PERCENT / 100
+  const acceleratedMs = Math.min(wetMs, remaining / (1 + bonus))
+  return start - now + remaining - acceleratedMs * bonus
+}
+
 export function getPlantStage(pot: Pot, now: number): PlantStage {
   if (pot === null) return 'empty'
   const { sproutAfterMs, matureAfterMs } = PLANTS[pot.plantId]

@@ -6,6 +6,8 @@
 
 ## Xong
 
+- Phản hồi beta · Vườn mới có nút nhận một hạt Cúc Rosie và làm sáng chậu để gieo. Save v20 giữ bước hướng dẫn khi tải lại. Bấm hoặc tưới cây hiện ước tính thời gian, kiểm tra Rosie từ khoảng 45 xuống 36 giây sau tưới và báo Sắp nở gần mốc cuối. Rosie nở dùng sprite tán gọn, nét mềm và có bóng gốc ở Full, Compact và Shop. Đã kiểm tra vườn trống, khung Full rộng 390 px, Compact 400 × 300, tải lại và thu hoạch. `pnpm check` qua 148 test, build thành công.
+
 - Tặng cây · Cam lùn và xà lách trưởng thành có thể tặng qua Hộp thư. Người nhận thu Quả cam hoặc Xà lách vào Túi đồ, hoặc trồng lại ở chậu lớn/ống thủy canh còn trống với giai đoạn trưởng thành. Migration `20261202000002` đã áp dụng lên GardenGame Cloud. Hai tài khoản thử cả hai cách nhận cho từng loài, tải lại sau khi mất phản hồi nhận quà và thử lại mà không nhân đôi cây. Compact 400 × 300 hiển thị đúng hai cây nhận. `pnpm check` qua 144 test, PostgreSQL qua 95 test, build thành công.
 
 - Ghé vườn · Đồng bộ băng ghế/chậu trái, chậu lớn/cam lùn và ống thủy canh/xà lách. Migration `20261202000001` đã áp dụng lên GardenGame Cloud. Hai người chơi thử xác nhận vườn hiển thị đúng trong Full và Compact 400 × 300, cất ghế hiện lại chậu trái khi khách đang ghé, thu hoạch rau để lại ống trống và tiến độ khách giữ nguyên. Bản web cũ tiếp tục đọc được bố cục cũ. `pnpm check` qua 141 test, kiểm tra PostgreSQL qua 84 test và build thành công.

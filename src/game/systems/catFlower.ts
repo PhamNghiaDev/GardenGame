@@ -1,6 +1,6 @@
 import { POT_IDS } from '../config/economy'
 import { CAT_FLOWER_SNIFF, CAT_REST_SPOTS } from '../config/pets'
-import { PLANTS, type PlantId } from '../config/plants'
+import { hasMatureFlowers, type PlantId } from '../config/plants'
 import { BALCONY_SIZE, POT_CENTER_X } from '../config/scenes'
 import type { GameSave, PlantedPot, PotId } from '../types'
 import { getPlantStage } from './growth'
@@ -17,7 +17,7 @@ function blooms(
 ): pot is PlantedPot {
   return (
     !!pot &&
-    'flowersAtMaturity' in PLANTS[pot.plantId] &&
+    hasMatureFlowers(pot.plantId) &&
     getPlantStage(pot, now) === 'mature'
   )
 }

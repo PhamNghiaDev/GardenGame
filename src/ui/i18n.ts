@@ -2,6 +2,15 @@ import { useGameStore } from '../store/gameStore'
 import type { Language } from '../game/types'
 
 const english = {
+  'Nhận hạt Cúc Rosie đầu tiên': 'Claim your first Rosie Daisy seed',
+  'Bấm chậu sáng để gieo Cúc Rosie.':
+    'Tap the highlighted pot to sow Rosie Daisy.',
+  'Gieo Cúc Rosie': 'Sow Rosie Daisy',
+  'Sắp nở rồi.': 'Blooming soon.',
+  'Sắp trưởng thành rồi.': 'Almost ready.',
+  'Còn khoảng {0} giây nữa hoa nở.': 'Blooms in about {0} seconds.',
+  'Còn khoảng {0} giây nữa cây trưởng thành.': 'Ready in about {0} seconds.',
+  'Đã tưới · lớn nhanh hơn {0}%. {1}': 'Watered · grows {0}% faster. {1}',
   'Cần chậu lớn còn trống để trồng lại.':
     'You need an empty large pot to replant.',
   'Cần ống thủy canh còn trống để trồng lại.':

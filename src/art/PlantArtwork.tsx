@@ -6,14 +6,14 @@ import { dwarfOrangeArt } from './dwarfOrangeArt'
 import { lettuceArt } from './lettuceArt'
 import stageOne from './assets/rosie/stage-1.png'
 import stageTwo from './assets/rosie/stage-2.png'
-import stageThree from './assets/rosie/stage-3.png'
+import stageThree from './assets/rosie/stage-3-soft.webp'
 import type { PlantId } from '../game/config/plants'
 import type { PlantStage } from '../game/types'
 
 const rosieArtwork = {
   seed: { src: stageOne, width: 374, height: 262, rootX: 176, rootY: 252 },
   sprout: { src: stageTwo, width: 478, height: 424, rootX: 262, rootY: 336 },
-  mature: { src: stageThree, width: 474, height: 443, rootX: 240, rootY: 352 },
+  mature: { src: stageThree, width: 390, height: 383, rootX: 193, rootY: 367 },
 }
 
 interface PlantArtworkProps {

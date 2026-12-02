@@ -26,6 +26,8 @@ import {
   buyHydroponicTube,
   canPlaceBench,
   buySeed,
+  claimStarterSeed,
+  starterSowSlot,
   seedsForPot,
   unlockPlant,
   sellFlower,
@@ -48,6 +50,7 @@ function fresh(): GameSave {
     harvestCounts: {},
     pots: { left: null, center: null, right: null },
     unlockedPlantIds: [STARTER_PLANT],
+    starterStep: 'offer',
     daylight: DEFAULT_DAYLIGHT,
     language: 'vi',
     resolution: DEFAULT_RESOLUTION,
@@ -71,6 +74,35 @@ function changed(result: GardenResult): GameSave {
 }
 
 describe('garden transactions', () => {
+  it('grants one Rosie seed and finishes the guide after sowing it without charging gold', () => {
+    const start = fresh()
+    const granted = claimStarterSeed(start)
+    expect(granted).toEqual({
+      ...start,
+      seedCounts: { rosie: 1 },
+      starterStep: 'sow',
+    })
+    expect(claimStarterSeed(granted)).toBe(granted)
+    expect(starterSowSlot(granted, 'right')).toBe('right')
+    expect(starterSowSlot(granted, null)).toBe('left')
+    const planted = changed(usePot(granted, 'right', null, now))
+    expect(planted.starterStep).toBe('done')
+    expect(planted.pots.right?.plantId).toBe('rosie')
+    expect(starterSowSlot(planted, 'right')).toBeUndefined()
+    const harvested = changed(
+      usePot(planted, 'right', 'shovel', now + rosie.matureAfterMs),
+    )
+    expect(claimStarterSeed(harvested)).toBe(harvested)
+  })
+
+  it('leaves the shop path available if a player buys a seed before planting', () => {
+    const purchased = changed(buySeed(fresh(), 'rosie'))
+    expect(claimStarterSeed(purchased)).toBe(purchased)
+    expect(changed(usePot(purchased, 'left', null, now)).starterStep).toBe(
+      'done',
+    )
+  })
+
   it('stores a purchased bench while the left pot is occupied and returns the empty slot for free', () => {
     const price = FLOOR_DECOR_PRICES.bench
     const start = { ...fresh(), coins: price, seedCounts: { rosie: 2 } }

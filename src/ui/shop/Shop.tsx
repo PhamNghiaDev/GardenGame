@@ -21,7 +21,7 @@ import type { PlantId } from '../../game/config/plants'
 import { useGameStore } from '../../store/gameStore'
 import { GardenDialog } from '../GardenDialog'
 
-import rosiePlant from '../../art/assets/rosie/stage-3.png'
+import rosiePlant from '../../art/assets/rosie/stage-3-soft.webp'
 import { PlantArtwork } from '../../art/PlantArtwork'
 import { PlantIcon } from '../../art/PlantIcon'
 import { isSeedUnlocked } from '../../game/systems/garden'

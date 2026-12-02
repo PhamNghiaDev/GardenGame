@@ -35,6 +35,7 @@ function freshGarden(): GameSave {
     seedCounts: {},
     harvestCounts: {},
     unlockedPlantIds: [STARTER_PLANT],
+    starterStep: 'offer',
     pots: { left: null, center: null, right: null },
     audio: DEFAULT_AUDIO,
     audioMuted: false,
