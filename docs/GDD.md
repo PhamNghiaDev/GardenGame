@@ -68,6 +68,8 @@ Trong **Shop → Mua → Cảnh ban công**, người chơi xem thử ban ngày 
 
 Bước đầu của **Phase Dynamic Tier 1** thêm **Shop → Mua → Trang trí**. Đèn hoa chuông nằm trong danh mục này, vẫn giá 40 vàng và dùng các móc hiện có. Rèm vải xanh giá 120 vàng, lắp ở cửa sổ trái. Người chơi có thể bật hoặc tắt rèm trong hình xem trước. Mua rèm sẽ lắp ngay, sau đó có thể tháo và lắp lại miễn phí. Save giữ quyền sở hữu và trạng thái lắp.
 
+**Băng ghế gỗ đệm kem** giá 180 vàng. Shop cho xem thử bố cục cạnh bàn trà. Ghế chiếm vị trí chậu trái khi đặt. Nếu chậu trái có cây hoặc đang giữ chỗ nhận quà, người chơi có thể mua ghế để cất. Khi vị trí trống và sẵn sàng, người chơi đặt ghế miễn phí. Cất ghế trả lại chậu trái để gieo hoặc nhận cây. Save v18 giữ quyền sở hữu và trạng thái đặt trong vườn nhà, dùng chung ở Full và Compact.
+
 **Ghế đẩu gỗ** giá 100 vàng trong mục Trang trí. Người chơi có thể xem thử ghế ở góc sàn bên phải, cạnh chậu thứ ba. Mua một lần rồi cất hoặc đặt lại miễn phí. Ghế dùng đệm màu theo cảnh đang chọn và hiện ở Full, Compact và vườn bạn bè khi đã đặt.
 
 **Bàn trà gỗ** kèm tách gốm giá 140 vàng, đặt ở góc sàn bên trái cạnh chậu đầu tiên. Người chơi có thể xem thử ngay tại vị trí đó. Mua một lần rồi cất hoặc đặt lại miễn phí. Save giữ quyền sở hữu và trạng thái đặt bàn. Bạn bè ghé vườn thấy bàn khi chủ vườn đã đặt.
@@ -76,7 +78,7 @@ Bước đầu của **Phase Dynamic Tier 1** thêm **Shop → Mua → Trang tr�
 
 Bấm vào mèo để xoa đầu hoặc đặt bát thức ăn miễn phí. Trong một số lượt nghỉ, bé lăn ngửa và menu có nút **Xoa bụng**. Mèo giữ tư thế khi menu mở, lim dim co chân và hiện hai trái tim khi được xoa bụng, sau đó tiếp tục nghỉ tại chỗ. Full, Compact và cửa sổ nổi dùng chung trạng thái trong phiên. Khi bật giảm chuyển động, chuyển tư thế dùng khung tĩnh, lượt liếm lông hiện mèo ngồi yên và vẫn có thể xoa bụng khi bé nằm ngửa.
 
-**Chợp mắt trên ghế.** Khi ghế đẩu đang đặt, cứ xen kẽ một lượt nghỉ, mèo đi tới gần ghế, lấy đà, nhảy lên đệm và cuộn tròn khoảng 15 giây. Bé thức dậy, nhảy xuống rồi đi về chỗ nghỉ trên sàn. Nếu cất ghế, mèo nghỉ trên sàn. Đặt ghế giữa lượt nghỉ thì mèo đợi tới lượt có thể nhảy tiếp theo. Chế độ giảm chuyển động dùng tư thế tĩnh để chuyển giữa sàn và ghế.
+**Chợp mắt trên ghế.** Mèo đi tới ghế đẩu hoặc băng ghế đệm kem, lấy đà, nhảy lên đệm, cuộn tròn ngủ rồi thức dậy và nhảy xuống. Khi có cả hai, mèo luân phiên ghế giữa các lượt chợp mắt trên ghế, xen kẽ với các lượt nghỉ trên sàn. Nếu cất ghế mèo đang dùng, bé đáp xuống gần chỗ cũ rồi đi về chỗ nghỉ trên sàn. Ghế vừa đặt sẽ được dùng từ lượt phù hợp tiếp theo. Chế độ giảm chuyển động dùng tư thế tĩnh để chuyển giữa sàn và ghế. Full, Compact và cửa sổ nổi giữ cùng lượt nghỉ.
 
 Bình minh và ban ngày, từ ba cây trưởng thành trở lên có một lượt bướm ghé tối đa hai phút mỗi ngày trong game, ở các vị trí ngẫu nhiên. Ba trầu bà trưởng thành trong ba chậu treo thêm tiếng chim thưa và nhẹ. Ban đêm có đom đóm khi ban công có tối đa hai đèn của người chơi. Tùy chọn giảm chuyển động của thiết bị giữ cây và côn trùng đứng yên. Nút tắt tiếng áp dụng cho tiếng chim.
 

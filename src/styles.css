@@ -760,7 +760,7 @@
   --cat-width: 14cqw;
 }
 
-[data-cat-on-stool] .cat-target {
+[data-cat-on-seat='stool'] .cat-target {
   --cat-width: 8.8cqw;
 }
 
@@ -773,7 +773,7 @@
   opacity: 0.28;
 }
 
-[data-cat-on-stool] .cat-shadow {
+[data-cat-on-seat] .cat-shadow {
   inset-inline: 14%;
   opacity: 0.17;
 }
@@ -892,7 +892,7 @@
   font-size: 0.72rem;
 }
 
-[data-cat-on-stool] :is(.cat-actions, .cat-reaction) {
+[data-cat-on-seat] :is(.cat-actions, .cat-reaction) {
   left: auto;
   right: max(0.5rem, 3cqw);
   transform: none;

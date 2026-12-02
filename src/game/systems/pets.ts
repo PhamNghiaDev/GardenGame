@@ -2,6 +2,7 @@ import {
   CAT_ACTION_DURATION_MS,
   CAT_BELLY_REST_FRAMES,
   CAT_BELLY_REST_START_MS,
+  CAT_BENCH_BOTTOM,
   CAT_CHASE,
   CAT_FLOOR_BOTTOM,
   CAT_FLOWER_SNIFF,
@@ -12,14 +13,16 @@ import {
   CAT_JUMP_UPDATE_MS,
   CAT_REST_SPOTS,
   CAT_ROUTINE,
-  CAT_STOOL_APPROACH,
+  CAT_SEAT_EVERY_CYCLES,
+  CAT_SEAT_EXIT,
+  CAT_SEAT_MOTION,
   CAT_STOOL_BOTTOM,
-  CAT_STOOL_EVERY_CYCLES,
-  CAT_STOOL_LEAVE,
   CAT_WALK_FRAME_MS,
   CAT_WALK_UPDATE_MS,
   CAT_YARN,
   type CatAction,
+  type CatSeat,
+  type CatSeats,
 } from '../config/pets'
 import type { GameSave } from '../types'
 import {
@@ -52,7 +55,17 @@ type CatInteraction = { startedAt: number } & (
 export interface CatRoutine {
   offsetMs: number
   interaction?: CatInteraction
-  stoolPlacedAt?: number
+  seats?: CatSeats
+  seatPlacedAt?: Partial<Record<CatSeat, number>>
+  skippedSeatCycle?: number
+  seatExit?: {
+    startedAt: number
+    endsAt: number
+    fromX: number
+    fromBottom: number
+    landingX: number
+    walkingAt: number
+  }
   chase?: CatChase
   lastChaseAt?: number
   lastFlowerVisitCycle?: number
@@ -97,21 +110,57 @@ const napStartsAt = beforeSleep.reduce(
   (total, step) => total + step.durationMs,
   0,
 )
-const stoolTripMs = [...CAT_STOOL_APPROACH, ...CAT_STOOL_LEAVE].reduce(
-  (total, step) => total + step.durationMs,
-  0,
-)
-// The stool visit replaces the floor sleep through the end of the same cycle.
-const stoolTrip = [
-  ...CAT_STOOL_APPROACH,
-  {
-    pose: 'sleeping',
-    durationMs: cycleMs - napStartsAt - stoolTripMs,
-    spot: 'stoolSeat',
-    facing: 'right',
-  },
-  ...CAT_STOOL_LEAVE,
-] as const
+function tripToSeat({
+  approach,
+  leave,
+  seat,
+  facing,
+}: (typeof CAT_SEAT_MOTION)[CatSeat]) {
+  const travelMs = [...approach, ...leave].reduce(
+    (total, step) => total + step.durationMs,
+    0,
+  )
+  return [
+    ...approach,
+    {
+      pose: 'sleeping',
+      durationMs: cycleMs - napStartsAt - travelMs,
+      spot: seat,
+      facing,
+    },
+    ...leave,
+  ] as const
+}
+
+const seatTrips = {
+  stool: tripToSeat(CAT_SEAT_MOTION.stool),
+  bench: tripToSeat(CAT_SEAT_MOTION.bench),
+}
+
+function napSeat(routine: CatRoutine, cycle: number) {
+  if (cycle % CAT_SEAT_EVERY_CYCLES !== 0 || routine.skippedSeatCycle === cycle)
+    return undefined
+
+  const napAt = cycle * cycleMs + napStartsAt
+  const bench =
+    routine.seats?.bench && (routine.seatPlacedAt?.bench ?? -Infinity) <= napAt
+  const stool =
+    routine.seats?.stool && (routine.seatPlacedAt?.stool ?? -Infinity) <= napAt
+  if (bench && (!stool || cycle % (CAT_SEAT_EVERY_CYCLES * 2) === 0))
+    return 'bench'
+  if (stool) return 'stool'
+  return undefined
+}
+
+function spotBottom(spot: keyof typeof CAT_REST_SPOTS) {
+  if (spot === 'benchSeat') return CAT_BENCH_BOTTOM
+  if (spot === 'stoolSeat') return CAT_STOOL_BOTTOM
+  return CAT_FLOOR_BOTTOM
+}
+
+function jumpArc(progress: number) {
+  return 4 * CAT_JUMP_ARC_HEIGHT * progress * (1 - progress)
+}
 
 function actionDuration(action: CatAction | 'sniffing') {
   return action === 'sniffing'
@@ -132,8 +181,9 @@ function interactionPaused(
 
 function routineTime(
   now: number,
-  { offsetMs, interaction, chase, yarnPlay }: CatRoutine,
+  { offsetMs, interaction, chase, yarnPlay, seatExit }: CatRoutine,
 ) {
+  if (seatExit) return Math.max(now, seatExit.endsAt) - offsetMs
   if (chase)
     return (
       now -
@@ -296,8 +346,60 @@ export function updateCatFlowerVisit(
   }
 }
 
-export function recordCatStoolPlacement(routine: CatRoutine, now: number) {
-  return { ...routine, stoolPlacedAt: routineTime(now, routine) }
+export function updateCatSeats(
+  routine: CatRoutine,
+  now: number,
+  seats: CatSeats,
+  reducedMotion = false,
+): CatRoutine {
+  const ready =
+    routine.seatExit && now >= routine.seatExit.endsAt
+      ? { ...routine, seatExit: undefined }
+      : routine
+  const previous = ready.seats
+  if (!previous) return { ...ready, seats }
+  if (previous.bench === seats.bench && previous.stool === seats.stool)
+    return ready
+
+  const time = routineTime(now, ready)
+  const seatPlacedAt = { ...ready.seatPlacedAt }
+  if (seats.bench && !previous.bench) seatPlacedAt.bench = time
+  if (seats.stool && !previous.stool) seatPlacedAt.stool = time
+  const next = { ...ready, seats, seatPlacedAt }
+  if (ready.seatExit) return next
+
+  const frame = getCatFrame(ready, now, reducedMotion)
+  if (!frame.napSeat || seats[frame.napSeat]) return next
+
+  const cycle = Math.floor(time / cycleMs)
+  const raised = frame.bottom > CAT_FLOOR_BOTTOM
+  const landingX = raised
+    ? CAT_REST_SPOTS[CAT_SEAT_MOTION[frame.napSeat].base]
+    : frame.x
+  const walkingAt =
+    now + (raised ? CAT_SEAT_EXIT.jumpMs + CAT_SEAT_EXIT.landMs : 0)
+  const walkMs = Math.max(
+    CAT_SEAT_EXIT.minWalkMs,
+    Math.round(
+      Math.abs(landingX - CAT_REST_SPOTS.right) *
+        CAT_SEAT_EXIT.walkMsPerPercent,
+    ),
+  )
+  const endsAt = walkingAt + walkMs
+  return {
+    ...next,
+    interaction: undefined,
+    skippedSeatCycle: cycle,
+    offsetMs: endsAt - (cycle * cycleMs + napStartsAt),
+    seatExit: {
+      startedAt: now,
+      endsAt,
+      fromX: frame.x,
+      fromBottom: frame.bottom,
+      landingX,
+      walkingAt,
+    },
+  }
 }
 
 export function pauseCat(
@@ -306,7 +408,7 @@ export function pauseCat(
   action?: CatAction,
 ): CatRoutine {
   const routine = completeCatYarn(completeCatChase(current, now), now)
-  if (routine.chase || routine.yarnPlay) return routine
+  if (routine.chase || routine.yarnPlay || routine.seatExit) return routine
   if (action === 'belly-rub' && !getCatFrame(routine, now).canRubBelly)
     return routine
   return {
@@ -330,7 +432,6 @@ export function getCatFrame(
   routine: CatRoutine,
   now: number,
   reducedMotion = false,
-  stoolInstalled = false,
 ) {
   const { yarnPlay } = routine
   const yarnFrame = yarnPlay && getCatYarnFrame(yarnPlay, now, reducedMotion)
@@ -338,7 +439,8 @@ export function getCatFrame(
     return {
       ...yarnFrame,
       bottom: CAT_FLOOR_BOTTOM,
-      onStool: false,
+      onSeat: undefined,
+      napSeat: undefined,
       airborne: false,
       chasing: false,
       playingYarn: true,
@@ -352,11 +454,70 @@ export function getCatFrame(
   const yarnBall = yarnPlay
     ? yarnBallAt(yarnPlay, now)
     : (routine.yarnRest ?? initialYarnBall)
+  const exit = routine.seatExit
+  if (exit && now < exit.endsAt) {
+    const elapsed = Math.max(0, now - exit.startedAt)
+    const hopping =
+      exit.walkingAt > exit.startedAt && elapsed < CAT_SEAT_EXIT.jumpMs
+    const walking = now >= exit.walkingAt
+    const progress = hopping ? elapsed / CAT_SEAT_EXIT.jumpMs : 0
+    const walkProgress = walking
+      ? (now - exit.walkingAt) / (exit.endsAt - exit.walkingAt)
+      : 0
+    const airborne = hopping && !reducedMotion
+    const x = airborne
+      ? exit.fromX + (exit.landingX - exit.fromX) * progress
+      : exit.landingX +
+        (reducedMotion
+          ? 0
+          : (CAT_REST_SPOTS.right - exit.landingX) * walkProgress)
+    return {
+      pose: airborne
+        ? 'jump-down'
+        : walking && !reducedMotion
+          ? 'walking'
+          : 'crouch',
+      x,
+      bottom: airborne
+        ? exit.fromBottom +
+          (CAT_FLOOR_BOTTOM - exit.fromBottom) * progress +
+          jumpArc(progress)
+        : CAT_FLOOR_BOTTOM,
+      facing: (
+        hopping
+          ? exit.landingX >= exit.fromX
+          : CAT_REST_SPOTS.right >= exit.landingX
+      )
+        ? 'right'
+        : 'left',
+      onSeat: undefined,
+      napSeat: undefined,
+      airborne,
+      chasing: false,
+      playingYarn: false,
+      yarnBall,
+      prey: undefined,
+      runFrame: 0,
+      flowerSlot: undefined,
+      sniffFrame: 0,
+      canRubBelly: false,
+      menuOpen: false,
+      walkFrame: walking
+        ? Math.floor((now - exit.walkingAt) / CAT_WALK_FRAME_MS) % 4
+        : 0,
+      nextMs: Math.min(
+        exit.endsAt - now,
+        airborne ? CAT_JUMP_UPDATE_MS : CAT_WALK_UPDATE_MS,
+      ),
+    } as const
+  }
   const chaseFrame =
     routine.chase && getCatChaseFrame(routine.chase, now, reducedMotion)
   if (chaseFrame)
     return {
       ...chaseFrame,
+      onSeat: undefined,
+      napSeat: undefined,
       flowerSlot: undefined,
       sniffFrame: 0,
       playingYarn: false,
@@ -366,18 +527,14 @@ export function getCatFrame(
   let stepElapsed = ((time % cycleMs) + cycleMs) % cycleMs
   const cycle = Math.floor(time / cycleMs)
   const groomingCycle = cycle % CAT_GROOMING_EVERY_CYCLES === 0
-  const canVisitStool =
-    stoolInstalled &&
-    cycle % CAT_STOOL_EVERY_CYCLES === 0 &&
-    stepElapsed >= napStartsAt &&
-    (routine.stoolPlacedAt ?? -Infinity) <= cycle * cycleMs + napStartsAt
+  const seat = stepElapsed >= napStartsAt ? napSeat(routine, cycle) : undefined
   const floorSteps = groomingCycle
     ? reducedMotion
       ? CAT_ROUTINE
       : groomingRoutine
     : bellyRoutine
-  const steps = canVisitStool ? stoolTrip : floorSteps
-  if (canVisitStool) stepElapsed -= napStartsAt
+  const steps = seat ? seatTrips[seat] : floorSteps
+  if (seat) stepElapsed -= napStartsAt
   let step: (typeof steps)[number] = sitting
   for (const candidate of steps) {
     if (stepElapsed < candidate.durationMs) {
@@ -396,15 +553,12 @@ export function getCatFrame(
     'to' in step && !reducedMotion
       ? startX + (CAT_REST_SPOTS[step.to] - startX) * progress
       : startX
-  const onStool = step.spot === 'stoolSeat' && !airborne
-  const bottomStart =
-    step.spot === 'stoolSeat' ? CAT_STOOL_BOTTOM : CAT_FLOOR_BOTTOM
+  const bottomStart = spotBottom(step.spot)
+  const onSeat =
+    !airborne && bottomStart !== CAT_FLOOR_BOTTOM ? seat : undefined
   let bottom = bottomStart
-  if (airborne) {
-    const bottomEnd =
-      step.pose === 'jump-up' ? CAT_STOOL_BOTTOM : CAT_FLOOR_BOTTOM
-    const arc = 4 * CAT_JUMP_ARC_HEIGHT * progress * (1 - progress)
-    bottom += (bottomEnd - bottomStart) * progress + arc
+  if (airborne && 'to' in step) {
+    bottom += (spotBottom(step.to) - bottomStart) * progress + jumpArc(progress)
   }
   const remaining = step.durationMs - stepElapsed
   const { interaction } = routine
@@ -431,7 +585,8 @@ export function getCatFrame(
   return {
     x,
     bottom,
-    onStool,
+    onSeat,
+    napSeat: seat,
     airborne,
     chasing: false,
     playingYarn: false,

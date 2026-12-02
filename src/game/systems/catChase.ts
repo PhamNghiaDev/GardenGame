@@ -114,7 +114,6 @@ export function getCatChaseFrame(
     x: reducedMotion ? startX : x,
     bottom: CAT_FLOOR_BOTTOM,
     facing: returning ? 'right' : 'left',
-    onStool: false,
     airborne: false,
     canRubBelly: false,
     menuOpen: false,

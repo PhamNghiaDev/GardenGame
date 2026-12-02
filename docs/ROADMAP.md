@@ -14,6 +14,10 @@ Chạy `pnpm check` và `pnpm build` ở mỗi milestone. Sau từng bước, `p
 | M8 · Âm thanh       | Thêm nhạc nền, SFX tưới, thu hoạch, mua/bán và hoàn thiện điều khiển âm thanh.                                                                                               | Kiểm tra âm thanh sau tương tác và tùy chọn mute đọc đúng khi tải lại.                    |
 | M9 · Trang trí      | Thêm danh mục, mua/đặt vật trang trí theo thiết kế đã duyệt và lưu bố cục.                                                                                                   | Mua, đặt và reload. Kiểm tra cả Full và Compact.                                          |
 
+## Phase Dynamic · Tier 1 — Trang trí
+
+- Băng ghế gỗ đệm kem thay chậu trái. Xem thử ở Shop và mua một lần. Đặt khi chậu trống, cất để gieo ở vị trí cũ và tải lại để kiểm tra trạng thái.
+
 ## Phase Dynamic · Tier 2 — Mèo ban công
 
 Mèo đã có thể đi lại, đổi tư thế, được xoa đầu và cho ăn trong bản phát triển. Các hạng mục dưới đây mở rộng hành vi theo thứ tự ưu tiên. Kiểm tra mỗi hành vi ở Full và Compact, kể cả khi bật giảm chuyển động.
@@ -24,7 +28,7 @@ Mèo đã có thể đi lại, đổi tư thế, được xoa đầu và cho ăn
 | 2 | Vươn vai và ngáp | Đã có | Mèo ngẩng đầu khi thức dậy, duỗi chân vươn vai và ngáp tại chỗ trước khi tiếp tục sinh hoạt. |
 | 3 | Liếm lông | Đã có | Xen kẽ các lượt nghỉ, mèo liếm chân trước, vuốt mặt rồi hạ chân ngồi tiếp. |
 | 4 | Nằm ngửa và xoa bụng | Đã có | Mèo thỉnh thoảng lăn ngửa khi nghỉ. Bấm mèo rồi chọn Xoa bụng để bé lim dim, co chân và hiện hai trái tim. |
-| 5 | Nhảy lên ghế ngủ | Đã có | Khi ghế đẩu đang đặt, mèo thỉnh thoảng nhảy lên đệm, cuộn tròn chợp mắt rồi nhảy xuống. Cất ghế thì mèo nghỉ trên sàn. |
+| 5 | Nhảy lên ghế ngủ | Đã có | Mèo chợp mắt trên ghế đẩu và băng ghế đệm kem, luân phiên khi có cả hai. Cất ghế đang dùng, mèo đáp xuống và đi về chỗ nghỉ trên sàn. |
 | 6 | Đuổi bướm và đom đóm | Đã có | Khi có bướm hoặc đom đóm, mèo thỉnh thoảng chạy theo một con bay thấp, vươn chân vờn nhẹ rồi quay về nghỉ. |
 | 7 | Ngửi hoa | Đã có | Mèo thỉnh thoảng ghé chậu có hoa nở, dừng ngửi rồi đi tiếp từ chỗ vừa dừng. |
 | 8 | Chơi cuộn len | Đã có | Mua cuộn len giá 40 vàng trong Shop. Mèo thỉnh thoảng chạm chân đẩy len lăn trên sàn ở Full và Compact. |

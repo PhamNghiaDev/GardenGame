@@ -73,6 +73,7 @@ const allSprites = [
 export function BalconyCat({
   sceneWindow,
   stoolInstalled,
+  benchInstalled,
   toolActive,
   prey,
   pots,
@@ -81,6 +82,7 @@ export function BalconyCat({
 }: {
   sceneWindow: Window
   stoolInstalled: boolean
+  benchInstalled: boolean
   toolActive: boolean
   prey: CatPrey | null | undefined
   pots: GameSave['pots']
@@ -98,7 +100,6 @@ export function BalconyCat({
       routine,
       Date.now(),
       sceneWindow.matchMedia('(prefers-reduced-motion: reduce)').matches,
-      stoolInstalled,
     ),
   )
 
@@ -122,8 +123,10 @@ export function BalconyCat({
           chasePrey,
           activitiesEnabled ? pots : undefined,
           canPlayYarn,
+          { stool: stoolInstalled, bench: benchInstalled },
+          motion.matches,
         )
-      const frame = getCatFrame(current, now, motion.matches, stoolInstalled)
+      const frame = getCatFrame(current, now, motion.matches)
       setFrame(frame)
       if (frame.nextMs !== null) {
         const next =
@@ -149,6 +152,7 @@ export function BalconyCat({
     routine,
     sceneWindow,
     stoolInstalled,
+    benchInstalled,
     prey,
     pots,
     toolActive,
@@ -193,8 +197,13 @@ export function BalconyCat({
         : frame.pose === 'belly-rub'
           ? t('Mèo lim dim thích thú.')
           : ''
-  const labelPosition = frame.onStool
-    ? { bottom: `calc(${frame.bottom}% + clamp(3rem, 10cqw, 6rem))` }
+  const labelPosition = frame.onSeat
+    ? {
+        bottom: `calc(${frame.bottom}% + clamp(3rem, 10cqw, 6rem))`,
+        ...(frame.onSeat === 'bench' && {
+          left: `clamp(8.75rem, ${frame.x}%, calc(100% - 8.75rem))`,
+        }),
+      }
     : frame.canRubBelly || frame.pose === 'belly-rub'
       ? { left: `clamp(8.75rem, ${frame.x}%, calc(100% - 8.75rem))` }
       : undefined
@@ -204,7 +213,7 @@ export function BalconyCat({
       className="cat-overlay"
       ref={overlay}
       data-cat-pose={frame.pose}
-      data-cat-on-stool={frame.onStool || undefined}
+      data-cat-on-seat={frame.onSeat}
       data-cat-airborne={frame.airborne || undefined}
       data-cat-chase={frame.chasing || undefined}
       data-cat-flower={frame.flowerSlot}
@@ -245,7 +254,11 @@ export function BalconyCat({
         aria-controls={frame.menuOpen ? menuId : undefined}
         aria-expanded={frame.menuOpen}
         disabled={
-          toolActive || frame.airborne || frame.chasing || frame.playingYarn
+          toolActive ||
+          frame.airborne ||
+          frame.chasing ||
+          frame.playingYarn ||
+          !!routine.seatExit
         }
         onClick={() => interact(Date.now(), frame.menuOpen ? 'close' : 'open')}
       >

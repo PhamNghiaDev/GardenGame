@@ -50,6 +50,7 @@ export function SceneShop({
           />
           <BalconyArtwork
             largePot={save.largePot}
+            bench={save.bench === 'installed'}
             art={art}
             now={now}
             garden={{

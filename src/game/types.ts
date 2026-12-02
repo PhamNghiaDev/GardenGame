@@ -59,6 +59,7 @@ export interface GameSave {
   stool: DecorationState
   teaTable: DecorationState
   yarnBall: DecorationState
+  bench: DecorationState
   catBond: number
   largePot: boolean
   audio: AudioSettings

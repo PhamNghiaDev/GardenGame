@@ -8,14 +8,16 @@ import { TeaTableArtwork } from '../../art/TeaTableArtwork'
 import deck from '../../art/assets/scene/balcony-deck.webp'
 import largePotArtwork from '../../art/assets/dwarf-orange/large-pot.webp'
 import tubeArtwork from '../../art/assets/lettuce/tube.webp'
+import benchArtwork from '../../art/assets/furniture/cream-bench.webp'
 import {
   POT_IDS,
+  BENCH_SLOT,
   HANGING_IDS,
   HYDROPONIC_SLOT,
   isHanging,
   LARGE_POT_SLOT,
 } from '../../game/config/economy'
-import { STOOL_LAYOUT } from '../../game/config/scenes'
+import { BENCH_LAYOUT, STOOL_LAYOUT } from '../../game/config/scenes'
 import { getPlantStage } from '../../game/systems/growth'
 import type { GardenPreview } from '../../game/systems/gardenPreview'
 import { DaylightLayer } from './DaylightLayer'
@@ -42,6 +44,7 @@ interface BalconyProps {
   now: number
   visitCode?: string
   largePot?: boolean
+  bench?: boolean
   children?: ReactNode
   cat?: {
     toolActive: boolean
@@ -56,6 +59,7 @@ export function Balcony({
   sceneWindow,
   visitCode,
   largePot,
+  bench,
   children,
   cat,
 }: BalconyProps) {
@@ -79,12 +83,14 @@ export function Balcony({
         aria-labelledby={titleId}
       >
         <title id={titleId}>
-          {pots.hanging === undefined
-            ? t('Ban công với ba chậu cây')
-            : t(
-                'Ban công với 3 chậu đặt và {0} chậu treo',
-                HANGING_IDS.filter((id) => pots[id] !== undefined).length,
-              )}
+          {bench
+            ? t('Ban công với băng ghế gỗ')
+            : pots.hanging === undefined
+              ? t('Ban công với ba chậu cây')
+              : t(
+                  'Ban công với 3 chậu đặt và {0} chậu treo',
+                  HANGING_IDS.filter((id) => pots[id] !== undefined).length,
+                )}
           {pots[HYDROPONIC_SLOT] !== undefined && ` · ${t('Ống thủy canh')}`}
         </title>
         <image
@@ -99,6 +105,7 @@ export function Balcony({
             now={now}
             art={art}
             largePot={largePot}
+            bench={bench}
           />
         </DaylightLayer>
         <GardenAtmosphere
@@ -116,6 +123,7 @@ export function Balcony({
           {...cat}
           sceneWindow={sceneWindow}
           stoolInstalled={!!garden.stool}
+          benchInstalled={!!bench}
           prey={prey}
           pots={pots}
         />
@@ -129,6 +137,7 @@ export function BalconyArtwork({
   now,
   art,
   largePot = false,
+  bench = false,
 }: {
   garden: Pick<
     GardenPreview,
@@ -137,6 +146,7 @@ export function BalconyArtwork({
   now: number
   art: typeof originalSceneArt
   largePot?: boolean
+  bench?: boolean
 }) {
   return (
     <>
@@ -174,8 +184,21 @@ export function BalconyArtwork({
           <TeaTableArtwork />
         </svg>
       )}
+      {bench && (
+        <g pointerEvents="none">
+          <ellipse
+            cx={BENCH_LAYOUT.x + BENCH_LAYOUT.width / 2}
+            cy={BENCH_LAYOUT.y + BENCH_LAYOUT.height * 0.94}
+            rx={BENCH_LAYOUT.width * 0.47}
+            ry={BENCH_LAYOUT.height * 0.11}
+            fill="var(--color-stool-ink)"
+            opacity=".2"
+          />
+          <image data-bench="" href={benchArtwork} {...BENCH_LAYOUT} />
+        </g>
+      )}
       {POT_IDS.map((id) => {
-        if (pots[id] === undefined) return null
+        if (pots[id] === undefined || (bench && id === BENCH_SLOT)) return null
         if (id === HYDROPONIC_SLOT)
           return (
             <image
@@ -216,7 +239,7 @@ export function BalconyArtwork({
       })}
       {POT_IDS.map((id) => {
         const pot = pots[id]
-        if (!pot) return null
+        if (!pot || (bench && id === BENCH_SLOT)) return null
         const { x, rootY, scale } = potLayout(id, largePot)
         const stage = getPlantStage(pot, now)
         return (

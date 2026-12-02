@@ -11,6 +11,7 @@ import type { GameSave, PlantedPot, PotId, Tool } from '../types'
 import { getPlantStage, waterPlant } from './growth'
 
 import {
+  BENCH_SLOT,
   canPlantInPot,
   CURTAIN_PRICE,
   HANGING_POT_PRICE,
@@ -108,11 +109,23 @@ export function buyFloorDecoration(
     return { kind: 'floor-decor-owned', decoration }
   const price = FLOOR_DECOR_PRICES[decoration]
   if (save.coins < price) return { kind: 'low-coins' }
+  const state =
+    decoration === 'bench' && !canPlaceBench(save) ? 'stored' : 'installed'
   return {
     kind: 'bought-floor-decor',
     decoration,
-    save: { ...save, coins: save.coins - price, [decoration]: 'installed' },
+    save: { ...save, coins: save.coins - price, [decoration]: state },
   }
+}
+
+export function canPlaceBench(save: Pick<GameSave, 'pots' | 'giftTransfer'>) {
+  return (
+    save.pots[BENCH_SLOT] === null && save.giftTransfer?.potId !== BENCH_SLOT
+  )
+}
+
+export function isPotBlockedByBench(save: Pick<GameSave, 'bench'>, id: PotId) {
+  return id === BENCH_SLOT && save.bench === 'installed'
 }
 
 export function setFloorDecorationPlaced(
@@ -122,6 +135,8 @@ export function setFloorDecorationPlaced(
 ): GardenResult {
   if (save[decoration] === 'not-owned')
     return { kind: 'floor-decor-not-owned', decoration }
+  if (decoration === 'bench' && placed && !canPlaceBench(save))
+    return { kind: 'bench-needs-empty-pot' }
   const state = placed ? 'installed' : 'stored'
   return {
     kind: placed ? 'placed-floor-decor' : 'stored-floor-decor',
@@ -162,6 +177,8 @@ type Rejected =
   | 'mature'
   | 'pot-changed'
   | 'gift-pending'
+  | 'bench-needs-empty-pot'
+  | 'pot-replaced-by-bench'
 
 export type GardenResult =
   | { kind: 'bought-scene' | 'selected-scene'; save: GameSave; scene: SceneId }
@@ -287,6 +304,7 @@ export function usePot(
   now: number,
   selectedSeed?: PlantId,
 ): GardenResult {
+  if (isPotBlockedByBench(save, id)) return { kind: 'pot-replaced-by-bench' }
   if (save.giftTransfer?.potId === id) return { kind: 'gift-pending' }
   const pot = save.pots[id]
   if (pot === undefined)
@@ -372,6 +390,7 @@ export function uprootPlant(
   expected: PlantedPot,
   now: number,
 ): GardenResult {
+  if (isPotBlockedByBench(save, id)) return { kind: 'pot-replaced-by-bench' }
   if (save.giftTransfer?.potId === id) return { kind: 'gift-pending' }
   const pot = save.pots[id]
   if (pot?.plantId !== expected.plantId || pot.plantedAt !== expected.plantedAt)

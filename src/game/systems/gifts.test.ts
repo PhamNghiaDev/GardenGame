@@ -5,7 +5,7 @@ import { DEFAULT_RESOLUTION } from '../config/display'
 import { STARTER_PLANT, STARTING_COINS } from '../config/economy'
 import { PLANTS } from '../config/plants'
 import type { GameSave, GiftTransfer } from '../types'
-import { usePot } from './garden'
+import { buyFloorDecoration, setFloorDecorationPlaced, usePot } from './garden'
 import {
   giftablePlants,
   giftPlantingSlots,
@@ -28,6 +28,7 @@ function freshGarden(): GameSave {
     stool: 'not-owned',
     teaTable: 'not-owned',
     yarnBall: 'not-owned',
+    bench: 'not-owned',
     catBond: 0,
     largePot: false,
     coins: STARTING_COINS,
@@ -59,6 +60,24 @@ const claim = {
 } as const satisfies GiftTransfer
 
 describe('gifting plants', () => {
+  it('keeps the bench and pending gift from occupying the left pot together', () => {
+    const gift = { ...claim, plantId: 'rosie', potId: 'left' } as const
+    const stored = { ...freshGarden(), bench: 'stored' } as const
+    const pending = reserveGift(stored, gift, now)
+    if (!pending) throw new Error('Expected a pending gift')
+    expect(setFloorDecorationPlaced(pending, 'bench', true).kind).toBe(
+      'bench-needs-empty-pot',
+    )
+    const purchase = buyFloorDecoration(
+      { ...pending, bench: 'not-owned', coins: 500 },
+      'bench',
+    )
+    expect('save' in purchase && purchase.save.bench).toBe('stored')
+    const placed = { ...stored, bench: 'installed' } as const
+    expect(giftPlantingSlots(placed, 'rosie')).toEqual(['center', 'right'])
+    expect(reserveGift(placed, gift, now)).toBeUndefined()
+  })
+
   it('offers only mature plants in a pot and protects the chosen plant until confirmation', () => {
     const save = freshGarden()
     save.pots.left = { plantId: 'rosie', plantedAt: send.plantedAt }

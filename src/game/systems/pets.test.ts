@@ -3,6 +3,7 @@ import {
   CAT_ACTION_DURATION_MS,
   CAT_BELLY_REST_FRAMES,
   CAT_BELLY_REST_START_MS,
+  CAT_BENCH_BOTTOM,
   CAT_CHASE,
   CAT_FLOOR_BOTTOM,
   CAT_FLOWER_SNIFF,
@@ -11,10 +12,10 @@ import {
   CAT_GROOMING_START_MS,
   CAT_REST_SPOTS,
   CAT_ROUTINE,
-  CAT_STOOL_APPROACH,
+  CAT_SEAT_MOTION,
   CAT_STOOL_BOTTOM,
-  CAT_STOOL_EVERY_CYCLES,
-  CAT_STOOL_LEAVE,
+  CAT_SEAT_EVERY_CYCLES,
+  CAT_SEAT_EXIT,
   CAT_YARN,
 } from '../config/pets'
 import type { GameSave, PotId } from '../types'
@@ -25,7 +26,7 @@ import {
   claimCatYarnBond,
   getCatFrame,
   pauseCat,
-  recordCatStoolPlacement,
+  updateCatSeats,
   resumeCat,
   updateCatChase,
   updateCatFlowerVisit,
@@ -33,6 +34,12 @@ import {
 } from './pets'
 
 const initial = { offsetMs: 0 }
+const stoolSeats = { stool: true, bench: false }
+const benchSeats = { stool: false, bench: true }
+const bothSeats = { stool: true, bench: true }
+const emptySeats = { stool: false, bench: false }
+const stoolRoutine = { ...initial, seats: stoolSeats }
+const { approach: stoolApproach, leave: stoolLeave } = CAT_SEAT_MOTION.stool
 const walkStartsAt = CAT_ROUTINE[0].durationMs
 const walkEndsAt = walkStartsAt + CAT_ROUTINE[1].durationMs
 const wakeStartsAt = CAT_ROUTINE.slice(0, 5).reduce(
@@ -45,12 +52,10 @@ const bellyRollAt = cycleMs + walkEndsAt + CAT_BELLY_REST_START_MS
 const bellyUpAt = bellyRollAt + CAT_BELLY_REST_FRAMES[0].durationMs
 const walkToStoolAt = wakeStartsAt - CAT_ROUTINE[4].durationMs
 const jumpToStoolAt =
-  walkToStoolAt +
-  CAT_STOOL_APPROACH[0].durationMs +
-  CAT_STOOL_APPROACH[1].durationMs
+  walkToStoolAt + stoolApproach[0].durationMs + stoolApproach[1].durationMs
 const sleepOnStoolAt =
   walkToStoolAt +
-  CAT_STOOL_APPROACH.reduce((duration, step) => duration + step.durationMs, 0)
+  stoolApproach.reduce((duration, step) => duration + step.durationMs, 0)
 
 it('walks between spots, changes foot position and eventually sleeps', () => {
   expect(getCatFrame(initial, 0).pose).toBe('sitting')
@@ -202,7 +207,7 @@ it('rejects belly rubs while sitting, rolling, or already being rubbed', () => {
 })
 
 it('walks to the stool, jumps along an arc, naps and jumps back to the floor', () => {
-  const withStool = (now: number) => getCatFrame(initial, now, false, true)
+  const withStool = (now: number) => getCatFrame(stoolRoutine, now)
   expect(withStool(walkToStoolAt)).toMatchObject({
     pose: 'walking',
     x: CAT_REST_SPOTS.right,
@@ -214,9 +219,7 @@ it('walks to the stool, jumps along an arc, naps and jumps back to the floor', (
     bottom: CAT_FLOOR_BOTTOM,
     airborne: true,
   })
-  const nearApex = withStool(
-    jumpToStoolAt + CAT_STOOL_APPROACH[2].durationMs * 0.75,
-  )
+  const nearApex = withStool(jumpToStoolAt + stoolApproach[2].durationMs * 0.75)
   expect(nearApex.x).toBeGreaterThan(CAT_REST_SPOTS.stoolBase)
   expect(nearApex.x).toBeLessThan(CAT_REST_SPOTS.stoolSeat)
   expect(nearApex.bottom).toBeGreaterThan(CAT_STOOL_BOTTOM)
@@ -224,22 +227,21 @@ it('walks to the stool, jumps along an arc, naps and jumps back to the floor', (
     pose: 'sleeping',
     x: CAT_REST_SPOTS.stoolSeat,
     bottom: CAT_STOOL_BOTTOM,
-    onStool: true,
+    onSeat: 'stool',
     airborne: false,
   })
   const jumpDownAt =
     cycleMs -
-    CAT_STOOL_LEAVE.slice(2).reduce(
-      (duration, step) => duration + step.durationMs,
-      0,
-    )
+    stoolLeave
+      .slice(2)
+      .reduce((duration, step) => duration + step.durationMs, 0)
   expect(withStool(jumpDownAt)).toMatchObject({
     pose: 'jump-down',
     bottom: CAT_STOOL_BOTTOM,
-    onStool: false,
+    onSeat: undefined,
     airborne: true,
   })
-  expect(withStool(jumpDownAt + CAT_STOOL_LEAVE[2].durationMs)).toMatchObject({
+  expect(withStool(jumpDownAt + stoolLeave[2].durationMs)).toMatchObject({
     pose: 'crouch',
     x: CAT_REST_SPOTS.stoolBase,
     bottom: CAT_FLOOR_BOTTOM,
@@ -248,46 +250,128 @@ it('walks to the stool, jumps along an arc, naps and jumps back to the floor', (
   expect(withStool(cycleMs + sleepOnStoolAt)).toMatchObject({
     pose: 'sleeping',
     x: CAT_REST_SPOTS.right,
-    onStool: false,
+    onSeat: undefined,
   })
 })
 
 it('stays on the floor when the stool is stored or placed after the visit would start', () => {
-  const placed = recordCatStoolPlacement(initial, sleepOnStoolAt - 1)
-  for (const [routine, stoolInstalled] of [
-    [initial, false],
-    [placed, true],
-  ] as const) {
-    expect(
-      getCatFrame(routine, sleepOnStoolAt, false, stoolInstalled),
-    ).toMatchObject({
+  const empty = updateCatSeats(initial, 0, emptySeats)
+  const placed = updateCatSeats(empty, sleepOnStoolAt - 1, stoolSeats)
+  for (const routine of [empty, placed]) {
+    expect(getCatFrame(routine, sleepOnStoolAt)).toMatchObject({
       pose: 'sleeping',
       x: CAT_REST_SPOTS.right,
       bottom: CAT_FLOOR_BOTTOM,
-      onStool: false,
+      onSeat: undefined,
     })
   }
-  const nextVisitAt = CAT_STOOL_EVERY_CYCLES * cycleMs + sleepOnStoolAt
-  expect(getCatFrame(placed, nextVisitAt, false, true).onStool).toBe(true)
+  const nextVisitAt = CAT_SEAT_EVERY_CYCLES * cycleMs + sleepOnStoolAt
+  expect(getCatFrame(placed, nextVisitAt).onSeat).toBe('stool')
 })
 
 it('keeps the new resting spot during a menu pause and respects reduced motion', () => {
-  expect(getCatFrame(initial, jumpToStoolAt + 200, true, true)).toMatchObject({
+  expect(getCatFrame(stoolRoutine, jumpToStoolAt + 200, true)).toMatchObject({
     pose: 'crouch',
     bottom: CAT_FLOOR_BOTTOM,
     airborne: false,
   })
-  const menu = pauseCat(initial, sleepOnStoolAt)
+  const menu = pauseCat(stoolRoutine, sleepOnStoolAt)
   const now = sleepOnStoolAt + 10_000
-  expect(getCatFrame(menu, now, false, true)).toMatchObject({
+  expect(getCatFrame(menu, now)).toMatchObject({
     x: CAT_REST_SPOTS.stoolSeat,
-    onStool: true,
+    onSeat: 'stool',
     menuOpen: true,
   })
-  expect(getCatFrame(resumeCat(menu, now), now, true, true)).toMatchObject({
+  expect(getCatFrame(resumeCat(menu, now), now, true)).toMatchObject({
     pose: 'sleeping',
     x: CAT_REST_SPOTS.stoolSeat,
-    onStool: true,
+    onSeat: 'stool',
+  })
+})
+
+const benchApproach = CAT_SEAT_MOTION.bench.approach
+const benchLeave = CAT_SEAT_MOTION.bench.leave
+const jumpToBenchAt =
+  walkToStoolAt + benchApproach[0].durationMs + benchApproach[1].durationMs
+const sleepOnBenchAt =
+  walkToStoolAt + benchApproach.reduce((ms, step) => ms + step.durationMs, 0)
+
+it('alternates the bench and stool across furniture naps, with floor naps in between', () => {
+  const both = updateCatSeats(initial, 0, bothSeats)
+  const takeoff = getCatFrame(both, jumpToBenchAt + 200)
+  expect(takeoff).toMatchObject({
+    pose: 'jump-up',
+    facing: 'left',
+    airborne: true,
+  })
+  expect(takeoff.x).toBeLessThan(CAT_REST_SPOTS.benchBase)
+  expect(getCatFrame(both, sleepOnBenchAt)).toMatchObject({
+    pose: 'sleeping',
+    onSeat: 'bench',
+    x: CAT_REST_SPOTS.benchSeat,
+    bottom: CAT_BENCH_BOTTOM,
+  })
+  const leaveAt =
+    cycleMs - benchLeave.slice(2).reduce((ms, step) => ms + step.durationMs, 0)
+  expect(getCatFrame(both, leaveAt)).toMatchObject({
+    pose: 'jump-down',
+    facing: 'right',
+    airborne: true,
+  })
+  expect(getCatFrame(both, cycleMs + sleepOnBenchAt).onSeat).toBeUndefined()
+  expect(
+    getCatFrame(both, CAT_SEAT_EVERY_CYCLES * cycleMs + sleepOnBenchAt).onSeat,
+  ).toBe('stool')
+  expect(getCatFrame(both, jumpToBenchAt + 200, true)).toMatchObject({
+    pose: 'crouch',
+    bottom: CAT_FLOOR_BOTTOM,
+    airborne: false,
+  })
+})
+
+it('alights near a stored bench, returns to the floor and uses the stool on the next eligible nap', () => {
+  const both = updateCatSeats(initial, 0, bothSeats)
+  const frame = getCatFrame(both, sleepOnBenchAt)
+  const removed = updateCatSeats(both, sleepOnBenchAt, stoolSeats)
+  const exit = removed.seatExit
+  if (!exit) throw new Error('Expected the cat to hop off')
+  expect(getCatFrame(removed, sleepOnBenchAt)).toMatchObject({
+    x: frame.x,
+    bottom: frame.bottom,
+    pose: 'jump-down',
+    onSeat: undefined,
+  })
+  expect(
+    getCatFrame(removed, sleepOnBenchAt + CAT_SEAT_EXIT.jumpMs),
+  ).toMatchObject({
+    x: CAT_REST_SPOTS.benchBase,
+    bottom: CAT_FLOOR_BOTTOM,
+    pose: 'crouch',
+  })
+  expect(getCatFrame(removed, exit.endsAt)).toMatchObject({
+    pose: 'sleeping',
+    x: CAT_REST_SPOTS.right,
+    onSeat: undefined,
+  })
+  const nextNap =
+    exit.endsAt +
+    CAT_SEAT_EVERY_CYCLES * cycleMs +
+    sleepOnStoolAt -
+    walkToStoolAt
+  expect(getCatFrame(removed, nextNap).onSeat).toBe('stool')
+})
+
+it('waits until another nap to use a newly placed bench and leaves the bench with reduced motion', () => {
+  const empty = updateCatSeats(initial, 0, emptySeats)
+  const late = updateCatSeats(empty, sleepOnBenchAt, benchSeats)
+  expect(getCatFrame(late, sleepOnBenchAt).onSeat).toBeUndefined()
+  const nextNap = CAT_SEAT_EVERY_CYCLES * cycleMs + sleepOnBenchAt
+  expect(getCatFrame(late, nextNap).onSeat).toBe('bench')
+  const stored = updateCatSeats(late, nextNap, emptySeats, true)
+  expect(getCatFrame(stored, nextNap, true)).toMatchObject({
+    bottom: CAT_FLOOR_BOTTOM,
+    onSeat: undefined,
+    airborne: false,
   })
 })
 

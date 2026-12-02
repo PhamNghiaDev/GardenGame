@@ -387,6 +387,7 @@ export function Shop({
                     />
                     <BalconyArtwork
                       art={homeSceneArt}
+                      bench={save.bench === 'installed'}
                       now={now}
                       largePot={
                         save.largePot || preview.slot === LARGE_POT_SLOT

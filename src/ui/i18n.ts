@@ -2,6 +2,29 @@ import { useGameStore } from '../store/gameStore'
 import type { Language } from '../game/types'
 
 const english = {
+  'Băng ghế gỗ': 'Wooden bench',
+  'Vị trí chậu trái': 'Left pot spot',
+  'Xem trước băng ghế đệm kem ở vị trí chậu trái':
+    'Preview the cream-cushioned bench in the left pot spot',
+  'Hiện băng ghế xem trước': 'Show bench in preview',
+  'Mua và đặt băng ghế': 'Buy and place bench',
+  'Mua để cất': 'Buy and store',
+  'Đặt băng ghế': 'Place bench',
+  'Cất băng ghế': 'Store bench',
+  'Mua một lần. Cất ghế để dùng lại chậu trái.':
+    'Buy once. Store the bench to use the left pot again.',
+  'Chỉ đặt băng ghế khi chậu trái trống và sẵn sàng.':
+    'The left pot must be empty and available to place the bench.',
+  'Cất băng ghế trong Shop để dùng lại chậu trái.':
+    'Store the bench in the Shop to use the left pot again.',
+  'Đã mua và cất băng ghế.': 'Bench purchased and stored.',
+  'Đã mua và đặt băng ghế.': 'Bench purchased and placed.',
+  'Đã đặt băng ghế.': 'Bench placed.',
+  'Đã cất băng ghế. Chậu trái đã trở lại.':
+    'Bench stored. The left pot is back.',
+  'Bạn đã sở hữu băng ghế này.': 'You already own this bench.',
+  'Bạn chưa sở hữu băng ghế này.': 'You do not own this bench yet.',
+  'Ban công với băng ghế gỗ': 'Balcony with a wooden bench',
   'Ống thủy canh': 'Hydroponic tube',
   'Xà lách': 'Lettuce',
   'Đã lắp ống thủy canh trên lan can.':

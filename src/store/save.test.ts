@@ -165,6 +165,7 @@ it('upgrades v3 without losing hanging plants and round-trips disabled custom li
     stool: 'not-owned',
     teaTable: 'not-owned',
     yarnBall: 'not-owned',
+    bench: 'not-owned',
     catBond: 0,
     largePot: false,
     audio: DEFAULT_AUDIO,
@@ -209,6 +210,7 @@ it('defaults a v4 garden to Vietnamese and restores English without changing pro
     stool: 'not-owned',
     teaTable: 'not-owned',
     yarnBall: 'not-owned',
+    bench: 'not-owned',
     catBond: 0,
     largePot: false,
     language: 'vi',
@@ -531,6 +533,23 @@ it('adds Bond to a v14 garden and preserves scores across reload', () => {
   expect(readGameSave(JSON.parse(JSON.stringify(saved)))).toEqual(saved)
   for (const invalid of [-1, 2.5, 101, '12'])
     expect(() => readGameSave({ ...migrated, catBond: invalid })).toThrow()
+})
+
+it('adds the bench to a v17 garden without replacing its left plant and saves both bench states', () => {
+  const { bench, ...old } = createInitialSave()
+  const left = { plantId: 'rosie', plantedAt: now }
+  const before = { ...old, coins: 240, pots: { ...old.pots, left } }
+  const migrated = migrateSave(before, 17)
+  expect(migrated).toEqual({ ...before, bench })
+  const stored = { ...migrated, bench: 'stored' }
+  expect(readGameSave(JSON.parse(JSON.stringify(stored)))).toEqual(stored)
+  expect(() => readGameSave({ ...migrated, bench: 'installed' })).toThrow()
+  const placed = {
+    ...migrated,
+    bench: 'installed',
+    pots: { ...migrated.pots, left: null },
+  }
+  expect(readGameSave(JSON.parse(JSON.stringify(placed)))).toEqual(placed)
 })
 
 it('upgrades a v16 garden and persists ownership and ongoing lettuce growth', () => {

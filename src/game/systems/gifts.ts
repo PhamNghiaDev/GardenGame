@@ -2,6 +2,7 @@ import { canPlantInPot, SHARED_POT_IDS } from '../config/economy'
 import { isHomeOnlyPlant, PLANTS, type PlantId } from '../config/plants'
 import type { GameSave, GiftTransfer } from '../types'
 import { getPlantStage } from './growth'
+import { isPotBlockedByBench } from './garden'
 
 export function giftablePlants(save: GameSave, now: number) {
   return SHARED_POT_IDS.flatMap((potId) => {
@@ -20,6 +21,7 @@ export function giftPlantingSlots(save: GameSave, plantId: PlantId) {
   return SHARED_POT_IDS.filter(
     (id) =>
       save.pots[id] === null &&
+      !isPotBlockedByBench(save, id) &&
       canPlantInPot(plantId, id) &&
       save.giftTransfer?.potId !== id,
   )

@@ -5,6 +5,7 @@ import { isSceneId } from '../game/config/scenes'
 import { DEFAULT_RESOLUTION, validResolution } from '../game/config/display'
 import type { PersistStorage } from 'zustand/middleware'
 import {
+  BENCH_SLOT,
   canPlantInPot,
   HANGING_IDS,
   HYDROPONIC_SLOT,
@@ -25,7 +26,7 @@ import type { GameSave, PlantedPot, PlantQuantities, Pot } from '../game/types'
 
 export const LEGACY_SAVE_KEY = 'balcony-garden-v1'
 export const SAVE_KEY = 'balcony-garden-save'
-export const SAVE_VERSION = 17
+export const SAVE_VERSION = 18
 
 export function createInitialSave(): GameSave {
   return {
@@ -39,6 +40,7 @@ export function createInitialSave(): GameSave {
     stool: 'not-owned',
     teaTable: 'not-owned',
     yarnBall: 'not-owned',
+    bench: 'not-owned',
     catBond: 0,
     largePot: false,
     coins: STARTING_COINS,
@@ -230,6 +232,12 @@ function isGameSave(value: unknown): value is GameSave {
     (value.yarnBall === 'not-owned' ||
       value.yarnBall === 'stored' ||
       value.yarnBall === 'installed') &&
+    (value.bench === 'not-owned' ||
+      value.bench === 'stored' ||
+      (value.bench === 'installed' &&
+        pots[BENCH_SLOT] === null &&
+        (!isRecord(value.giftTransfer) ||
+          value.giftTransfer.potId !== BENCH_SLOT))) &&
     isNonnegativeInteger(value.catBond) &&
     value.catBond <= CAT_BOND_MAX &&
     isRecord(value.audio) &&
@@ -252,6 +260,7 @@ export function migrateSave(saved: unknown, fromVersion: number): GameSave {
     fromVersion < SAVE_VERSION
   ) {
     const next = { ...saved }
+    if (fromVersion < 18) Object.assign(next, { bench: 'not-owned' })
     if (
       fromVersion < 17 &&
       isRecord(next.pots) &&
@@ -346,6 +355,7 @@ function isScaffoldSave(save: GameSave): boolean {
     save.unlockedPlantIds.length === 1 &&
     FLOOR_POT_IDS.every((id) => save.pots[id] === null) &&
     save.pots[HYDROPONIC_SLOT] === undefined &&
+    save.bench === 'not-owned' &&
     Object.values(save.seedCounts).every((count) => count === 0) &&
     Object.values(save.harvestCounts).every((count) => count === 0)
   )

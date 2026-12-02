@@ -6,7 +6,11 @@ import { openCompactWindow } from './platform/pip'
 import { WATER_BONUS_PERCENT } from './game/config/growth'
 import { harvestName, PLANTS } from './game/config/plants'
 import type { PlantId } from './game/config/plants'
-import { seedsForPot, type GardenResult } from './game/systems/garden'
+import {
+  isPotBlockedByBench,
+  seedsForPot,
+  type GardenResult,
+} from './game/systems/garden'
 import { SCENES } from './game/config/scenes'
 import { curtainStyle } from './game/systems/gardenPreview'
 import type { PlantedPot, PotId, Tool } from './game/types'
@@ -47,6 +51,21 @@ function resultMessage(
   if (result.kind === 'installed-curtain') return t('Đã lắp rèm.')
   if (result.kind === 'stored-curtain') return t('Đã tháo và cất rèm.')
   if ('decoration' in result) {
+    if (result.decoration === 'bench') {
+      const messages = {
+        'bought-floor-decor': 'Đã mua và đặt băng ghế.',
+        'placed-floor-decor': 'Đã đặt băng ghế.',
+        'stored-floor-decor': 'Đã cất băng ghế. Chậu trái đã trở lại.',
+        'floor-decor-owned': 'Bạn đã sở hữu băng ghế này.',
+        'floor-decor-not-owned': 'Bạn chưa sở hữu băng ghế này.',
+      } as const
+      if (
+        result.kind === 'bought-floor-decor' &&
+        result.save.bench === 'stored'
+      )
+        return t('Đã mua và cất băng ghế.')
+      return t(messages[result.kind])
+    }
     if (result.decoration === 'yarnBall') {
       const messages = {
         'bought-floor-decor': 'Đã mua và đặt cuộn len.',
@@ -122,6 +141,12 @@ function resultMessage(
         : t('Cây đã trưởng thành. Dùng xẻng để thu hoạch.'),
     'pot-changed': t('Chậu đã thay đổi. Chạm lại để tiếp tục.'),
     'gift-pending': t('Chậu đang chờ giao dịch quà. Mở Hộp thư để thử lại.'),
+    'bench-needs-empty-pot': t(
+      'Chỉ đặt băng ghế khi chậu trái trống và sẵn sàng.',
+    ),
+    'pot-replaced-by-bench': t(
+      'Cất băng ghế trong Shop để dùng lại chậu trái.',
+    ),
   }
   return messages[result.kind]
 }
@@ -284,13 +309,6 @@ export function App() {
   }
 
   function report(result: SettledResult) {
-    if (
-      (result.kind === 'bought-floor-decor' ||
-        result.kind === 'placed-floor-decor') &&
-      result.decoration === 'stool'
-    ) {
-      useUiStore.getState().recordStoolPlacement(Date.now())
-    }
     playGardenEffect(result.kind)
     setNotice({ text: resultMessage(result, tool, t) })
   }
@@ -299,6 +317,7 @@ export function App() {
     if (
       !tool &&
       !seed &&
+      !isPotBlockedByBench(save, id) &&
       save.giftTransfer?.potId !== id &&
       save.pots[id] === null &&
       seedsForPot(save.seedCounts, id, save.largePot).length > 1
@@ -347,6 +366,7 @@ export function App() {
     <div className="garden-stage">
       <Balcony
         largePot={save.largePot}
+        bench={save.bench === 'installed'}
         garden={{
           scene: save.scene,
           stool: stoolInstalled,
@@ -385,6 +405,7 @@ export function App() {
           <>
             <PotControls
               largePot={save.largePot}
+              bench={save.bench}
               pots={save.pots}
               now={now}
               seeds={save.seedCounts}

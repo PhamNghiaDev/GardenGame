@@ -6,6 +6,10 @@
 
 ## Xong
 
+- Phase Dynamic Tier 2 · Mèo lấy đà, nhảy lên băng ghế đệm kem, cuộn tròn ngủ rồi nhảy xuống. Có cả hai ghế thì luân phiên các lượt ngủ trên ghế đẩu và băng ghế, xen kẽ lượt trên sàn. Đã thử chuyển Full, Compact 400 × 300 và cửa sổ nổi khi đang ngủ, cất băng ghế giữa lượt và kiểm tra chuyển động giảm. `pnpm check` qua 140 test, build thành công.
+
+- Phase Dynamic Tier 1 · Băng ghế gỗ đệm kem 180 vàng, xem thử cạnh bàn trà trong Shop. Đặt khi chậu trái trống, mua để cất khi chậu đang có cây hoặc chờ nhận quà. Cất ghế trả lại chậu trái, đặt lại miễn phí. Đã thử nâng save v17 lên v18, giữ cây, tải lại khi ghế đang đặt và đã cất, rồi gieo lại ở chậu trái. Đã kiểm tra Full, Compact 400 × 300 và cửa sổ nổi. `pnpm check` qua 137 test, build thành công.
+
 - Phase Dynamic Tier 3 · Ống thủy canh giá 120 vàng có xem thử trong Kiểu chậu, lắp trên lan can và mở hạt xà lách giá 25 vàng. Rau lớn sau 70 giây, thu bằng xẻng và bán được 75 vàng. Đã thử nâng save v16 lên v17, tải lại khi ống trống và khi rau đang lớn, thu hoạch và bán. Đã kiểm tra Full, Compact 400 × 300 và cửa sổ nổi cùng cam lùn và ba chậu treo. `pnpm check` qua 133 test, build GitHub Pages thành công.
 
 - Phase Dynamic Tier 3 · Chậu lớn giá 100 vàng có xem thử trong Kiểu chậu. Nâng chậu giữa giữ cây đang trồng và mở hạt cam lùn giá 30 vàng. Cam ra quả sau 150 giây, thu bằng xẻng và bán được 90 vàng/quả. Đã thử nâng save v15 lên v16, tải lại khi cây đang lớn và đã ra quả, kiểm tra tán trong Full, Compact 400 × 300 và cửa sổ nổi Chromium. `pnpm check` qua 131 test, build GitHub Pages thành công.

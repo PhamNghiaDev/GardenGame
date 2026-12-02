@@ -1,7 +1,7 @@
 import { isVine, needsLargePot } from '../../game/config/plants'
 import { useTranslation } from '../i18n'
 import { isHanging, POT_IDS } from '../../game/config/economy'
-import { seedsForPot } from '../../game/systems/garden'
+import { isPotBlockedByBench, seedsForPot } from '../../game/systems/garden'
 import { getPlantStage } from '../../game/systems/growth'
 import type { GameSave, PotId, Tool } from '../../game/types'
 import { potLayout, stageHeight, stageWidth } from './layout'
@@ -10,6 +10,7 @@ import { potLabel } from './potLabel'
 interface PotControlsProps {
   pots: GameSave['pots']
   largePot: boolean
+  bench: GameSave['bench']
   now: number
   seeds: GameSave['seedCounts']
   tool: Tool | null
@@ -19,6 +20,7 @@ interface PotControlsProps {
 export function PotControls({
   pots,
   largePot,
+  bench,
   now,
   seeds,
   tool,
@@ -32,7 +34,7 @@ export function PotControls({
     >
       {POT_IDS.map((id) => {
         const pot = pots[id]
-        if (pot === undefined) return null
+        if (pot === undefined || isPotBlockedByBench({ bench }, id)) return null
         const { x, controls } = potLayout(id, largePot)
         const stage = getPlantStage(pot, now)
         const wet =

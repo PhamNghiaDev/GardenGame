@@ -23,7 +23,9 @@ export const FLOOR_DECOR_PRICES = {
   stool: 100,
   teaTable: 140,
   yarnBall: 40,
+  bench: 180,
 } as const
+export const BENCH_SLOT = 'left'
 export type FloorDecoration = keyof typeof FLOOR_DECOR_PRICES
 export function canPlantInPot(
   plantId: PlantId,

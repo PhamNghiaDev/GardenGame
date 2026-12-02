@@ -24,6 +24,7 @@ import {
   buyHangingPot,
   buyLargePot,
   buyHydroponicTube,
+  canPlaceBench,
   buySeed,
   seedsForPot,
   unlockPlant,
@@ -55,6 +56,7 @@ function fresh(): GameSave {
     stool: 'not-owned',
     teaTable: 'not-owned',
     yarnBall: 'not-owned',
+    bench: 'not-owned',
     catBond: 0,
     largePot: false,
     audio: DEFAULT_AUDIO,
@@ -69,6 +71,36 @@ function changed(result: GardenResult): GameSave {
 }
 
 describe('garden transactions', () => {
+  it('stores a purchased bench while the left pot is occupied and returns the empty slot for free', () => {
+    const price = FLOOR_DECOR_PRICES.bench
+    const start = { ...fresh(), coins: price, seedCounts: { rosie: 2 } }
+    const planted = changed(usePot(start, 'left', null, now, 'rosie'))
+    expect(canPlaceBench(planted)).toBe(false)
+    expect(
+      buyFloorDecoration({ ...planted, coins: price - 1 }, 'bench').kind,
+    ).toBe('low-coins')
+    const bought = changed(buyFloorDecoration(planted, 'bench'))
+    expect(bought.bench).toBe('stored')
+    expect(bought.coins).toBe(0)
+    expect(bought.pots).toBe(planted.pots)
+    expect(buyFloorDecoration(bought, 'bench').kind).toBe('floor-decor-owned')
+    expect(setFloorDecorationPlaced(bought, 'bench', true).kind).toBe(
+      'bench-needs-empty-pot',
+    )
+
+    const ripe = now + rosie.matureAfterMs
+    const harvested = changed(usePot(bought, 'left', 'shovel', ripe))
+    const placed = changed(setFloorDecorationPlaced(harvested, 'bench', true))
+    expect(placed.bench).toBe('installed')
+    expect(placed.coins).toBe(0)
+    expect(usePot(placed, 'left', null, ripe).kind).toBe(
+      'pot-replaced-by-bench',
+    )
+    const stored = changed(setFloorDecorationPlaced(placed, 'bench', false))
+    expect(stored).toEqual(harvested)
+    expect(usePot(stored, 'left', null, ripe).kind).toBe('planted')
+  })
+
   it('buys one hydroponic tube and grows lettuce through harvest without changing existing pots', () => {
     const id = 'lettuce'
     const slot = HYDROPONIC_SLOT
@@ -164,7 +196,7 @@ describe('garden transactions', () => {
     expect(sold.coins).toBe(plant.sellPrice)
   })
 
-  it.each(['stool', 'teaTable', 'yarnBall'] as const)(
+  it.each(['stool', 'teaTable', 'yarnBall', 'bench'] as const)(
     'charges once for %s and keeps ownership when stored',
     (decoration) => {
       const price = FLOOR_DECOR_PRICES[decoration]

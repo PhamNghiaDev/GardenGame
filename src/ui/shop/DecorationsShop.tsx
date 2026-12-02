@@ -6,6 +6,7 @@ import { StoolArtwork } from '../../art/StoolArtwork'
 import { TeaTableArtwork } from '../../art/TeaTableArtwork'
 import { YarnBallArtwork } from '../../art/YarnBallArtwork'
 import yarnThumbnail from '../../art/assets/pets/yarn-ball.webp'
+import benchThumbnail from '../../art/assets/furniture/cream-bench.webp'
 import {
   CURTAIN_PRICE,
   LAMP_HOOKS,
@@ -15,6 +16,7 @@ import {
   type LampHook,
 } from '../../game/config/economy'
 import { curtainStyle } from '../../game/systems/gardenPreview'
+import { canPlaceBench } from '../../game/systems/garden'
 import type { GameSave } from '../../game/types'
 import { useTranslation } from '../i18n'
 import { BalconyArtwork } from '../scene/Balcony'
@@ -48,6 +50,16 @@ const floorDecorDetails = {
     storeLabel: 'Cất bàn',
     viewBox: '0 980 1055 460',
   },
+  bench: {
+    name: 'Băng ghế gỗ',
+    location: 'Vị trí chậu trái',
+    previewLabel: 'Xem trước băng ghế đệm kem ở vị trí chậu trái',
+    toggleLabel: 'Hiện băng ghế xem trước',
+    buyLabel: 'Mua và đặt băng ghế',
+    placeLabel: 'Đặt băng ghế',
+    storeLabel: 'Cất băng ghế',
+    viewBox: '0 1020 910 400',
+  },
   yarnBall: {
     name: 'Cuộn len',
     location: 'Sàn ban công',
@@ -70,6 +82,8 @@ interface DecorationsShopProps {
     | 'curtain'
     | 'stool'
     | 'teaTable'
+    | 'bench'
+    | 'giftTransfer'
     | 'largePot'
     | 'yarnBall'
     | 'scene'
@@ -111,6 +125,7 @@ export function DecorationsShop({
   const floorOwned = floorItem !== null && save[floorItem] !== 'not-owned'
   const floorPlaced = floorItem !== null && save[floorItem] === 'installed'
   const floorPrice = floorItem ? FLOOR_DECOR_PRICES[floorItem] : 0
+  const benchBlocked = floorItem === 'bench' && !canPlaceBench(save)
   const showFloor =
     floorItem !== null &&
     (previewFloor[floorItem] ?? save[floorItem] !== 'stored')
@@ -162,7 +177,10 @@ export function DecorationsShop({
               ) : id === 'teaTable' ? (
                 <TeaTableArtwork />
               ) : (
-                <img src={yarnThumbnail} alt="" />
+                <img
+                  src={id === 'bench' ? benchThumbnail : yarnThumbnail}
+                  alt=""
+                />
               )}
             </span>
             <span>{t(floorDecorDetails[id].name)}</span>
@@ -196,6 +214,9 @@ export function DecorationsShop({
           />
           <BalconyArtwork
             largePot={save.largePot}
+            bench={
+              floorItem === 'bench' ? showFloor : save.bench === 'installed'
+            }
             art={homeSceneArt}
             garden={{
               pots: save.pots,
@@ -320,13 +341,22 @@ export function DecorationsShop({
                 ? t('Cần thêm {0} vàng', floorPrice - save.coins)
                 : floorItem === 'yarnBall'
                   ? t('Đặt trên sàn để mèo thỉnh thoảng vờn len.')
-                  : t('Mua một lần, đặt hoặc cất miễn phí.')}
+                  : floorItem === 'bench'
+                    ? t('Mua một lần. Cất ghế để dùng lại chậu trái.')
+                    : t('Mua một lần, đặt hoặc cất miễn phí.')}
             </p>
+            {benchBlocked && (
+              <p>{t('Chỉ đặt băng ghế khi chậu trái trống và sẵn sàng.')}</p>
+            )}
           </div>
           <button
             type="button"
             className="trade-button"
-            disabled={!floorOwned && save.coins < floorPrice}
+            disabled={
+              floorOwned
+                ? !floorPlaced && benchBlocked
+                : save.coins < floorPrice
+            }
             onClick={() => {
               if (floorOwned)
                 onSetFloorDecorationPlaced(floorItem, !floorPlaced)
@@ -342,7 +372,8 @@ export function DecorationsShop({
               )
             ) : (
               <>
-                {t(floorDetails.buyLabel)} <CoinIcon /> {floorPrice}
+                {benchBlocked ? t('Mua để cất') : t(floorDetails.buyLabel)}{' '}
+                <CoinIcon /> {floorPrice}
               </>
             )}
           </button>
