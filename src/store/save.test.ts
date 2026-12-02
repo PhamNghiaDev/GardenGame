@@ -535,6 +535,63 @@ it('adds Bond to a v14 garden and preserves scores across reload', () => {
     expect(() => readGameSave({ ...migrated, catBond: invalid })).toThrow()
 })
 
+it('keeps a v18 garden and restores pending special gifts for the correct pots', () => {
+  const before = {
+    ...createInitialSave(),
+    coins: 184,
+    largePot: true,
+    bench: 'installed' as const,
+  }
+  const upgraded = migrateSave(before, 18)
+  expect(upgraded).toEqual(before)
+  const operationId = '10000000-0000-4000-8000-000000000001'
+  const save = {
+    ...upgraded,
+    pots: { ...upgraded.pots, hydroponic: null },
+    giftRevision: operationId,
+  }
+  for (const [plantId, potId] of [
+    ['dwarf-orange', 'center'],
+    ['lettuce', 'hydroponic'],
+  ] as const) {
+    const giftTransfer = {
+      kind: 'claim',
+      giftId: '20000000-0000-4000-8000-000000000002',
+      operationId,
+      accountCode: 'ABCABCABCABC',
+      plantId,
+      potId,
+    }
+    const pending = { ...save, giftTransfer }
+    expect(readGameSave(JSON.parse(JSON.stringify(pending)))).toEqual(pending)
+    expect(() =>
+      readGameSave({
+        ...pending,
+        giftTransfer: { ...giftTransfer, potId: 'right' },
+      }),
+    ).toThrow()
+    const unowned =
+      potId === 'center'
+        ? { ...pending, largePot: false }
+        : { ...pending, pots: upgraded.pots }
+    expect(() => readGameSave(unowned)).toThrow()
+    const sending = {
+      ...save,
+      pots: { ...save.pots, [potId]: { plantId, plantedAt: now } },
+      giftTransfer: {
+        operationId,
+        accountCode: giftTransfer.accountCode,
+        kind: 'send',
+        friendshipId: giftTransfer.giftId,
+        plantId,
+        potId,
+        plantedAt: now,
+      },
+    }
+    expect(readGameSave(JSON.parse(JSON.stringify(sending)))).toEqual(sending)
+  }
+})
+
 it('adds the bench to a v17 garden without replacing its left plant and saves both bench states', () => {
   const { bench, ...old } = createInitialSave()
   const left = { plantId: 'rosie', plantedAt: now }

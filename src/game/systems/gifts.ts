@@ -1,14 +1,13 @@
-import { canPlantInPot, SHARED_POT_IDS } from '../config/economy'
-import { isHomeOnlyPlant, PLANTS, type PlantId } from '../config/plants'
+import { canPlantInPot, POT_IDS } from '../config/economy'
+import { PLANTS, type PlantId } from '../config/plants'
 import type { GameSave, GiftTransfer } from '../types'
 import { getPlantStage } from './growth'
 import { isPotBlockedByBench } from './garden'
 
 export function giftablePlants(save: GameSave, now: number) {
-  return SHARED_POT_IDS.flatMap((potId) => {
+  return POT_IDS.flatMap((potId) => {
     const plant = save.pots[potId]
     return plant &&
-      !isHomeOnlyPlant(plant.plantId) &&
       getPlantStage(plant, now) === 'mature' &&
       save.giftTransfer?.potId !== potId
       ? [{ potId, plant }]
@@ -17,12 +16,11 @@ export function giftablePlants(save: GameSave, now: number) {
 }
 
 export function giftPlantingSlots(save: GameSave, plantId: PlantId) {
-  if (isHomeOnlyPlant(plantId)) return []
-  return SHARED_POT_IDS.filter(
+  return POT_IDS.filter(
     (id) =>
       save.pots[id] === null &&
       !isPotBlockedByBench(save, id) &&
-      canPlantInPot(plantId, id) &&
+      canPlantInPot(plantId, id, save.largePot) &&
       save.giftTransfer?.potId !== id,
   )
 }
@@ -34,7 +32,6 @@ export function reserveGift(
 ) {
   if (
     save.giftTransfer ||
-    isHomeOnlyPlant(transfer.plantId) ||
     save.giftRevision === `${transfer.operationId}:settled`
   )
     return undefined

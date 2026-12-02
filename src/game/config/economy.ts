@@ -10,8 +10,11 @@ export const HYDROPONIC_SLOT = 'hydroponic'
 export const HYDROPONIC_PRICE = 120
 
 export const HANGING_IDS = ['hanging', 'hangingLeft', 'hangingRight'] as const
-export const SHARED_POT_IDS = [...FLOOR_POT_IDS, ...HANGING_IDS] as const
-export const POT_IDS = [...SHARED_POT_IDS, HYDROPONIC_SLOT] as const
+export const POT_IDS = [
+  ...FLOOR_POT_IDS,
+  ...HANGING_IDS,
+  HYDROPONIC_SLOT,
+] as const
 export function isHanging(
   id: (typeof POT_IDS)[number],
 ): id is (typeof HANGING_IDS)[number] {

@@ -8,7 +8,6 @@ interface PlantDefinition {
   hangingOnly?: true
   largePotOnly?: true
   hydroponicOnly?: true
-  homeOnly?: true
   harvestName?: string
   flowersAtMaturity?: true
   unlockPrice: number
@@ -82,7 +81,6 @@ export const PLANTS = {
     name: 'Cam lùn',
     harvestName: 'Quả cam',
     largePotOnly: true,
-    homeOnly: true,
     seedPrice: 30,
     sellPrice: 90,
     sproutAfterMs: 30_000,
@@ -93,7 +91,6 @@ export const PLANTS = {
   lettuce: {
     name: 'Xà lách',
     hydroponicOnly: true,
-    homeOnly: true,
     seedPrice: 25,
     sellPrice: 75,
     sproutAfterMs: 18_000,
@@ -116,10 +113,6 @@ export function needsLargePot(id: PlantId): boolean {
 
 export function needsHydroponics(id: PlantId): boolean {
   return 'hydroponicOnly' in PLANTS[id]
-}
-
-export function isHomeOnlyPlant(id: PlantId): boolean {
-  return 'homeOnly' in PLANTS[id]
 }
 
 export function harvestName(id: PlantId) {

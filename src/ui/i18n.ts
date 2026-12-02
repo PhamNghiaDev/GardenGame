@@ -2,6 +2,10 @@ import { useGameStore } from '../store/gameStore'
 import type { Language } from '../game/types'
 
 const english = {
+  'Cần chậu lớn còn trống để trồng lại.':
+    'You need an empty large pot to replant.',
+  'Cần ống thủy canh còn trống để trồng lại.':
+    'You need an empty hydroponic tube to replant.',
   'Băng ghế gỗ': 'Wooden bench',
   'Vị trí chậu trái': 'Left pot spot',
   'Xem trước băng ghế đệm kem ở vị trí chậu trái':

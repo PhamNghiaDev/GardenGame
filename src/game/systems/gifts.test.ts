@@ -60,6 +60,53 @@ const claim = {
 } as const satisfies GiftTransfer
 
 describe('gifting plants', () => {
+  it.each([
+    ['dwarf-orange', 'center'],
+    ['lettuce', 'hydroponic'],
+  ] as const)(
+    'gifts mature %s and lets the recipient harvest it or replant it in %s',
+    (plantId, potId) => {
+      const plantedAt = now - PLANTS[plantId].matureAfterMs
+      const sender = { ...freshGarden(), largePot: true }
+      sender.pots[potId] = { plantId, plantedAt }
+      const offer = { ...send, plantId, potId, plantedAt }
+      expect(giftablePlants(sender, now - 1)).toEqual([])
+      expect(reserveGift(sender, offer, now - 1)).toBeUndefined()
+      expect(giftablePlants(sender, now)).toEqual([
+        { potId, plant: sender.pots[potId] },
+      ])
+      const outgoing = reserveGift(sender, offer, now)!
+      expect(usePot(outgoing, potId, 'shovel', now).kind).toBe('gift-pending')
+      expect(
+        settleGift(outgoing, offer.operationId, true, now)?.pots[potId],
+      ).toBeNull()
+
+      const receiver = freshGarden()
+      const incoming = { ...claim, plantId, potId }
+      expect(giftPlantingSlots(receiver, plantId)).toEqual([])
+      expect(reserveGift(receiver, incoming, now)).toBeUndefined()
+      const harvest = reserveGift(receiver, { ...incoming, potId: null }, now)!
+      const collected = settleGift(harvest, incoming.operationId, true, now)!
+      expect(collected.harvestCounts[plantId]).toBe(1)
+      expect(collected.pots).toEqual(receiver.pots)
+      expect(
+        settleGift(collected, incoming.operationId, true, now),
+      ).toBeUndefined()
+
+      receiver.largePot = true
+      receiver.pots.hydroponic = null
+      expect(giftPlantingSlots(receiver, plantId)).toEqual([potId])
+      expect(
+        reserveGift(receiver, { ...incoming, potId: 'left' }, now),
+      ).toBeUndefined()
+      const reserved = reserveGift(receiver, incoming, now)!
+      const replanted = settleGift(reserved, incoming.operationId, true, now)!
+      expect(getPlantStage(replanted.pots[potId]!, now)).toBe('mature')
+      expect(replanted.harvestCounts[plantId]).toBeUndefined()
+      expect(giftPlantingSlots(replanted, plantId)).toEqual([])
+    },
+  )
+
   it('keeps the bench and pending gift from occupying the left pot together', () => {
     const gift = { ...claim, plantId: 'rosie', potId: 'left' } as const
     const stored = { ...freshGarden(), bench: 'stored' } as const

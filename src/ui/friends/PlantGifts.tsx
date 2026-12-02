@@ -1,6 +1,11 @@
 import { useId, useState } from 'react'
 import { PlantIcon } from '../../art/PlantIcon'
-import { PLANTS } from '../../game/config/plants'
+import {
+  harvestName,
+  needsHydroponics,
+  needsLargePot,
+  PLANTS,
+} from '../../game/config/plants'
 import { giftablePlants, giftPlantingSlots } from '../../game/systems/gifts'
 import type { PotId } from '../../game/types'
 import type { FriendEntry, PlantGift } from '../../multiplayer/friendsApi'
@@ -58,7 +63,8 @@ export function GiftOffer({
             <option value="">{t('Chọn cây trong chậu')}</option>
             {plants.map(({ potId, plant }) => (
               <option value={potId} key={potId}>
-                {t(PLANTS[plant.plantId].name)} · {potLabel(potId, t)}
+                {t(PLANTS[plant.plantId].name)} ·{' '}
+                {potLabel(potId, t, save.largePot)}
               </option>
             ))}
           </select>
@@ -108,7 +114,7 @@ function GiftCard({
     if (await claimGift(gift, slot)) {
       onClaimed(
         slot === null
-          ? t('Đã thu hoạch {0} vào Túi đồ.', name)
+          ? t('Đã thu hoạch {0} vào Túi đồ.', t(harvestName(gift.plantId)))
           : t('Đã trồng lại {0} trưởng thành.', name),
       )
     }
@@ -142,7 +148,7 @@ function GiftCard({
               <option value="">{t('Chọn chậu trống phù hợp')}</option>
               {slots.map((slot) => (
                 <option value={slot} key={slot}>
-                  {potLabel(slot, t)}
+                  {potLabel(slot, t, save.largePot)}
                 </option>
               ))}
             </select>
@@ -156,7 +162,13 @@ function GiftCard({
             </button>
           </div>
         ) : (
-          <p>{t('Chưa có chậu trống phù hợp.')}</p>
+          <p>
+            {needsLargePot(gift.plantId)
+              ? t('Cần chậu lớn còn trống để trồng lại.')
+              : needsHydroponics(gift.plantId)
+                ? t('Cần ống thủy canh còn trống để trồng lại.')
+                : t('Chưa có chậu trống phù hợp.')}
+          </p>
         )}
       </div>
     </li>

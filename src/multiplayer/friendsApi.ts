@@ -131,7 +131,7 @@ export function removeFriend(id: string) {
 }
 
 export function readPlantGifts() {
-  return rpc<PlantGift[]>('garden_plant_gifts')
+  return rpc<PlantGift[]>('garden_plant_gifts_v2')
 }
 
 export function transferPlantGift(transfer: GiftTransfer) {

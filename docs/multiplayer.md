@@ -6,9 +6,9 @@ Sau khi một người xác nhận **Xóa bạn**, danh sách của cả hai s�
 
 ## Tặng cây
 
-Trong **Bạn bè**, bấm **Tặng cây**, chọn cây trưởng thành còn trong chậu và bấm **Gửi cây**. Khi gửi thành công, chậu đó trống và người nhận thấy cây trong **Thông báo → Quà từ bạn bè**. Người nhận có thể thu hoạch vào Túi đồ hoặc chọn chậu trống phù hợp để trồng lại. Cây giữ giai đoạn trưởng thành. Trầu bà lá tim cần chậu treo đã mở.
+Trong **Bạn bè**, bấm **Tặng cây**, chọn cây trưởng thành còn trong chậu và bấm **Gửi cây**. Khi gửi thành công, chậu đó trống và người nhận thấy cây trong **Thông báo → Quà từ bạn bè**. Người nhận có thể thu hoạch vào Túi đồ hoặc chọn chậu trống phù hợp để trồng lại. Cây giữ giai đoạn trưởng thành. Trầu bà lá tim cần chậu treo đã mở, cam lùn cần chậu lớn và xà lách cần ống thủy canh. Người nhận luôn có thể thu hoạch quà vào Túi đồ. Hộp thư bản mới gọi `garden_plant_gifts_v2` để thấy cam và xà lách. Hai loại quà này chờ trong Hộp thư đến khi người nhận mở bản web mới.
 
-Save v9 ghi giao dịch đang chờ trước khi gọi Supabase. Nếu mất mạng hoặc tải lại giữa chừng, mở Hộp thư và bấm **Thử lại giao dịch**. Supabase xác nhận lại cùng một giao dịch, và game hoàn tất phần lưu vườn một lần. Chậu đang dùng trong giao dịch được giữ chỗ trong lúc chờ.
+Save ghi giao dịch đang chờ trước khi gọi Supabase. Save v19 hỗ trợ giao dịch cam lùn và xà lách. Nếu mất mạng hoặc tải lại giữa chừng, mở Hộp thư và bấm **Thử lại giao dịch**. Supabase xác nhận lại cùng một giao dịch, và game hoàn tất phần lưu vườn một lần. Chậu đang dùng trong giao dịch được giữ chỗ trong lúc chờ.
 
 Supabase kiểm tra quan hệ bạn bè và người nhận, đồng thời ghi nhận mỗi quà một lần. Tuổi và quyền sở hữu cây được kiểm tra từ save cục bộ. Kiểm chứng quyền sở hữu trên máy chủ cần đồng bộ vườn lên server.
 
@@ -20,7 +20,7 @@ Trong Full, mở **Hộp thư → Bạn bè** và chọn **Ghé chơi**. Compact
 
 Sau khi người chơi đã mở Hộp thư lần đầu, game đồng bộ cảnh ban công đang dùng cùng cây và mốc lớn trong chậu, đèn đang treo, rèm đang lắp và chu kỳ ngày đêm. Mỗi lần ghé chỉ đọc bản xem mới nhất của người bạn, kể cả khi họ đã đóng game. Cây tiếp tục hiển thị theo mốc thời gian. Tiến độ chính, vàng, túi đồ, danh sách cảnh đã mua, quyền sở hữu rèm và tùy chọn âm thanh lưu trong trình duyệt. Bản xem chỉ khả dụng khi quan hệ bạn bè còn hiệu lực.
 
-Bản xem hiện tại có thêm băng ghế thay chậu trái, chậu lớn và cam lùn ở giữa, ống thủy canh và xà lách. Cất băng ghế sẽ hiện lại chậu trái. Sau khi thu hoạch, ống đã mua vẫn xuất hiện dưới dạng ống trống. RPC `visit_friend_garden_v2` trả bố cục này cho bản web mới. Bản web cũ tiếp tục gọi `visit_friend_garden` để nhận các loại cây và vật trang trí mà nó có thể hiển thị. Danh mục tặng cây giữ nguyên.
+Bản xem hiện tại có thêm băng ghế thay chậu trái, chậu lớn và cam lùn ở giữa, ống thủy canh và xà lách. Cất băng ghế sẽ hiện lại chậu trái. Sau khi thu hoạch, ống đã mua vẫn xuất hiện dưới dạng ống trống. RPC `visit_friend_garden_v2` trả bố cục này cho bản web mới. Bản web cũ tiếp tục gọi `visit_friend_garden` để nhận các loại cây và vật trang trí mà nó có thể hiển thị.
 
 ## Chạy cục bộ trên Windows
 

@@ -10,14 +10,12 @@ import {
   HANGING_IDS,
   HYDROPONIC_SLOT,
   POT_IDS,
-  SHARED_POT_IDS,
   LAMP_HOOKS,
   FLOOR_POT_IDS,
   STARTER_PLANT,
   STARTING_COINS,
 } from '../game/config/economy'
 import {
-  isHomeOnlyPlant,
   isPlantId,
   needsHydroponics,
   needsLargePot,
@@ -26,7 +24,7 @@ import type { GameSave, PlantedPot, PlantQuantities, Pot } from '../game/types'
 
 export const LEGACY_SAVE_KEY = 'balcony-garden-v1'
 export const SAVE_KEY = 'balcony-garden-save'
-export const SAVE_VERSION = 18
+export const SAVE_VERSION = 19
 
 export function createInitialSave(): GameSave {
   return {
@@ -108,19 +106,22 @@ function isUuid(value: unknown): value is string {
   )
 }
 
-function validGiftTransfer(value: unknown, pots: Record<string, unknown>) {
+function validGiftTransfer(
+  value: unknown,
+  pots: Record<string, unknown>,
+  largePot: boolean,
+) {
   if (value === undefined) return true
   if (
     !isRecord(value) ||
     !isUuid(value.operationId) ||
     typeof value.accountCode !== 'string' ||
     !/^[A-F0-9]{12}$/.test(value.accountCode) ||
-    !isPlantId(value.plantId) ||
-    isHomeOnlyPlant(value.plantId)
+    !isPlantId(value.plantId)
   )
     return false
 
-  const potId = SHARED_POT_IDS.find((id) => id === value.potId)
+  const potId = POT_IDS.find((id) => id === value.potId)
   if (value.kind === 'send') {
     const pot = potId && pots[potId]
     return (
@@ -136,7 +137,7 @@ function validGiftTransfer(value: unknown, pots: Record<string, unknown>) {
     (value.potId === null ||
       (potId !== undefined &&
         pots[potId] === null &&
-        canPlantInPot(value.plantId, potId)))
+        canPlantInPot(value.plantId, potId, largePot)))
   )
 }
 
@@ -211,7 +212,7 @@ function isGameSave(value: unknown): value is GameSave {
         canPlantInPot(pot.plantId, id, value.largePot === true)
       )
     }) &&
-    validGiftTransfer(value.giftTransfer, pots) &&
+    validGiftTransfer(value.giftTransfer, pots, value.largePot) &&
     (value.giftRevision === undefined ||
       typeof value.giftRevision === 'string') &&
     (value.giftTransfer === undefined ||

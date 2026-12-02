@@ -6,6 +6,8 @@
 
 ## Xong
 
+- Tặng cây · Cam lùn và xà lách trưởng thành có thể tặng qua Hộp thư. Người nhận thu Quả cam hoặc Xà lách vào Túi đồ, hoặc trồng lại ở chậu lớn/ống thủy canh còn trống với giai đoạn trưởng thành. Migration `20261202000002` đã áp dụng lên GardenGame Cloud. Hai tài khoản thử cả hai cách nhận cho từng loài, tải lại sau khi mất phản hồi nhận quà và thử lại mà không nhân đôi cây. Compact 400 × 300 hiển thị đúng hai cây nhận. `pnpm check` qua 144 test, PostgreSQL qua 95 test, build thành công.
+
 - Ghé vườn · Đồng bộ băng ghế/chậu trái, chậu lớn/cam lùn và ống thủy canh/xà lách. Migration `20261202000001` đã áp dụng lên GardenGame Cloud. Hai người chơi thử xác nhận vườn hiển thị đúng trong Full và Compact 400 × 300, cất ghế hiện lại chậu trái khi khách đang ghé, thu hoạch rau để lại ống trống và tiến độ khách giữ nguyên. Bản web cũ tiếp tục đọc được bố cục cũ. `pnpm check` qua 141 test, kiểm tra PostgreSQL qua 84 test và build thành công.
 
 - Phase Dynamic Tier 2 · Mèo lấy đà, nhảy lên băng ghế đệm kem, cuộn tròn ngủ rồi nhảy xuống. Có cả hai ghế thì luân phiên các lượt ngủ trên ghế đẩu và băng ghế, xen kẽ lượt trên sàn. Đã thử chuyển Full, Compact 400 × 300 và cửa sổ nổi khi đang ngủ, cất băng ghế giữa lượt và kiểm tra chuyển động giảm. `pnpm check` qua 140 test, build thành công.

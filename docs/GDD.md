@@ -100,7 +100,7 @@ Bình minh và ban ngày, từ ba cây trưởng thành trở lên có một lư
 
 **Phase 4 Tier 2** chia Hộp thư thành Thông báo và Bạn bè. Thông báo hiển thị lời mời đến và đã gửi. Trong Bạn bè, người chơi tìm theo ID và có thể xóa một người bạn sau khi xác nhận. Quan hệ được xóa khỏi danh sách của cả hai.
 
-**Phase 4 Tier 3** cho phép chọn một cây trưởng thành còn trong chậu để tặng từ tab Bạn bè. Gửi thành công giải phóng chậu của người gửi. Trong Thông báo, người nhận thu hoạch cây vào Túi đồ hoặc chọn chậu trống phù hợp để trồng lại ở giai đoạn trưởng thành. Trầu bà lá tim cần chậu treo đã mở.
+**Phase 4 Tier 3** cho phép chọn một cây trưởng thành còn trong chậu để tặng từ tab Bạn bè. Gửi thành công giải phóng chậu của người gửi. Trong Thông báo, người nhận thu hoạch cây vào Túi đồ hoặc chọn chậu trống phù hợp để trồng lại ở giai đoạn trưởng thành. Trầu bà lá tim cần chậu treo đã mở, cam lùn cần chậu lớn và xà lách cần ống thủy canh. Thu hoạch quà cam lùn cho Quả cam. Save v19 có thể tiếp tục giao dịch cam và xà lách đang chờ sau khi tải lại.
 
 **Phase 4 Tier 4** cho phép ghé ban công của bạn bè đã chấp nhận từ tab Bạn bè ở Full hoặc nút Bạn bè trong Compact. Bản xem trên Supabase gồm cảnh ban công đang dùng, cây trong chậu, vị trí đèn, rèm đang lắp và chu kỳ ngày đêm. Khách thấy băng ghế đệm kem hoặc chậu trái theo bố cục chủ vườn, chậu lớn với cam lùn và ống thủy canh với xà lách theo giai đoạn hiện tại. Thu hoạch rau để lại ống trống. Người ghé xem cảnh và nghe nhạc game theo âm lượng của mình. Về nhà đưa người chơi về vườn riêng ở chế độ đang mở.
 
