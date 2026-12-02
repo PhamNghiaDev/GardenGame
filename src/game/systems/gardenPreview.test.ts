@@ -81,9 +81,11 @@ describe('garden previews', () => {
       pots: {
         ...garden.pots,
         center: { plantId: 'dwarf-orange', plantedAt: 1000 },
+        hydroponic: { plantId: 'lettuce', plantedAt: 1000 },
       },
     })
     expect(preview.pots.center).toBeNull()
+    expect(preview.pots.hydroponic).toBeUndefined()
     expect(preview.pots.left?.plantId).toBe('rosie')
   })
 

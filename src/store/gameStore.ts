@@ -17,6 +17,7 @@ import {
   buyLamp,
   buyHangingPot,
   buyLargePot,
+  buyHydroponicTube,
   sellFlower,
   setCurtainInstalled,
   uprootPlant,
@@ -58,6 +59,7 @@ interface GameStore {
   setCurtainInstalled: (installed: boolean) => GardenResult
   buyPot: () => GardenResult
   buyLargePot: () => GardenResult
+  buyHydroponicTube: () => GardenResult
   buy: (id: PlantId) => GardenResult
   unlock: (id: PlantId) => GardenResult
   sell: (id: PlantId) => GardenResult
@@ -150,6 +152,10 @@ export const useGameStore = create<GameStore>()(
         buyLargePot: () => {
           syncGiftRevision()
           return commit(buyLargePot(get().save))
+        },
+        buyHydroponicTube: () => {
+          syncGiftRevision()
+          return commit(buyHydroponicTube(get().save))
         },
         buyFloorDecoration: (decoration) => {
           syncGiftRevision()

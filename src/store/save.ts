@@ -7,23 +7,25 @@ import type { PersistStorage } from 'zustand/middleware'
 import {
   canPlantInPot,
   HANGING_IDS,
+  HYDROPONIC_SLOT,
   POT_IDS,
+  SHARED_POT_IDS,
   LAMP_HOOKS,
   FLOOR_POT_IDS,
-  LARGE_POT_SLOT,
   STARTER_PLANT,
   STARTING_COINS,
 } from '../game/config/economy'
 import {
   isHomeOnlyPlant,
   isPlantId,
+  needsHydroponics,
   needsLargePot,
 } from '../game/config/plants'
 import type { GameSave, PlantedPot, PlantQuantities, Pot } from '../game/types'
 
 export const LEGACY_SAVE_KEY = 'balcony-garden-v1'
 export const SAVE_KEY = 'balcony-garden-save'
-export const SAVE_VERSION = 16
+export const SAVE_VERSION = 17
 
 export function createInitialSave(): GameSave {
   return {
@@ -116,7 +118,7 @@ function validGiftTransfer(value: unknown, pots: Record<string, unknown>) {
   )
     return false
 
-  const potId = POT_IDS.find((id) => id === value.potId)
+  const potId = SHARED_POT_IDS.find((id) => id === value.potId)
   if (value.kind === 'send') {
     const pot = potId && pots[potId]
     return (
@@ -195,13 +197,16 @@ function isGameSave(value: unknown): value is GameSave {
     isRecord(pots) &&
     FLOOR_POT_IDS.every((potId) => isPot(pots[potId])) &&
     HANGING_IDS.every((id) => !Object.hasOwn(pots, id) || isPot(pots[id])) &&
+    (!Object.hasOwn(pots, HYDROPONIC_SLOT) || isPot(pots[HYDROPONIC_SLOT])) &&
     POT_IDS.every((id) => {
       const pot = pots[id]
       return (
         !isRecord(pot) ||
         !isPlantId(pot.plantId) ||
-        !needsLargePot(pot.plantId) ||
-        (id === LARGE_POT_SLOT && value.largePot === true)
+        (id !== HYDROPONIC_SLOT &&
+          !needsHydroponics(pot.plantId) &&
+          !needsLargePot(pot.plantId)) ||
+        canPlantInPot(pot.plantId, id, value.largePot === true)
       )
     }) &&
     validGiftTransfer(value.giftTransfer, pots) &&
@@ -247,6 +252,15 @@ export function migrateSave(saved: unknown, fromVersion: number): GameSave {
     fromVersion < SAVE_VERSION
   ) {
     const next = { ...saved }
+    if (
+      fromVersion < 17 &&
+      isRecord(next.pots) &&
+      Object.hasOwn(next.pots, HYDROPONIC_SLOT)
+    ) {
+      const pots = { ...next.pots }
+      delete pots[HYDROPONIC_SLOT]
+      next.pots = pots
+    }
     if (fromVersion < 16) Object.assign(next, { largePot: false })
     if (fromVersion < 15) Object.assign(next, { catBond: 0 })
     if (fromVersion < 14) Object.assign(next, { yarnBall: 'not-owned' })
@@ -331,6 +345,7 @@ function isScaffoldSave(save: GameSave): boolean {
     save.coins === STARTING_COINS &&
     save.unlockedPlantIds.length === 1 &&
     FLOOR_POT_IDS.every((id) => save.pots[id] === null) &&
+    save.pots[HYDROPONIC_SLOT] === undefined &&
     Object.values(save.seedCounts).every((count) => count === 0) &&
     Object.values(save.harvestCounts).every((count) => count === 0)
   )

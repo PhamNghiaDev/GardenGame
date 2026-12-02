@@ -90,6 +90,8 @@ Bình minh và ban ngày, từ ba cây trưởng thành trở lên có một lư
 
 **Phase Dynamic Tier 3 · Chậu lớn và cam lùn.** Shop → Mua → Kiểu chậu cho xem thử cam đã ra quả ở chậu giữa. Mua chậu lớn một lần với giá 100 vàng sẽ giữ cây đang trồng ở vị trí đó và mở bán hạt cam lùn giá 30 vàng. Chậu lớn vẫn dùng được cho các cây đặt sàn khác. Cam lùn chỉ gieo trong chậu lớn. Cây đi qua bốn giai đoạn theo timestamp gồm hạt, mầm sau 30 giây, cây có hoa sau 80 giây và cây có quả sau 150 giây. Dùng xẻng để thu quả vào Túi đồ và bán mỗi quả với giá 90 vàng. Save v16 lưu quyền sở hữu và tiến độ cây. Full và Compact dùng chung hình chậu và cây. Cam lùn thuộc vườn nhà trong lượt này. Phần ghé vườn và tặng cam cần cập nhật danh mục cây trên Supabase.
 
+**Phase Dynamic Tier 3 · Ống thủy canh và xà lách.** Shop → Mua → Kiểu chậu cho xem thử xà lách đã lớn trong ống gắn trên lan can. Mua ống với giá 120 vàng sẽ mở thêm một vị trí riêng giữa chậu trái và chậu giữa, đồng thời mở bán hạt xà lách giá 25 vàng. Xà lách chỉ gieo trong ống. Rau nảy mầm sau 18 giây, lên lá sau 42 giây và thu hoạch được sau 70 giây. Dùng xẻng thu rau vào Túi đồ, bán được 75 vàng. Save v17 giữ ống và tiến độ rau. Full và Compact dùng chung hình ống và rau. Ống và xà lách hiện dùng trong vườn nhà.
+
 ## Kiến trúc triển khai
 
 **Phase 4 Tier 1** thêm Hộp thư cạnh Túi đồ trong Full. Supabase Auth cấp ID khi mở Hộp thư lần đầu. PostgreSQL lưu lời mời và danh sách bạn bè. Người chơi tìm theo ID, gửi lời mời và chấp nhận hoặc từ chối lời mời đến. Cây, vàng và Túi đồ tiếp tục dùng save cục bộ. [Thiết lập và kiểm tra multiplayer](multiplayer.md)

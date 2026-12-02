@@ -14,6 +14,7 @@ export const POT_CENTER_X = {
   hanging: 930,
   hangingLeft: 450,
   hangingRight: 1430,
+  hydroponic: 675,
 } as const
 export const STOOL_LAYOUT = { x: 1647, y: 1169, width: 220, height: 183 }
 export const STOOL_SEAT = {

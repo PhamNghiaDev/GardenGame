@@ -7,9 +7,11 @@ import { StoolArtwork } from '../../art/StoolArtwork'
 import { TeaTableArtwork } from '../../art/TeaTableArtwork'
 import deck from '../../art/assets/scene/balcony-deck.webp'
 import largePotArtwork from '../../art/assets/dwarf-orange/large-pot.webp'
+import tubeArtwork from '../../art/assets/lettuce/tube.webp'
 import {
   POT_IDS,
   HANGING_IDS,
+  HYDROPONIC_SLOT,
   isHanging,
   LARGE_POT_SLOT,
 } from '../../game/config/economy'
@@ -19,7 +21,13 @@ import type { GardenPreview } from '../../game/systems/gardenPreview'
 import { DaylightLayer } from './DaylightLayer'
 import { BalconyCat } from './BalconyCat'
 import { GardenAtmosphere } from './GardenAtmosphere'
-import { leftWindowCurtain, potLayout, stageHeight, stageWidth } from './layout'
+import {
+  hydroponicTube,
+  leftWindowCurtain,
+  potLayout,
+  stageHeight,
+  stageWidth,
+} from './layout'
 import { sceneArt, type originalSceneArt } from './sceneArt'
 import { useGardenAtmosphere } from './useGardenAtmosphere'
 
@@ -77,6 +85,7 @@ export function Balcony({
                 'Ban công với 3 chậu đặt và {0} chậu treo',
                 HANGING_IDS.filter((id) => pots[id] !== undefined).length,
               )}
+          {pots[HYDROPONIC_SLOT] !== undefined && ` · ${t('Ống thủy canh')}`}
         </title>
         <image
           href={art.day}
@@ -167,6 +176,16 @@ export function BalconyArtwork({
       )}
       {POT_IDS.map((id) => {
         if (pots[id] === undefined) return null
+        if (id === HYDROPONIC_SLOT)
+          return (
+            <image
+              key={id}
+              data-hydroponic-tube=""
+              href={tubeArtwork}
+              {...hydroponicTube}
+              preserveAspectRatio="none"
+            />
+          )
         const { x, y, size } = potLayout(id, largePot)
         const hanging = isHanging(id)
         return (

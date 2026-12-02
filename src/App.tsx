@@ -41,6 +41,8 @@ function resultMessage(
   if (result.kind === 'bought-pot') return t('Đã mở chậu treo trên ban công.')
   if (result.kind === 'bought-large-pot')
     return t('Đã nâng chậu giữa thành chậu lớn.')
+  if (result.kind === 'bought-hydroponic')
+    return t('Đã lắp ống thủy canh trên lan can.')
   if (result.kind === 'bought-curtain') return t('Đã mua và lắp rèm.')
   if (result.kind === 'installed-curtain') return t('Đã lắp rèm.')
   if (result.kind === 'stored-curtain') return t('Đã tháo và cất rèm.')
@@ -100,10 +102,14 @@ function resultMessage(
     'large-pot-owned': t('Bạn đã sở hữu chậu lớn.'),
     'large-pot-locked': t('Mua chậu lớn để mở hạt cam lùn.'),
     'wrong-large-pot': t('Cam lùn cần được gieo trong chậu lớn.'),
+    'hydroponic-owned': t('Bạn đã sở hữu ống thủy canh.'),
+    'hydroponic-locked': t('Mua ống thủy canh để mở hạt xà lách.'),
+    'wrong-hydroponic': t('Xà lách cần được gieo trong ống thủy canh.'),
+    'hydroponic-requires-lettuce': t('Cần hạt xà lách để gieo vào ống.'),
     locked: t('Loài cây này đang khóa.'),
     'wrong-pot': t('Dây leo cần được gieo ở chậu treo.'),
     'low-coins': t('Chưa đủ vàng.'),
-    'no-harvest': t('Chưa có hoa này trong túi.'),
+    'no-harvest': t('Chưa có loại này trong túi.'),
     'no-seeds': t('Chưa có hạt giống. Ghé cửa hàng nhé.'),
     empty:
       tool === 'water'
@@ -453,6 +459,10 @@ export function App() {
               }}
               onBuyLargePot={() => {
                 const result = useGameStore.getState().buyLargePot()
+                if (result.kind !== 'confirm-uproot') report(result)
+              }}
+              onBuyHydroponic={() => {
+                const result = useGameStore.getState().buyHydroponicTube()
                 if (result.kind !== 'confirm-uproot') report(result)
               }}
               onBuyCurtain={() => {

@@ -6,10 +6,13 @@ import { DecorIcon } from '../../art/CurtainArtwork'
 import { CoinIcon } from '../../art/GardenIcons'
 import rosieFlower from '../../art/assets/rosie/harvest.png'
 import largePotArt from '../../art/assets/dwarf-orange/large-pot.webp'
+import tubeArt from '../../art/assets/lettuce/tube.webp'
 import { dwarfOrangeArt } from '../../art/dwarfOrangeArt'
+import { lettuceArt } from '../../art/lettuceArt'
 import {
   harvestName,
   isVine,
+  needsHydroponics,
   needsLargePot,
   PLANT_IDS,
   PLANTS,
@@ -33,6 +36,8 @@ import {
   HANGING_IDS,
   LARGE_POT_PRICE,
   LARGE_POT_SLOT,
+  HYDROPONIC_PRICE,
+  HYDROPONIC_SLOT,
   type LampHook,
   type FloorDecoration,
 } from '../../game/config/economy'
@@ -77,6 +82,7 @@ function PlantDisplay({ id, scene }: { id: PlantId; scene: SceneId }) {
   if (id === 'rosie') return <img src={rosiePlant} alt="" />
   if (id === 'dwarf-orange')
     return <img src={dwarfOrangeArt.mature.src} alt="" />
+  if (id === 'lettuce') return <img src={lettuceArt.mature.src} alt="" />
   if (isVine(id))
     return (
       <svg viewBox="-180 -135 360 546">
@@ -107,6 +113,7 @@ interface ShopProps {
   onInstallCurtain: (installed: boolean) => void
   onBuyPot: () => void
   onBuyLargePot: () => void
+  onBuyHydroponic: () => void
   onClose: () => void
   onUnlock: (id: PlantId) => void
   onBuy: (id: PlantId) => void
@@ -120,6 +127,7 @@ export function Shop({
   onChooseScene,
   onBuyPot,
   onBuyLargePot,
+  onBuyHydroponic,
   onBuyLamp,
   onBuyCurtain,
   onBuyFloorDecoration,
@@ -131,8 +139,10 @@ export function Shop({
 }: ShopProps) {
   const t = useTranslation()
   const [tab, setTab] = useState<'buy' | 'sell'>('buy')
-  const [showLargePot, setShowLargePot] = useState(false)
-  const largePotPreview = useRef<HTMLLIElement>(null)
+  const [previewSlot, setPreviewSlot] = useState<
+    typeof LARGE_POT_SLOT | typeof HYDROPONIC_SLOT | null
+  >(null)
+  const potPreview = useRef<HTMLLIElement>(null)
   const [category, setCategory] = useState<'seed' | 'pot' | 'decor' | 'scene'>(
     () =>
       isSceneId(new URLSearchParams(window.location.search).get('scene'))
@@ -145,10 +155,44 @@ export function Shop({
     (id) => save.pots[id] !== undefined,
   ).length
   const flowers = PLANT_IDS.filter((id) => (save.harvestCounts[id] ?? 0) > 0)
+  const specialPots = [
+    {
+      slot: LARGE_POT_SLOT,
+      plantId: 'dwarf-orange',
+      tone: 'clay',
+      art: largePotArt,
+      name: t('Chậu lớn'),
+      description: t(
+        'Nâng cấp chậu giữa, giữ cây đang trồng và mở hạt cam lùn.',
+      ),
+      price: LARGE_POT_PRICE,
+      owned: save.largePot,
+      onBuy: onBuyLargePot,
+      buyLabel: t('Mua chậu lớn, {0} vàng', LARGE_POT_PRICE),
+      previewLabel: t('Xem thử chậu lớn'),
+      caption: t('Chậu giữa với cam lùn đã ra quả'),
+      viewBox: '400 655 1120 775',
+    },
+    {
+      slot: HYDROPONIC_SLOT,
+      plantId: 'lettuce',
+      tone: 'leaf',
+      art: tubeArt,
+      name: t('Ống thủy canh'),
+      description: t('Lắp trên lan can và mở hạt xà lách.'),
+      price: HYDROPONIC_PRICE,
+      owned: save.pots[HYDROPONIC_SLOT] !== undefined,
+      onBuy: onBuyHydroponic,
+      buyLabel: t('Mua ống thủy canh, {0} vàng', HYDROPONIC_PRICE),
+      previewLabel: t('Xem thử ống thủy canh'),
+      caption: t('Ống trên lan can với xà lách đã lớn'),
+      viewBox: '325 450 830 510',
+    },
+  ] as const
+  const preview = specialPots.find(({ slot }) => slot === previewSlot)
   useEffect(() => {
-    if (showLargePot)
-      largePotPreview.current?.scrollIntoView({ block: 'nearest' })
-  }, [showLargePot])
+    if (previewSlot) potPreview.current?.scrollIntoView({ block: 'nearest' })
+  }, [previewSlot])
 
   return (
     <GardenDialog
@@ -279,55 +323,61 @@ export function Shop({
                 )
               }
             />
-            <ProductCard
-              greenhouse
-              tone="clay"
-              art={<img src={largePotArt} alt="" />}
-              name={t('Chậu lớn')}
-              description={t(
-                'Nâng cấp chậu giữa, giữ cây đang trồng và mở hạt cam lùn.',
-              )}
-              action={
-                <div className="market-large-pot-actions">
-                  <button
-                    type="button"
-                    className="decoration-compare"
-                    aria-expanded={showLargePot}
-                    aria-controls={
-                      showLargePot ? 'large-pot-preview' : undefined
-                    }
-                    onClick={() => setShowLargePot(!showLargePot)}
-                  >
-                    {showLargePot ? t('Đóng xem thử') : t('Xem thử chậu lớn')}
-                  </button>
-                  {save.largePot ? (
-                    <span>{t('Đã sở hữu')}</span>
-                  ) : (
-                    <button
-                      type="button"
-                      className="trade-button"
-                      aria-label={t('Mua chậu lớn, {0} vàng', LARGE_POT_PRICE)}
-                      disabled={save.coins < LARGE_POT_PRICE}
-                      onClick={onBuyLargePot}
-                    >
-                      <CoinIcon />
-                      {LARGE_POT_PRICE}
-                    </button>
-                  )}
-                </div>
-              }
-            />
-            {showLargePot && (
+            {specialPots.map((pot) => {
+              const showing = previewSlot === pot.slot
+              return (
+                <ProductCard
+                  key={pot.slot}
+                  greenhouse
+                  tone={pot.tone}
+                  art={<img src={pot.art} alt="" />}
+                  name={pot.name}
+                  description={pot.description}
+                  action={
+                    <div className="market-pot-actions">
+                      <button
+                        type="button"
+                        className="decoration-compare"
+                        aria-expanded={showing}
+                        aria-controls={
+                          showing ? 'special-pot-preview' : undefined
+                        }
+                        onClick={() =>
+                          setPreviewSlot(showing ? null : pot.slot)
+                        }
+                      >
+                        {showing ? t('Đóng xem thử') : pot.previewLabel}
+                      </button>
+                      {pot.owned ? (
+                        <span>{t('Đã sở hữu')}</span>
+                      ) : (
+                        <button
+                          type="button"
+                          className="trade-button"
+                          aria-label={pot.buyLabel}
+                          disabled={save.coins < pot.price}
+                          onClick={pot.onBuy}
+                        >
+                          <CoinIcon />
+                          {pot.price}
+                        </button>
+                      )}
+                    </div>
+                  }
+                />
+              )
+            })}
+            {preview && (
               <li
-                ref={largePotPreview}
+                ref={potPreview}
                 className="market-pot-preview"
-                id="large-pot-preview"
+                id="special-pot-preview"
               >
                 <figure className="decoration-preview">
                   <svg
                     role="img"
-                    aria-label={t('Chậu giữa với cam lùn đã ra quả')}
-                    viewBox="400 655 1120 775"
+                    aria-label={preview.caption}
+                    viewBox={preview.viewBox}
                   >
                     <image
                       href={homeSceneArt.day}
@@ -338,16 +388,18 @@ export function Shop({
                     <BalconyArtwork
                       art={homeSceneArt}
                       now={now}
-                      largePot
+                      largePot={
+                        save.largePot || preview.slot === LARGE_POT_SLOT
+                      }
                       garden={{
                         pots: {
                           ...save.pots,
-                          [LARGE_POT_SLOT]: {
-                            plantId: 'dwarf-orange',
+                          [preview.slot]: {
+                            plantId: preview.plantId,
                             plantedAt: now,
                             growthCheckpoint: {
                               at: now,
-                              elapsedMs: PLANTS['dwarf-orange'].matureAfterMs,
+                              elapsedMs: PLANTS[preview.plantId].matureAfterMs,
                             },
                           },
                         },
@@ -357,9 +409,7 @@ export function Shop({
                       }}
                     />
                   </svg>
-                  <figcaption>
-                    {t('Chậu giữa với cam lùn đã ra quả')}
-                  </figcaption>
+                  <figcaption>{preview.caption}</figcaption>
                 </figure>
               </li>
             )}
@@ -370,7 +420,9 @@ export function Shop({
               const plant = PLANTS[id]
               const name = t(plant.name)
               const unlocked = isSeedUnlocked(save, id)
-              const needsPot = (isVine(id) || needsLargePot(id)) && !unlocked
+              const needsPot =
+                (isVine(id) || needsLargePot(id) || needsHydroponics(id)) &&
+                !unlocked
               const price = unlocked ? plant.seedPrice : plant.unlockPrice
               let description
               if (isVine(id)) {
@@ -381,6 +433,10 @@ export function Shop({
                 description = needsPot
                   ? t('Mua chậu lớn để mở hạt cam lùn.')
                   : t('Gieo trong chậu lớn. Thu hoạch khi cây ra quả.')
+              } else if (needsHydroponics(id)) {
+                description = needsPot
+                  ? t('Mua ống thủy canh để mở hạt xà lách.')
+                  : t('Gieo và thu hoạch trong ống thủy canh.')
               } else if (!unlocked) {
                 description = t(
                   'Mở một lần. Sau đó mua hạt với giá {0} vàng.',
@@ -432,7 +488,7 @@ export function Shop({
         ) : flowers.length === 0 ? (
           <div className="market-empty">
             <img src={rosieFlower} alt="" />
-            <h3>{t('Chưa có hoa để bán.')}</h3>
+            <h3>{t('Chưa có gì để bán.')}</h3>
             <p>{t('Dùng xẻng thu hoạch khi cây trưởng thành.')}</p>
             <button type="button" className="trade-button" onClick={onClose}>
               {t('Về ban công')}
@@ -445,7 +501,7 @@ export function Shop({
                 key={id}
                 tone={id === 'rosie' ? 'flower' : 'leaf'}
                 art={
-                  id === 'dwarf-orange' ? (
+                  id === 'dwarf-orange' || id === 'lettuce' ? (
                     <PlantIcon id={id} />
                   ) : (
                     <PlantDisplay id={id} scene={save.scene} />

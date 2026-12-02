@@ -2,6 +2,27 @@ import { useGameStore } from '../store/gameStore'
 import type { Language } from '../game/types'
 
 const english = {
+  'Ống thủy canh': 'Hydroponic tube',
+  'Xà lách': 'Lettuce',
+  'Đã lắp ống thủy canh trên lan can.':
+    'The hydroponic tube is mounted on the railing.',
+  'Bạn đã sở hữu ống thủy canh.': 'You already own the hydroponic tube.',
+  'Mua ống thủy canh để mở hạt xà lách.':
+    'Buy the hydroponic tube to unlock lettuce seeds.',
+  'Xà lách cần được gieo trong ống thủy canh.':
+    'Lettuce needs a hydroponic tube.',
+  'Cần hạt xà lách để gieo vào ống.':
+    'You need lettuce seeds to sow in the tube.',
+  'Lắp trên lan can và mở hạt xà lách.':
+    'Mounts on the railing and unlocks lettuce seeds.',
+  'Mua ống thủy canh, {0} vàng': 'Buy hydroponic tube for {0} gold',
+  'Xem thử ống thủy canh': 'Preview the hydroponic tube',
+  'Ống trên lan can với xà lách đã lớn':
+    'Railing-mounted tube with mature lettuce',
+  'Gieo và thu hoạch trong ống thủy canh.':
+    'Sow and harvest in the hydroponic tube.',
+  'Chưa có gì để bán.': 'Nothing to sell yet.',
+  'Chưa có loại này trong túi.': 'You do not have this item in your bag.',
   'Chậu lớn': 'Large pot',
   'Cam lùn': 'Dwarf Orange',
   'Quả cam': 'Orange',

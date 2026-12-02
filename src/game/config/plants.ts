@@ -7,6 +7,7 @@ interface PlantDefinition {
   matureAfterMs: number
   hangingOnly?: true
   largePotOnly?: true
+  hydroponicOnly?: true
   homeOnly?: true
   harvestName?: string
   flowersAtMaturity?: true
@@ -89,6 +90,17 @@ export const PLANTS = {
     matureAfterMs: 150_000,
     unlockPrice: 0,
   },
+  lettuce: {
+    name: 'Xà lách',
+    hydroponicOnly: true,
+    homeOnly: true,
+    seedPrice: 25,
+    sellPrice: 75,
+    sproutAfterMs: 18_000,
+    leafyAfterMs: 42_000,
+    matureAfterMs: 70_000,
+    unlockPrice: 0,
+  },
 } as const satisfies Record<string, PlantDefinition>
 
 export type PlantId = keyof typeof PLANTS
@@ -100,6 +112,10 @@ export function isVine(id: PlantId): id is VineId {
 }
 export function needsLargePot(id: PlantId): boolean {
   return 'largePotOnly' in PLANTS[id]
+}
+
+export function needsHydroponics(id: PlantId): boolean {
+  return 'hydroponicOnly' in PLANTS[id]
 }
 
 export function isHomeOnlyPlant(id: PlantId): boolean {

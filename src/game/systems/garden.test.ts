@@ -6,6 +6,8 @@ import {
   CURTAIN_PRICE,
   HANGING_POT_PRICE,
   LARGE_POT_PRICE,
+  HYDROPONIC_PRICE,
+  HYDROPONIC_SLOT,
   STARTER_PLANT,
   STARTING_COINS,
   FLOOR_DECOR_PRICES,
@@ -21,6 +23,7 @@ import {
   buyLamp,
   buyHangingPot,
   buyLargePot,
+  buyHydroponicTube,
   buySeed,
   seedsForPot,
   unlockPlant,
@@ -66,6 +69,49 @@ function changed(result: GardenResult): GameSave {
 }
 
 describe('garden transactions', () => {
+  it('buys one hydroponic tube and grows lettuce through harvest without changing existing pots', () => {
+    const id = 'lettuce'
+    const slot = HYDROPONIC_SLOT
+    const plant = PLANTS[id]
+    const start = { ...fresh(), coins: HYDROPONIC_PRICE + plant.seedPrice }
+    start.pots.center = { plantId: 'rosie', plantedAt: now }
+    expect(buySeed(start, id).kind).toBe('hydroponic-locked')
+    expect(
+      buyHydroponicTube({ ...start, coins: HYDROPONIC_PRICE - 1 }).kind,
+    ).toBe('low-coins')
+    expect(usePot(start, slot, null, now).kind).toBe('hydroponic-locked')
+
+    const equipped = changed(buyHydroponicTube(start))
+    expect(equipped.coins).toBe(plant.seedPrice)
+    expect(equipped.pots).toEqual({ ...start.pots, [slot]: null })
+    expect(buyHydroponicTube(equipped).kind).toBe('hydroponic-owned')
+    const seeds = changed(buySeed(equipped, id))
+    expect(seeds.coins).toBe(0)
+    expect(seedsForPot({ ...seeds.seedCounts, rosie: 1 }, slot)).toEqual([id])
+    expect(usePot(seeds, slot, null, now, 'rosie').kind).toBe(
+      'hydroponic-requires-lettuce',
+    )
+    expect(usePot(seeds, 'left', null, now, id).kind).toBe('wrong-hydroponic')
+
+    const planted = changed(usePot(seeds, slot, null, now))
+    const lettuce = planted.pots[slot]
+    if (!lettuce) throw new Error('Expected lettuce in the tube')
+    expect(lettuce.plantId).toBe(id)
+    expect(planted.seedCounts[id]).toBe(0)
+    expect(getPlantStage(lettuce, now + plant.sproutAfterMs - 1)).toBe('seed')
+    expect(getPlantStage(lettuce, now + plant.sproutAfterMs)).toBe('sprout')
+    expect(getPlantStage(lettuce, now + plant.leafyAfterMs)).toBe('leafy')
+    expect(
+      usePot(planted, slot, 'shovel', now + plant.matureAfterMs - 1).kind,
+    ).toBe('confirm-uproot')
+    const harvested = changed(
+      usePot(planted, slot, 'shovel', now + plant.matureAfterMs),
+    )
+    expect(harvested.harvestCounts[id]).toBe(1)
+    expect(harvested.pots[slot]).toBeNull()
+    expect(changed(sellFlower(harvested, id)).coins).toBe(plant.sellPrice)
+  })
+
   it('upgrades the center pot once and keeps the plant already in it', () => {
     const start = fresh()
     start.pots.center = { plantId: 'rosie', plantedAt: now }

@@ -6,6 +6,7 @@ import type {
   FLOOR_POT_IDS,
   POT_IDS,
   HANGING_IDS,
+  HYDROPONIC_SLOT,
   LampHook,
 } from './config/economy'
 import type { PlantId } from './config/plants'
@@ -52,7 +53,7 @@ export interface GameSave {
   harvestCounts: PlantQuantities
   unlockedPlantIds: PlantId[]
   pots: Record<(typeof FLOOR_POT_IDS)[number], Pot> &
-    Partial<Record<(typeof HANGING_IDS)[number], Pot>>
+    Partial<Record<(typeof HANGING_IDS)[number] | typeof HYDROPONIC_SLOT, Pot>>
   lamps: LampHook[]
   curtain: DecorationState
   stool: DecorationState

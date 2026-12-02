@@ -6,6 +6,8 @@
 
 ## Xong
 
+- Phase Dynamic Tier 3 · Ống thủy canh giá 120 vàng có xem thử trong Kiểu chậu, lắp trên lan can và mở hạt xà lách giá 25 vàng. Rau lớn sau 70 giây, thu bằng xẻng và bán được 75 vàng. Đã thử nâng save v16 lên v17, tải lại khi ống trống và khi rau đang lớn, thu hoạch và bán. Đã kiểm tra Full, Compact 400 × 300 và cửa sổ nổi cùng cam lùn và ba chậu treo. `pnpm check` qua 133 test, build GitHub Pages thành công.
+
 - Phase Dynamic Tier 3 · Chậu lớn giá 100 vàng có xem thử trong Kiểu chậu. Nâng chậu giữa giữ cây đang trồng và mở hạt cam lùn giá 30 vàng. Cam ra quả sau 150 giây, thu bằng xẻng và bán được 90 vàng/quả. Đã thử nâng save v15 lên v16, tải lại khi cây đang lớn và đã ra quả, kiểm tra tán trong Full, Compact 400 × 300 và cửa sổ nổi Chromium. `pnpm check` qua 131 test, build GitHub Pages thành công.
 
 - Phase Dynamic Tier 2 · Độ thân thiết tăng khi xoa đầu (+2), cho ăn (+3) hoặc khi mèo đẩy len lăn (+4). Menu mèo hiển thị mốc hiện tại và tiến độ tới mốc tiếp theo. Đã kiểm tra Full, Compact 400 × 300, cửa sổ nổi, bản tiếng Anh, cộng đúng một lần mỗi lượt lăn, lên mốc 100 và tải lại từ save v14 đã nâng lên v15 mà vẫn giữ vườn. `pnpm check` qua 127 test, build thành công.

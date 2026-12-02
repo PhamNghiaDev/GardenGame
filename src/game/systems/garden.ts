@@ -1,4 +1,10 @@
-import { isVine, needsLargePot, PLANTS, PLANT_IDS } from '../config/plants'
+import {
+  isVine,
+  needsHydroponics,
+  needsLargePot,
+  PLANTS,
+  PLANT_IDS,
+} from '../config/plants'
 import type { PlantId } from '../config/plants'
 import { SCENES, type SceneId } from '../config/scenes'
 import type { GameSave, PlantedPot, PotId, Tool } from '../types'
@@ -9,6 +15,8 @@ import {
   CURTAIN_PRICE,
   HANGING_POT_PRICE,
   HANGING_IDS,
+  HYDROPONIC_PRICE,
+  HYDROPONIC_SLOT,
   LARGE_POT_PRICE,
   isHanging,
   LAMP_PRICE,
@@ -37,6 +45,20 @@ export function buyLargePot(save: GameSave): GardenResult {
   return {
     kind: 'bought-large-pot',
     save: { ...save, largePot: true, coins: save.coins - LARGE_POT_PRICE },
+  }
+}
+
+export function buyHydroponicTube(save: GameSave): GardenResult {
+  if (save.pots[HYDROPONIC_SLOT] !== undefined)
+    return { kind: 'hydroponic-owned' }
+  if (save.coins < HYDROPONIC_PRICE) return { kind: 'low-coins' }
+  return {
+    kind: 'bought-hydroponic',
+    save: {
+      ...save,
+      coins: save.coins - HYDROPONIC_PRICE,
+      pots: { ...save.pots, [HYDROPONIC_SLOT]: null },
+    },
   }
 }
 
@@ -125,12 +147,16 @@ type Rejected =
   | 'pot-locked'
   | 'large-pot-owned'
   | 'large-pot-locked'
+  | 'hydroponic-owned'
+  | 'hydroponic-locked'
   | 'locked'
   | 'low-coins'
   | 'no-harvest'
   | 'no-seeds'
   | 'wrong-pot'
   | 'wrong-large-pot'
+  | 'wrong-hydroponic'
+  | 'hydroponic-requires-lettuce'
   | 'empty'
   | 'growing'
   | 'mature'
@@ -141,6 +167,7 @@ export type GardenResult =
   | { kind: 'bought-scene' | 'selected-scene'; save: GameSave; scene: SceneId }
   | { kind: 'bought-pot'; save: GameSave }
   | { kind: 'bought-large-pot'; save: GameSave }
+  | { kind: 'bought-hydroponic'; save: GameSave }
   | { kind: 'bought-lamp'; save: GameSave }
   | { kind: 'bought-curtain'; save: GameSave }
   | { kind: 'installed-curtain'; save: GameSave }
@@ -159,6 +186,7 @@ export type GardenResult =
   | { kind: 'confirm-uproot'; pot: PlantedPot }
 
 export function isSeedUnlocked(save: GameSave, id: PlantId) {
+  if (needsHydroponics(id)) return save.pots[HYDROPONIC_SLOT] !== undefined
   if (needsLargePot(id)) return save.largePot
   return isVine(id)
     ? save.pots.hanging !== undefined
@@ -189,6 +217,7 @@ export function chooseScene(save: GameSave, scene: SceneId): GardenResult {
 
 export function unlockPlant(save: GameSave, plantId: PlantId): GardenResult {
   if (isSeedUnlocked(save, plantId)) return { kind: 'plant-unlocked' }
+  if (needsHydroponics(plantId)) return { kind: 'hydroponic-locked' }
   if (needsLargePot(plantId)) return { kind: 'large-pot-locked' }
   if (isVine(plantId)) return { kind: 'pot-locked' }
   const price = PLANTS[plantId].unlockPrice
@@ -215,8 +244,10 @@ export function seedsForPot(
 }
 
 export function buySeed(save: GameSave, plantId: PlantId): GardenResult {
-  if (!isSeedUnlocked(save, plantId))
+  if (!isSeedUnlocked(save, plantId)) {
+    if (needsHydroponics(plantId)) return { kind: 'hydroponic-locked' }
     return { kind: needsLargePot(plantId) ? 'large-pot-locked' : 'locked' }
+  }
   const price = PLANTS[plantId].seedPrice
   if (save.coins < price) return { kind: 'low-coins' }
 
@@ -258,7 +289,8 @@ export function usePot(
 ): GardenResult {
   if (save.giftTransfer?.potId === id) return { kind: 'gift-pending' }
   const pot = save.pots[id]
-  if (pot === undefined) return { kind: 'pot-locked' }
+  if (pot === undefined)
+    return { kind: id === HYDROPONIC_SLOT ? 'hydroponic-locked' : 'pot-locked' }
   const stage = getPlantStage(pot, now)
 
   if (tool === 'water') {
@@ -294,6 +326,14 @@ export function usePot(
   const eligible = seedsForPot(save.seedCounts, id, save.largePot)
   const plantId = selectedSeed ?? eligible[0]
   if (!plantId || !eligible.includes(plantId)) {
+    if (id === HYDROPONIC_SLOT) return { kind: 'hydroponic-requires-lettuce' }
+    if (
+      (!selectedSeed || needsHydroponics(selectedSeed)) &&
+      PLANT_IDS.some(
+        (seed) => needsHydroponics(seed) && (save.seedCounts[seed] ?? 0) > 0,
+      )
+    )
+      return { kind: 'wrong-hydroponic' }
     if (
       (!selectedSeed || needsLargePot(selectedSeed)) &&
       PLANT_IDS.some(

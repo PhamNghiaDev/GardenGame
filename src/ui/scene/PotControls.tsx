@@ -33,12 +33,7 @@ export function PotControls({
       {POT_IDS.map((id) => {
         const pot = pots[id]
         if (pot === undefined) return null
-        const {
-          x,
-          y: potImageY,
-          size: potSize,
-          baseY: potBaseY,
-        } = potLayout(id, largePot)
+        const { x, controls } = potLayout(id, largePot)
         const stage = getPlantStage(pot, now)
         const wet =
           pot?.wetUntil !== undefined &&
@@ -68,9 +63,9 @@ export function PotControls({
             aria-label={`${potLabel(id, t, largePot)}${pot ? `: ${status}` : ''}`}
             style={{
               left: `${(x / stageWidth) * 100}%`,
-              top: `${((potImageY - potSize * 1.5) / stageHeight) * 100}%`,
-              width: `${((potSize * 1.64) / stageWidth) * 100}%`,
-              height: `${((potBaseY - potImageY + potSize * 1.5) / stageHeight) * 100}%`,
+              top: `${(controls.top / stageHeight) * 100}%`,
+              width: `${(controls.width / stageWidth) * 100}%`,
+              height: `${(controls.height / stageHeight) * 100}%`,
             }}
             onClick={() => onPot(id)}
           >

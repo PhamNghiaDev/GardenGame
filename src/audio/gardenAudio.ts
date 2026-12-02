@@ -24,6 +24,7 @@ const effectByResult: Partial<Record<GardenResult['kind'], Effect>> = {
   'bought-scene': 'buy',
   'bought-pot': 'buy',
   'bought-large-pot': 'buy',
+  'bought-hydroponic': 'buy',
   'bought-lamp': 'buy',
   'bought-curtain': 'buy',
   'bought-floor-decor': 'buy',

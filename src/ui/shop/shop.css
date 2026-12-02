@@ -400,7 +400,7 @@
 .market-pot-preview {
   grid-column: 1 / -1;
 }
-.market-large-pot-actions {
+.market-pot-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;

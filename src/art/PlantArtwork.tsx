@@ -3,6 +3,7 @@ import { PothosArtwork } from './PothosArtwork'
 import { vineArt } from './vineArt'
 import { collectionArt } from './collectionArt'
 import { dwarfOrangeArt } from './dwarfOrangeArt'
+import { lettuceArt } from './lettuceArt'
 import stageOne from './assets/rosie/stage-1.png'
 import stageTwo from './assets/rosie/stage-2.png'
 import stageThree from './assets/rosie/stage-3.png'
@@ -51,21 +52,20 @@ export function PlantArtwork({
       />
     )
   }
-  const sprite: {
+  let sprite: {
     src: string
     width: number
     height: number
     rootX?: number
     rootY?: number
-  } | null =
-    plantId === 'dwarf-orange'
-      ? dwarfOrangeArt[stage]
-      : stage === 'leafy'
-        ? null
-        : plantId === 'rosie'
-          ? rosieArtwork[stage]
-          : collectionArt[plantId][stage]
-  if (!sprite) return null
+  }
+  if (plantId === 'dwarf-orange') sprite = dwarfOrangeArt[stage]
+  else if (plantId === 'lettuce') sprite = lettuceArt[stage]
+  else {
+    if (stage === 'leafy') return null
+    sprite =
+      plantId === 'rosie' ? rosieArtwork[stage] : collectionArt[plantId][stage]
+  }
   const { src, width, height } = sprite
   const { rootX = width / 2, rootY = height - 2 } = sprite
 

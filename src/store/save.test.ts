@@ -533,6 +533,47 @@ it('adds Bond to a v14 garden and preserves scores across reload', () => {
     expect(() => readGameSave({ ...migrated, catBond: invalid })).toThrow()
 })
 
+it('upgrades a v16 garden and persists ownership and ongoing lettuce growth', () => {
+  const before = {
+    ...createInitialSave(),
+    largePot: true,
+    coins: 140,
+    catBond: 54,
+    pots: {
+      left: null,
+      center: { plantId: 'dwarf-orange', plantedAt: now },
+      right: null,
+    },
+  }
+  const migrated = migrateSave(before, 16)
+  expect(migrated).toEqual(before)
+  expect(migrated.pots.hydroponic).toBeUndefined()
+  const installed = {
+    ...migrated,
+    pots: { ...migrated.pots, hydroponic: null },
+  }
+  expect(readGameSave(JSON.parse(JSON.stringify(installed)))).toEqual(installed)
+  const lettuce = {
+    plantId: 'lettuce',
+    plantedAt: now,
+    growthCheckpoint: { at: now + 30_000, elapsedMs: 30_000 },
+  }
+  const planted = {
+    ...installed,
+    pots: { ...installed.pots, hydroponic: lettuce },
+  }
+  expect(readGameSave(JSON.parse(JSON.stringify(planted)))).toEqual(planted)
+  expect(() =>
+    readGameSave({ ...planted, pots: { ...planted.pots, left: lettuce } }),
+  ).toThrow()
+  expect(() =>
+    readGameSave({
+      ...planted,
+      pots: { ...planted.pots, hydroponic: before.pots.center },
+    }),
+  ).toThrow()
+})
+
 it('migrates v15 gardens and restores a planted dwarf orange in the large pot', () => {
   const { largePot, ...v15 } = {
     ...createInitialSave(),

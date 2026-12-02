@@ -35,4 +35,4 @@ Mèo đã có thể đi lại, đổi tư thế, được xoa đầu và cho ăn
 | Hạng mục | Trạng thái | Cách kiểm tra |
 | --- | --- | --- |
 | Chậu lớn và cây cam lùn | Đã có | Xem thử, mua chậu, gieo cam, tải lại và dùng xẻng thu quả. Kiểm tra hình cam ra quả ở Full và Compact. |
-| Trồng thủy canh | Chưa làm | Xác định cây phù hợp, loại chậu và cách trồng. |
+| Ống thủy canh và xà lách | Đã có | Xem thử, mua và gieo rau vào ống gắn trên lan can. Tải lại, kiểm tra Full và Compact, thu hoạch bằng xẻng và bán trong Shop. |
