@@ -29,3 +29,10 @@ Mèo đã có thể đi lại, đổi tư thế, được xoa đầu và cho ăn
 | 7 | Ngửi hoa | Đã có | Mèo thỉnh thoảng ghé chậu có hoa nở, dừng ngửi rồi đi tiếp từ chỗ vừa dừng. |
 | 8 | Chơi cuộn len | Đã có | Mua cuộn len giá 40 vàng trong Shop. Mèo thỉnh thoảng chạm chân đẩy len lăn trên sàn ở Full và Compact. |
 | 9 | Hệ thống Bond | Đã có | Xoa đầu, cho ăn và chơi len tăng độ thân thiết. Menu mèo hiện mốc và điểm ở Full lẫn Compact, lưu sau khi tải lại. |
+
+## Phase Dynamic · Tier 3
+
+| Hạng mục | Trạng thái | Cách kiểm tra |
+| --- | --- | --- |
+| Chậu lớn và cây cam lùn | Đã có | Xem thử, mua chậu, gieo cam, tải lại và dùng xẻng thu quả. Kiểm tra hình cam ra quả ở Full và Compact. |
+| Trồng thủy canh | Chưa làm | Xác định cây phù hợp, loại chậu và cách trồng. |

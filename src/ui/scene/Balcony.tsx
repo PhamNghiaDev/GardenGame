@@ -6,7 +6,13 @@ import { PotArtwork } from '../../art/PotArtwork'
 import { StoolArtwork } from '../../art/StoolArtwork'
 import { TeaTableArtwork } from '../../art/TeaTableArtwork'
 import deck from '../../art/assets/scene/balcony-deck.webp'
-import { POT_IDS, HANGING_IDS, isHanging } from '../../game/config/economy'
+import largePotArtwork from '../../art/assets/dwarf-orange/large-pot.webp'
+import {
+  POT_IDS,
+  HANGING_IDS,
+  isHanging,
+  LARGE_POT_SLOT,
+} from '../../game/config/economy'
 import { STOOL_LAYOUT } from '../../game/config/scenes'
 import { getPlantStage } from '../../game/systems/growth'
 import type { GardenPreview } from '../../game/systems/gardenPreview'
@@ -27,6 +33,7 @@ interface BalconyProps {
   sceneWindow: Window
   now: number
   visitCode?: string
+  largePot?: boolean
   children?: ReactNode
   cat?: {
     toolActive: boolean
@@ -40,6 +47,7 @@ export function Balcony({
   now,
   sceneWindow,
   visitCode,
+  largePot,
   children,
   cat,
 }: BalconyProps) {
@@ -77,7 +85,12 @@ export function Balcony({
           preserveAspectRatio="none"
         />
         <DaylightLayer nightBackground={art.night} light={light}>
-          <BalconyArtwork garden={garden} now={now} art={art} />
+          <BalconyArtwork
+            garden={garden}
+            now={now}
+            art={art}
+            largePot={largePot}
+          />
         </DaylightLayer>
         <GardenAtmosphere
           lamp={art.lamp}
@@ -106,6 +119,7 @@ export function BalconyArtwork({
   garden: { pots, curtain, stool, teaTable, scene = 'original' },
   now,
   art,
+  largePot = false,
 }: {
   garden: Pick<
     GardenPreview,
@@ -113,6 +127,7 @@ export function BalconyArtwork({
   >
   now: number
   art: typeof originalSceneArt
+  largePot?: boolean
 }) {
   return (
     <>
@@ -152,10 +167,10 @@ export function BalconyArtwork({
       )}
       {POT_IDS.map((id) => {
         if (pots[id] === undefined) return null
-        const { x, y, size } = potLayout(id)
+        const { x, y, size } = potLayout(id, largePot)
         const hanging = isHanging(id)
         return (
-          <g key={id}>
+          <g key={id} data-pot-slot={id}>
             {hanging && (
               <path
                 d={`M ${x} 0 V ${y - size * 0.68} L ${x - size * 0.43} ${y + size * 0.17} M ${x} ${y - size * 0.68} L ${x + size * 0.43} ${y + size * 0.17}`}
@@ -166,7 +181,13 @@ export function BalconyArtwork({
               />
             )}
             <PotArtwork
-              src={hanging ? art.hangingPot : art.floorPot}
+              src={
+                largePot && id === LARGE_POT_SLOT
+                  ? largePotArtwork
+                  : hanging
+                    ? art.hangingPot
+                    : art.floorPot
+              }
               x={x - size / 2}
               y={y}
               size={size}
@@ -177,10 +198,14 @@ export function BalconyArtwork({
       {POT_IDS.map((id) => {
         const pot = pots[id]
         if (!pot) return null
-        const { x, rootY, scale } = potLayout(id)
+        const { x, rootY, scale } = potLayout(id, largePot)
         const stage = getPlantStage(pot, now)
         return (
-          <g key={id} transform={`translate(${x} ${rootY})`}>
+          <g
+            key={id}
+            data-plant-slot={id}
+            transform={`translate(${x} ${rootY})`}
+          >
             <g className="plant-sway" data-slot={id}>
               <PlantArtwork
                 plantId={pot.plantId}

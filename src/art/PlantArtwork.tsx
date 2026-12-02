@@ -2,6 +2,7 @@ import { isVine } from '../game/config/plants'
 import { PothosArtwork } from './PothosArtwork'
 import { vineArt } from './vineArt'
 import { collectionArt } from './collectionArt'
+import { dwarfOrangeArt } from './dwarfOrangeArt'
 import stageOne from './assets/rosie/stage-1.png'
 import stageTwo from './assets/rosie/stage-2.png'
 import stageThree from './assets/rosie/stage-3.png'
@@ -50,12 +51,23 @@ export function PlantArtwork({
       />
     )
   }
-  if (stage === 'leafy') return null
-  const sprite =
-    plantId === 'rosie' ? rosieArtwork[stage] : collectionArt[plantId][stage]
+  const sprite: {
+    src: string
+    width: number
+    height: number
+    rootX?: number
+    rootY?: number
+  } | null =
+    plantId === 'dwarf-orange'
+      ? dwarfOrangeArt[stage]
+      : stage === 'leafy'
+        ? null
+        : plantId === 'rosie'
+          ? rosieArtwork[stage]
+          : collectionArt[plantId][stage]
+  if (!sprite) return null
   const { src, width, height } = sprite
-  const rootX = plantId === 'rosie' ? rosieArtwork[stage].rootX : width / 2
-  const rootY = plantId === 'rosie' ? rosieArtwork[stage].rootY : height - 2
+  const { rootX = width / 2, rootY = height - 2 } = sprite
 
   return (
     <image

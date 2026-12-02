@@ -1,11 +1,19 @@
 import { useTranslation } from '../i18n'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import './shop.css'
 import type { ReactNode } from 'react'
 import { DecorIcon } from '../../art/CurtainArtwork'
 import { CoinIcon } from '../../art/GardenIcons'
 import rosieFlower from '../../art/assets/rosie/harvest.png'
-import { isVine, PLANT_IDS, PLANTS } from '../../game/config/plants'
+import largePotArt from '../../art/assets/dwarf-orange/large-pot.webp'
+import { dwarfOrangeArt } from '../../art/dwarfOrangeArt'
+import {
+  harvestName,
+  isVine,
+  needsLargePot,
+  PLANT_IDS,
+  PLANTS,
+} from '../../game/config/plants'
 import type { PlantId } from '../../game/config/plants'
 import { useGameStore } from '../../store/gameStore'
 import { GardenDialog } from '../GardenDialog'
@@ -17,11 +25,14 @@ import { isSeedUnlocked } from '../../game/systems/garden'
 import { SceneShop } from './SceneShop'
 import { isSceneId, type SceneId } from '../../game/config/scenes'
 import { sceneArt } from '../scene/sceneArt'
-import { potSoilLevel } from '../scene/layout'
+import { potSoilLevel, stageHeight, stageWidth } from '../scene/layout'
+import { BalconyArtwork } from '../scene/Balcony'
 import { DecorationsShop } from './DecorationsShop'
 import {
   HANGING_POT_PRICE,
   HANGING_IDS,
+  LARGE_POT_PRICE,
+  LARGE_POT_SLOT,
   type LampHook,
   type FloorDecoration,
 } from '../../game/config/economy'
@@ -64,6 +75,8 @@ function ProductCard({
 
 function PlantDisplay({ id, scene }: { id: PlantId; scene: SceneId }) {
   if (id === 'rosie') return <img src={rosiePlant} alt="" />
+  if (id === 'dwarf-orange')
+    return <img src={dwarfOrangeArt.mature.src} alt="" />
   if (isVine(id))
     return (
       <svg viewBox="-180 -135 360 546">
@@ -93,6 +106,7 @@ interface ShopProps {
   ) => void
   onInstallCurtain: (installed: boolean) => void
   onBuyPot: () => void
+  onBuyLargePot: () => void
   onClose: () => void
   onUnlock: (id: PlantId) => void
   onBuy: (id: PlantId) => void
@@ -105,6 +119,7 @@ export function Shop({
   onClose,
   onChooseScene,
   onBuyPot,
+  onBuyLargePot,
   onBuyLamp,
   onBuyCurtain,
   onBuyFloorDecoration,
@@ -116,6 +131,8 @@ export function Shop({
 }: ShopProps) {
   const t = useTranslation()
   const [tab, setTab] = useState<'buy' | 'sell'>('buy')
+  const [showLargePot, setShowLargePot] = useState(false)
+  const largePotPreview = useRef<HTMLLIElement>(null)
   const [category, setCategory] = useState<'seed' | 'pot' | 'decor' | 'scene'>(
     () =>
       isSceneId(new URLSearchParams(window.location.search).get('scene'))
@@ -128,6 +145,10 @@ export function Shop({
     (id) => save.pots[id] !== undefined,
   ).length
   const flowers = PLANT_IDS.filter((id) => (save.harvestCounts[id] ?? 0) > 0)
+  useEffect(() => {
+    if (showLargePot)
+      largePotPreview.current?.scrollIntoView({ block: 'nearest' })
+  }, [showLargePot])
 
   return (
     <GardenDialog
@@ -258,6 +279,90 @@ export function Shop({
                 )
               }
             />
+            <ProductCard
+              greenhouse
+              tone="clay"
+              art={<img src={largePotArt} alt="" />}
+              name={t('Chậu lớn')}
+              description={t(
+                'Nâng cấp chậu giữa, giữ cây đang trồng và mở hạt cam lùn.',
+              )}
+              action={
+                <div className="market-large-pot-actions">
+                  <button
+                    type="button"
+                    className="decoration-compare"
+                    aria-expanded={showLargePot}
+                    aria-controls={
+                      showLargePot ? 'large-pot-preview' : undefined
+                    }
+                    onClick={() => setShowLargePot(!showLargePot)}
+                  >
+                    {showLargePot ? t('Đóng xem thử') : t('Xem thử chậu lớn')}
+                  </button>
+                  {save.largePot ? (
+                    <span>{t('Đã sở hữu')}</span>
+                  ) : (
+                    <button
+                      type="button"
+                      className="trade-button"
+                      aria-label={t('Mua chậu lớn, {0} vàng', LARGE_POT_PRICE)}
+                      disabled={save.coins < LARGE_POT_PRICE}
+                      onClick={onBuyLargePot}
+                    >
+                      <CoinIcon />
+                      {LARGE_POT_PRICE}
+                    </button>
+                  )}
+                </div>
+              }
+            />
+            {showLargePot && (
+              <li
+                ref={largePotPreview}
+                className="market-pot-preview"
+                id="large-pot-preview"
+              >
+                <figure className="decoration-preview">
+                  <svg
+                    role="img"
+                    aria-label={t('Chậu giữa với cam lùn đã ra quả')}
+                    viewBox="400 655 1120 775"
+                  >
+                    <image
+                      href={homeSceneArt.day}
+                      width={stageWidth}
+                      height={stageHeight}
+                      preserveAspectRatio="none"
+                    />
+                    <BalconyArtwork
+                      art={homeSceneArt}
+                      now={now}
+                      largePot
+                      garden={{
+                        pots: {
+                          ...save.pots,
+                          [LARGE_POT_SLOT]: {
+                            plantId: 'dwarf-orange',
+                            plantedAt: now,
+                            growthCheckpoint: {
+                              at: now,
+                              elapsedMs: PLANTS['dwarf-orange'].matureAfterMs,
+                            },
+                          },
+                        },
+                        scene: save.scene,
+                        stool: save.stool === 'installed',
+                        teaTable: save.teaTable === 'installed',
+                      }}
+                    />
+                  </svg>
+                  <figcaption>
+                    {t('Chậu giữa với cam lùn đã ra quả')}
+                  </figcaption>
+                </figure>
+              </li>
+            )}
           </ul>
         ) : tab === 'buy' ? (
           <ul className="market-grid">
@@ -265,13 +370,17 @@ export function Shop({
               const plant = PLANTS[id]
               const name = t(plant.name)
               const unlocked = isSeedUnlocked(save, id)
-              const needsPot = isVine(id) && !unlocked
+              const needsPot = (isVine(id) || needsLargePot(id)) && !unlocked
               const price = unlocked ? plant.seedPrice : plant.unlockPrice
               let description
               if (isVine(id)) {
                 description = needsPot
                   ? t('Mua chậu treo để mở hạt giống.')
                   : t('Gieo ở chậu treo. Dây rũ xuống khi trưởng thành.')
+              } else if (needsLargePot(id)) {
+                description = needsPot
+                  ? t('Mua chậu lớn để mở hạt cam lùn.')
+                  : t('Gieo trong chậu lớn. Thu hoạch khi cây ra quả.')
               } else if (!unlocked) {
                 description = t(
                   'Mở một lần. Sau đó mua hạt với giá {0} vàng.',
@@ -335,14 +444,20 @@ export function Shop({
               <ProductCard
                 key={id}
                 tone={id === 'rosie' ? 'flower' : 'leaf'}
-                art={<PlantDisplay id={id} scene={save.scene} />}
-                name={t(PLANTS[id].name)}
+                art={
+                  id === 'dwarf-orange' ? (
+                    <PlantIcon id={id} />
+                  ) : (
+                    <PlantDisplay id={id} scene={save.scene} />
+                  )
+                }
+                name={t(harvestName(id))}
                 description={t('Trong túi') + ' · ' + save.harvestCounts[id]}
                 action={
                   <button
                     type="button"
                     className="trade-button"
-                    aria-label={t('Bán {0}', t(PLANTS[id].name))}
+                    aria-label={t('Bán {0}', t(harvestName(id)))}
                     onClick={() => onSell(id)}
                   >
                     <CoinIcon />

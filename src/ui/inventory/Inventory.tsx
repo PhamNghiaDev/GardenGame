@@ -2,7 +2,7 @@ import { useTranslation } from '../i18n'
 import { CoinIcon } from '../../art/GardenIcons'
 import { PlantIcon } from '../../art/PlantIcon'
 import type { PlantId } from '../../game/config/plants'
-import { PLANT_IDS, PLANTS } from '../../game/config/plants'
+import { harvestName, PLANT_IDS, PLANTS } from '../../game/config/plants'
 import { useGameStore } from '../../store/gameStore'
 import { GardenDialog } from '../GardenDialog'
 
@@ -18,7 +18,7 @@ function InventoryItem({ name, count, plantId, price }: InventoryItemProps) {
   return (
     <li className="inventory-card">
       <div className="inventory-item-art">
-        <PlantIcon id={plantId} />
+        <PlantIcon id={plantId} seed={price === undefined} />
         <span className="inventory-quantity">
           <span className="sr-only">{t('Số lượng')} </span>
           <span aria-hidden="true">×</span>
@@ -69,7 +69,7 @@ export function Inventory({ onClose }: { onClose: () => void }) {
       </section>
 
       <section className="inventory-section">
-        <h3 className="inventory-heading">{t('Hoa đã thu hoạch')}</h3>
+        <h3 className="inventory-heading">{t('Đã thu hoạch')}</h3>
         {flowerIds.length === 0 ? (
           <p className="inventory-empty">
             {t('Dùng xẻng thu hoạch khi cây trưởng thành.')}
@@ -79,7 +79,7 @@ export function Inventory({ onClose }: { onClose: () => void }) {
             {flowerIds.map((id) => (
               <InventoryItem
                 key={id}
-                name={t(PLANTS[id].name)}
+                name={t(harvestName(id))}
                 count={flowers[id] ?? 0}
                 plantId={id}
                 price={PLANTS[id].sellPrice}

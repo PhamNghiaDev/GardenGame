@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import {
   CURTAIN_PRICE,
   HANGING_POT_PRICE,
+  LARGE_POT_PRICE,
   STARTER_PLANT,
   STARTING_COINS,
   FLOOR_DECOR_PRICES,
@@ -19,7 +20,9 @@ import {
   chooseScene,
   buyLamp,
   buyHangingPot,
+  buyLargePot,
   buySeed,
+  seedsForPot,
   unlockPlant,
   sellFlower,
   setCurtainInstalled,
@@ -27,6 +30,7 @@ import {
   usePot,
 } from './garden'
 import type { GardenResult } from './garden'
+import { getPlantStage } from './growth'
 
 const rosie = PLANTS.rosie
 const now = Date.UTC(2026, 0, 1)
@@ -49,6 +53,7 @@ function fresh(): GameSave {
     teaTable: 'not-owned',
     yarnBall: 'not-owned',
     catBond: 0,
+    largePot: false,
     audio: DEFAULT_AUDIO,
     audioMuted: false,
   }
@@ -61,6 +66,58 @@ function changed(result: GardenResult): GameSave {
 }
 
 describe('garden transactions', () => {
+  it('upgrades the center pot once and keeps the plant already in it', () => {
+    const start = fresh()
+    start.pots.center = { plantId: 'rosie', plantedAt: now }
+    expect(buyLargePot({ ...start, coins: LARGE_POT_PRICE - 1 })).toEqual({
+      kind: 'low-coins',
+    })
+    const upgraded = changed(buyLargePot(start))
+    expect(upgraded.largePot).toBe(true)
+    expect(upgraded.coins).toBe(start.coins - LARGE_POT_PRICE)
+    expect(upgraded.pots).toBe(start.pots)
+    expect(buyLargePot(upgraded)).toEqual({ kind: 'large-pot-owned' })
+  })
+
+  it('unlocks, grows, harvests and sells dwarf oranges from the large pot', () => {
+    const id = 'dwarf-orange'
+    const plant = PLANTS[id]
+    const start = { ...fresh(), coins: LARGE_POT_PRICE + plant.seedPrice }
+    expect(buySeed(start, id)).toEqual({ kind: 'large-pot-locked' })
+
+    const bought = changed(buySeed(changed(buyLargePot(start)), id))
+    expect(bought.coins).toBe(0)
+    expect(seedsForPot(bought.seedCounts, 'center')).toEqual([])
+    expect(seedsForPot(bought.seedCounts, 'center', bought.largePot)).toEqual([
+      id,
+    ])
+    expect(usePot(bought, 'left', null, now, id)).toEqual({
+      kind: 'wrong-large-pot',
+    })
+
+    const planted = changed(usePot(bought, 'center', null, now, id))
+    expect(planted.seedCounts[id]).toBe(0)
+    expect(getPlantStage(planted.pots.center, now)).toBe('seed')
+    expect(getPlantStage(planted.pots.center, now + plant.sproutAfterMs)).toBe(
+      'sprout',
+    )
+    expect(getPlantStage(planted.pots.center, now + plant.leafyAfterMs)).toBe(
+      'leafy',
+    )
+    const ripe = now + plant.matureAfterMs
+    expect(usePot(planted, 'center', 'shovel', ripe - 1).kind).toBe(
+      'confirm-uproot',
+    )
+    expect(getPlantStage(planted.pots.center, ripe)).toBe('mature')
+    const harvested = changed(usePot(planted, 'center', 'shovel', ripe))
+    expect(harvested.pots.center).toBeNull()
+    expect(harvested.largePot).toBe(true)
+    expect(harvested.harvestCounts[id]).toBe(1)
+    const sold = changed(sellFlower(harvested, id))
+    expect(sold.harvestCounts[id]).toBe(0)
+    expect(sold.coins).toBe(plant.sellPrice)
+  })
+
   it.each(['stool', 'teaTable', 'yarnBall'] as const)(
     'charges once for %s and keeps ownership when stored',
     (decoration) => {

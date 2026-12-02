@@ -397,6 +397,19 @@
   display: block;
   width: 100%;
 }
+.market-pot-preview {
+  grid-column: 1 / -1;
+}
+.market-large-pot-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.market-pot-preview svg {
+  max-height: min(44vh, 24rem);
+  background: var(--color-garden-button);
+}
 .decoration-preview figcaption {
   display: flex;
   flex-wrap: wrap;

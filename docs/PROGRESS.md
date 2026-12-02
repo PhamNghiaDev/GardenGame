@@ -6,6 +6,8 @@
 
 ## Xong
 
+- Phase Dynamic Tier 3 · Chậu lớn giá 100 vàng có xem thử trong Kiểu chậu. Nâng chậu giữa giữ cây đang trồng và mở hạt cam lùn giá 30 vàng. Cam ra quả sau 150 giây, thu bằng xẻng và bán được 90 vàng/quả. Đã thử nâng save v15 lên v16, tải lại khi cây đang lớn và đã ra quả, kiểm tra tán trong Full, Compact 400 × 300 và cửa sổ nổi Chromium. `pnpm check` qua 131 test, build GitHub Pages thành công.
+
 - Phase Dynamic Tier 2 · Độ thân thiết tăng khi xoa đầu (+2), cho ăn (+3) hoặc khi mèo đẩy len lăn (+4). Menu mèo hiển thị mốc hiện tại và tiến độ tới mốc tiếp theo. Đã kiểm tra Full, Compact 400 × 300, cửa sổ nổi, bản tiếng Anh, cộng đúng một lần mỗi lượt lăn, lên mốc 100 và tải lại từ save v14 đã nâng lên v15 mà vẫn giữ vườn. `pnpm check` qua 127 test, build thành công.
 - Phase Dynamic Tier 2 · Cuộn len giá 40 vàng trong Trang trí, có xem trước, cất và đặt lại miễn phí. Mèo đẩy len lăn rồi bước theo ở Full, Compact 400 × 300 và cửa sổ nổi. Đã kiểm tra save v13 lên v14, mua và tải lại, cất hoặc đặt lại, giảm chuyển động và giữ vị trí len khi đổi chế độ. `pnpm check` qua 123 test.
 - Phase Dynamic Tier 2 · Mèo thỉnh thoảng dừng ngửi hoa đã nở khi đi ngang chậu rồi tiếp tục từ đúng chỗ dừng. Đã kiểm tra chậu đặt, chậu treo, Full, Compact 400 × 300, cửa sổ nổi và thu hoạch giữa lượt. Cây chưa nở, cây chỉ có lá và chế độ giảm chuyển động không khởi động lượt ngửi. `pnpm check` qua 119 test, build thành công.

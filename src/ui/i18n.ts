@@ -2,6 +2,25 @@ import { useGameStore } from '../store/gameStore'
 import type { Language } from '../game/types'
 
 const english = {
+  'Chậu lớn': 'Large pot',
+  'Cam lùn': 'Dwarf Orange',
+  'Quả cam': 'Orange',
+  'Đã thu hoạch': 'Harvested',
+  'Đã nâng chậu giữa thành chậu lớn.': 'The middle pot is now a large pot.',
+  'Bạn đã sở hữu chậu lớn.': 'You already own the large pot.',
+  'Mua chậu lớn để mở hạt cam lùn.':
+    'Buy the large pot to unlock dwarf orange seeds.',
+  'Cam lùn cần được gieo trong chậu lớn.': 'Dwarf orange needs a large pot.',
+  'Đã ra quả · có thể thu hoạch': 'Fruiting · ready to harvest',
+  'Gieo trong chậu lớn. Thu hoạch khi cây ra quả.':
+    'Sow in the large pot and harvest once it fruits.',
+  'Nâng cấp chậu giữa, giữ cây đang trồng và mở hạt cam lùn.':
+    'Upgrade the middle pot, keep its plant, and unlock dwarf orange seeds.',
+  'Mua chậu lớn, {0} vàng': 'Buy large pot for {0} gold',
+  'Xem thử chậu lớn': 'Preview the large pot',
+  'Chậu giữa với cam lùn đã ra quả':
+    'The middle pot with a fruiting dwarf orange',
+  'Đóng xem thử': 'Close preview',
   'Tương tác với mèo': 'Interact with the cat',
   'Xoa đầu': 'Pet',
   'Xoa bụng': 'Rub belly',

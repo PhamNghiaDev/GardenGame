@@ -166,6 +166,7 @@ it('upgrades v3 without losing hanging plants and round-trips disabled custom li
     teaTable: 'not-owned',
     yarnBall: 'not-owned',
     catBond: 0,
+    largePot: false,
     audio: DEFAULT_AUDIO,
     resolution: DEFAULT_RESOLUTION,
     language: 'vi',
@@ -209,6 +210,7 @@ it('defaults a v4 garden to Vietnamese and restores English without changing pro
     teaTable: 'not-owned',
     yarnBall: 'not-owned',
     catBond: 0,
+    largePot: false,
     language: 'vi',
     audio: DEFAULT_AUDIO,
     resolution: DEFAULT_RESOLUTION,
@@ -529,4 +531,32 @@ it('adds Bond to a v14 garden and preserves scores across reload', () => {
   expect(readGameSave(JSON.parse(JSON.stringify(saved)))).toEqual(saved)
   for (const invalid of [-1, 2.5, 101, '12'])
     expect(() => readGameSave({ ...migrated, catBond: invalid })).toThrow()
+})
+
+it('migrates v15 gardens and restores a planted dwarf orange in the large pot', () => {
+  const { largePot, ...v15 } = {
+    ...createInitialSave(),
+    coins: 170,
+    catBond: 55,
+    yarnBall: 'installed',
+    pots: {
+      left: null,
+      center: { plantId: 'rosie', plantedAt: now },
+      right: null,
+    },
+  }
+  const migrated = migrateSave(v15, 15)
+  expect(migrated).toEqual({ ...v15, largePot: false })
+  const orange = { plantId: 'dwarf-orange', plantedAt: now }
+  const saved = {
+    ...migrated,
+    largePot: true,
+    pots: { ...migrated.pots, center: orange },
+  }
+  expect(largePot).toBe(false)
+  expect(readGameSave(JSON.parse(JSON.stringify(saved)))).toEqual(saved)
+  expect(() => readGameSave({ ...saved, largePot: false })).toThrow()
+  expect(() =>
+    readGameSave({ ...saved, pots: { ...v15.pots, left: orange } }),
+  ).toThrow()
 })

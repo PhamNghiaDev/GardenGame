@@ -1,4 +1,4 @@
-import { isVine } from '../../game/config/plants'
+import { isVine, needsLargePot } from '../../game/config/plants'
 import { useTranslation } from '../i18n'
 import { isHanging, POT_IDS } from '../../game/config/economy'
 import { seedsForPot } from '../../game/systems/garden'
@@ -9,6 +9,7 @@ import { potLabel } from './potLabel'
 
 interface PotControlsProps {
   pots: GameSave['pots']
+  largePot: boolean
   now: number
   seeds: GameSave['seedCounts']
   tool: Tool | null
@@ -17,6 +18,7 @@ interface PotControlsProps {
 
 export function PotControls({
   pots,
+  largePot,
   now,
   seeds,
   tool,
@@ -36,7 +38,7 @@ export function PotControls({
           y: potImageY,
           size: potSize,
           baseY: potBaseY,
-        } = potLayout(id)
+        } = potLayout(id, largePot)
         const stage = getPlantStage(pot, now)
         const wet =
           pot?.wetUntil !== undefined &&
@@ -46,12 +48,16 @@ export function PotControls({
           stage === 'mature'
             ? pot && isVine(pot.plantId)
               ? t('Dây leo rũ · có thể thu hoạch')
-              : t('Trưởng thành')
+              : pot && needsLargePot(pot.plantId)
+                ? t('Đã ra quả · có thể thu hoạch')
+                : t('Trưởng thành')
             : wet
               ? t('Đang lớn · đã tưới')
               : t('Đang lớn')
         const hint =
-          pot === null && tool === null && seedsForPot(seeds, id).length > 0
+          pot === null &&
+          tool === null &&
+          seedsForPot(seeds, id, largePot).length > 0
         return (
           <button
             key={id}
@@ -59,7 +65,7 @@ export function PotControls({
             className="pot-button"
             data-hanging={isHanging(id) || undefined}
             title={pot && tool === null ? status : undefined}
-            aria-label={`${potLabel(id, t)}${pot ? `: ${status}` : ''}`}
+            aria-label={`${potLabel(id, t, largePot)}${pot ? `: ${status}` : ''}`}
             style={{
               left: `${(x / stageWidth) * 100}%`,
               top: `${((potImageY - potSize * 1.5) / stageHeight) * 100}%`,

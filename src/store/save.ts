@@ -10,15 +10,20 @@ import {
   POT_IDS,
   LAMP_HOOKS,
   FLOOR_POT_IDS,
+  LARGE_POT_SLOT,
   STARTER_PLANT,
   STARTING_COINS,
 } from '../game/config/economy'
-import { isPlantId } from '../game/config/plants'
+import {
+  isHomeOnlyPlant,
+  isPlantId,
+  needsLargePot,
+} from '../game/config/plants'
 import type { GameSave, PlantedPot, PlantQuantities, Pot } from '../game/types'
 
 export const LEGACY_SAVE_KEY = 'balcony-garden-v1'
 export const SAVE_KEY = 'balcony-garden-save'
-export const SAVE_VERSION = 15
+export const SAVE_VERSION = 16
 
 export function createInitialSave(): GameSave {
   return {
@@ -33,6 +38,7 @@ export function createInitialSave(): GameSave {
     teaTable: 'not-owned',
     yarnBall: 'not-owned',
     catBond: 0,
+    largePot: false,
     coins: STARTING_COINS,
     seedCounts: {},
     harvestCounts: {},
@@ -105,7 +111,8 @@ function validGiftTransfer(value: unknown, pots: Record<string, unknown>) {
     !isUuid(value.operationId) ||
     typeof value.accountCode !== 'string' ||
     !/^[A-F0-9]{12}$/.test(value.accountCode) ||
-    !isPlantId(value.plantId)
+    !isPlantId(value.plantId) ||
+    isHomeOnlyPlant(value.plantId)
   )
     return false
 
@@ -184,9 +191,19 @@ function isGameSave(value: unknown): value is GameSave {
     Array.isArray(value.unlockedPlantIds) &&
     value.unlockedPlantIds.every(isPlantId) &&
     value.unlockedPlantIds.includes(STARTER_PLANT) &&
+    typeof value.largePot === 'boolean' &&
     isRecord(pots) &&
     FLOOR_POT_IDS.every((potId) => isPot(pots[potId])) &&
     HANGING_IDS.every((id) => !Object.hasOwn(pots, id) || isPot(pots[id])) &&
+    POT_IDS.every((id) => {
+      const pot = pots[id]
+      return (
+        !isRecord(pot) ||
+        !isPlantId(pot.plantId) ||
+        !needsLargePot(pot.plantId) ||
+        (id === LARGE_POT_SLOT && value.largePot === true)
+      )
+    }) &&
     validGiftTransfer(value.giftTransfer, pots) &&
     (value.giftRevision === undefined ||
       typeof value.giftRevision === 'string') &&
@@ -230,6 +247,7 @@ export function migrateSave(saved: unknown, fromVersion: number): GameSave {
     fromVersion < SAVE_VERSION
   ) {
     const next = { ...saved }
+    if (fromVersion < 16) Object.assign(next, { largePot: false })
     if (fromVersion < 15) Object.assign(next, { catBond: 0 })
     if (fromVersion < 14) Object.assign(next, { yarnBall: 'not-owned' })
     if (fromVersion < 13) Object.assign(next, { teaTable: 'not-owned' })

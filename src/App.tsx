@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom'
 import { playGardenEffect, startGardenMusic } from './audio/gardenAudio'
 import { openCompactWindow } from './platform/pip'
 import { WATER_BONUS_PERCENT } from './game/config/growth'
-import { PLANTS } from './game/config/plants'
+import { harvestName, PLANTS } from './game/config/plants'
 import type { PlantId } from './game/config/plants'
 import { seedsForPot, type GardenResult } from './game/systems/garden'
 import { SCENES } from './game/config/scenes'
@@ -39,6 +39,8 @@ function resultMessage(
 ): string {
   if (result.kind === 'bought-lamp') return t('Đã treo đèn.')
   if (result.kind === 'bought-pot') return t('Đã mở chậu treo trên ban công.')
+  if (result.kind === 'bought-large-pot')
+    return t('Đã nâng chậu giữa thành chậu lớn.')
   if (result.kind === 'bought-curtain') return t('Đã mua và lắp rèm.')
   if (result.kind === 'installed-curtain') return t('Đã lắp rèm.')
   if (result.kind === 'stored-curtain') return t('Đã tháo và cất rèm.')
@@ -71,13 +73,18 @@ function resultMessage(
     return t('Đã chọn cảnh {0}.', t(SCENES[result.scene].name))
   if ('save' in result) {
     const name = t(PLANTS[result.plantId].name)
+    const produce = t(harvestName(result.plantId))
     const messages = {
       bought: t('Đã mua hạt {0}', name),
       unlocked: t('Đã mở khóa {0}. Giờ bạn có thể mua hạt.', name),
-      sold: t('Đã bán {0} · +{1} vàng', name, PLANTS[result.plantId].sellPrice),
+      sold: t(
+        'Đã bán {0} · +{1} vàng',
+        produce,
+        PLANTS[result.plantId].sellPrice,
+      ),
       planted: t('Đã gieo hạt {0}', name),
       watered: t('Đã tưới cây · lớn nhanh hơn {0}%', WATER_BONUS_PERCENT),
-      harvested: t('Đã thu hoạch {0}', name),
+      harvested: t('Đã thu hoạch {0}', produce),
       uprooted: t('Đã trả 1 hạt {0} vào Túi đồ.', name),
     }
     return messages[result.kind]
@@ -90,6 +97,9 @@ function resultMessage(
     'curtain-owned': t('Bạn đã sở hữu rèm này.'),
     'curtain-not-owned': t('Bạn chưa sở hữu rèm này.'),
     'pot-locked': t('Chậu treo chưa mở.'),
+    'large-pot-owned': t('Bạn đã sở hữu chậu lớn.'),
+    'large-pot-locked': t('Mua chậu lớn để mở hạt cam lùn.'),
+    'wrong-large-pot': t('Cam lùn cần được gieo trong chậu lớn.'),
     locked: t('Loài cây này đang khóa.'),
     'wrong-pot': t('Dây leo cần được gieo ở chậu treo.'),
     'low-coins': t('Chưa đủ vàng.'),
@@ -285,7 +295,7 @@ export function App() {
       !seed &&
       save.giftTransfer?.potId !== id &&
       save.pots[id] === null &&
-      seedsForPot(save.seedCounts, id).length > 1
+      seedsForPot(save.seedCounts, id, save.largePot).length > 1
     ) {
       setSeedPot(id)
       return
@@ -307,7 +317,7 @@ export function App() {
         id,
         kind,
         text:
-          kind === 'harvested' ? `+1 ${t(PLANTS[plantId].name)}` : undefined,
+          kind === 'harvested' ? `+1 ${t(harvestName(plantId))}` : undefined,
         sequence: (previous?.sequence ?? 0) + 1,
       }))
     }
@@ -330,6 +340,7 @@ export function App() {
   const scene = (
     <div className="garden-stage">
       <Balcony
+        largePot={save.largePot}
         garden={{
           scene: save.scene,
           stool: stoolInstalled,
@@ -367,6 +378,7 @@ export function App() {
         ) : (
           <>
             <PotControls
+              largePot={save.largePot}
               pots={save.pots}
               now={now}
               seeds={save.seedCounts}
@@ -439,6 +451,10 @@ export function App() {
                 const result = useGameStore.getState().buyPot()
                 if (result.kind !== 'confirm-uproot') report(result)
               }}
+              onBuyLargePot={() => {
+                const result = useGameStore.getState().buyLargePot()
+                if (result.kind !== 'confirm-uproot') report(result)
+              }}
               onBuyCurtain={() => {
                 const result = useGameStore.getState().buyCurtain()
                 if (result.kind !== 'confirm-uproot') report(result)
@@ -464,16 +480,18 @@ export function App() {
               onClose={() => setSeedPot(null)}
             >
               <div className="dialog-actions">
-                {seedsForPot(save.seedCounts, seedPot).map((id) => (
-                  <button
-                    key={id}
-                    type="button"
-                    className="trade-button"
-                    onClick={() => handlePot(seedPot, id)}
-                  >
-                    {t(PLANTS[id].name)}
-                  </button>
-                ))}
+                {seedsForPot(save.seedCounts, seedPot, save.largePot).map(
+                  (id) => (
+                    <button
+                      key={id}
+                      type="button"
+                      className="trade-button"
+                      onClick={() => handlePot(seedPot, id)}
+                    >
+                      {t(PLANTS[id].name)}
+                    </button>
+                  ),
+                )}
               </div>
             </GardenDialog>
           )}

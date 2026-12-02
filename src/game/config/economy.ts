@@ -1,9 +1,11 @@
-import { isVine } from './plants'
+import { isVine, needsLargePot } from './plants'
 import type { PlantId } from './plants'
 
 export const STARTING_COINS = 100 // Provisional value from the prototype.
 export const STARTER_PLANT = 'rosie'
 export const FLOOR_POT_IDS = ['left', 'center', 'right'] as const
+export const LARGE_POT_SLOT = 'center'
+export const LARGE_POT_PRICE = 100
 
 export const HANGING_IDS = ['hanging', 'hangingLeft', 'hangingRight'] as const
 export const POT_IDS = [...FLOOR_POT_IDS, ...HANGING_IDS] as const
@@ -23,7 +25,9 @@ export type FloorDecoration = keyof typeof FLOOR_DECOR_PRICES
 export function canPlantInPot(
   plantId: PlantId,
   potId: (typeof POT_IDS)[number],
+  largePot = false,
 ) {
+  if (needsLargePot(plantId)) return largePot && potId === LARGE_POT_SLOT
   return !isVine(plantId) || isHanging(potId)
 }
 export const LAMP_HOOKS = ['left', 'center', 'right'] as const

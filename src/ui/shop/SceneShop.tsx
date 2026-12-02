@@ -49,6 +49,7 @@ export function SceneShop({
             preserveAspectRatio="none"
           />
           <BalconyArtwork
+            largePot={save.largePot}
             art={art}
             now={now}
             garden={{

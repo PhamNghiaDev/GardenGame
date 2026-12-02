@@ -23,6 +23,7 @@ const effectByResult: Partial<Record<GardenResult['kind'], Effect>> = {
   unlocked: 'buy',
   'bought-scene': 'buy',
   'bought-pot': 'buy',
+  'bought-large-pot': 'buy',
   'bought-lamp': 'buy',
   'bought-curtain': 'buy',
   'bought-floor-decor': 'buy',

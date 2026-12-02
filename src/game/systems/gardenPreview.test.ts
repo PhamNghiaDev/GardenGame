@@ -74,6 +74,19 @@ describe('garden previews', () => {
     expect(getPlantStage(preview.pots.left, 80_000)).toBe('mature')
   })
 
+  it('keeps the preview compatible with the deployed plant list when dwarf orange is planted', () => {
+    const preview = makeGardenPreview({
+      ...garden,
+      lamps: [...garden.lamps],
+      pots: {
+        ...garden.pots,
+        center: { plantId: 'dwarf-orange', plantedAt: 1000 },
+      },
+    })
+    expect(preview.pots.center).toBeNull()
+    expect(preview.pots.left?.plantId).toBe('rosie')
+  })
+
   it('shares only the installed curtain and removes it from the view when stored', () => {
     const save = { ...garden, lamps: [...garden.lamps] }
     expect(makeGardenPreview({ ...save, curtain: 'installed' }).curtain).toBe(

@@ -1,4 +1,5 @@
 import { POT_IDS } from '../config/economy'
+import { isHomeOnlyPlant } from '../config/plants'
 import type { GameSave } from '../types'
 import type { SceneId } from '../config/scenes'
 
@@ -31,7 +32,7 @@ export function makeGardenPreview({
   for (const id of POT_IDS) {
     const pot = pots[id]
     if (pot === undefined) continue
-    if (pot === null) {
+    if (pot === null || isHomeOnlyPlant(pot.plantId)) {
       visiblePots[id] = null
       continue
     }

@@ -16,6 +16,7 @@ import {
   unlockPlant,
   buyLamp,
   buyHangingPot,
+  buyLargePot,
   sellFlower,
   setCurtainInstalled,
   uprootPlant,
@@ -56,6 +57,7 @@ interface GameStore {
   chooseScene: (scene: SceneId) => GardenResult
   setCurtainInstalled: (installed: boolean) => GardenResult
   buyPot: () => GardenResult
+  buyLargePot: () => GardenResult
   buy: (id: PlantId) => GardenResult
   unlock: (id: PlantId) => GardenResult
   sell: (id: PlantId) => GardenResult
@@ -145,6 +147,10 @@ export const useGameStore = create<GameStore>()(
           return commit(setCurtainInstalled(get().save, installed))
         },
         buyPot: () => commit(buyHangingPot(get().save)),
+        buyLargePot: () => {
+          syncGiftRevision()
+          return commit(buyLargePot(get().save))
+        },
         buyFloorDecoration: (decoration) => {
           syncGiftRevision()
           return commit(buyFloorDecoration(get().save, decoration))

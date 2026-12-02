@@ -70,6 +70,7 @@ interface DecorationsShopProps {
     | 'curtain'
     | 'stool'
     | 'teaTable'
+    | 'largePot'
     | 'yarnBall'
     | 'scene'
   >
@@ -194,6 +195,7 @@ export function DecorationsShop({
             preserveAspectRatio="none"
           />
           <BalconyArtwork
+            largePot={save.largePot}
             art={homeSceneArt}
             garden={{
               pots: save.pots,

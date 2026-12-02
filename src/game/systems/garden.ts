@@ -1,4 +1,4 @@
-import { isVine, PLANTS, PLANT_IDS } from '../config/plants'
+import { isVine, needsLargePot, PLANTS, PLANT_IDS } from '../config/plants'
 import type { PlantId } from '../config/plants'
 import { SCENES, type SceneId } from '../config/scenes'
 import type { GameSave, PlantedPot, PotId, Tool } from '../types'
@@ -9,6 +9,7 @@ import {
   CURTAIN_PRICE,
   HANGING_POT_PRICE,
   HANGING_IDS,
+  LARGE_POT_PRICE,
   isHanging,
   LAMP_PRICE,
   FLOOR_DECOR_PRICES,
@@ -27,6 +28,15 @@ export function buyHangingPot(save: GameSave): GardenResult {
       coins: save.coins - HANGING_POT_PRICE,
       pots: { ...save.pots, [slot]: null },
     },
+  }
+}
+
+export function buyLargePot(save: GameSave): GardenResult {
+  if (save.largePot) return { kind: 'large-pot-owned' }
+  if (save.coins < LARGE_POT_PRICE) return { kind: 'low-coins' }
+  return {
+    kind: 'bought-large-pot',
+    save: { ...save, largePot: true, coins: save.coins - LARGE_POT_PRICE },
   }
 }
 
@@ -113,11 +123,14 @@ type Rejected =
   | 'curtain-owned'
   | 'curtain-not-owned'
   | 'pot-locked'
+  | 'large-pot-owned'
+  | 'large-pot-locked'
   | 'locked'
   | 'low-coins'
   | 'no-harvest'
   | 'no-seeds'
   | 'wrong-pot'
+  | 'wrong-large-pot'
   | 'empty'
   | 'growing'
   | 'mature'
@@ -127,6 +140,7 @@ type Rejected =
 export type GardenResult =
   | { kind: 'bought-scene' | 'selected-scene'; save: GameSave; scene: SceneId }
   | { kind: 'bought-pot'; save: GameSave }
+  | { kind: 'bought-large-pot'; save: GameSave }
   | { kind: 'bought-lamp'; save: GameSave }
   | { kind: 'bought-curtain'; save: GameSave }
   | { kind: 'installed-curtain'; save: GameSave }
@@ -145,6 +159,7 @@ export type GardenResult =
   | { kind: 'confirm-uproot'; pot: PlantedPot }
 
 export function isSeedUnlocked(save: GameSave, id: PlantId) {
+  if (needsLargePot(id)) return save.largePot
   return isVine(id)
     ? save.pots.hanging !== undefined
     : save.unlockedPlantIds.includes(id)
@@ -174,6 +189,7 @@ export function chooseScene(save: GameSave, scene: SceneId): GardenResult {
 
 export function unlockPlant(save: GameSave, plantId: PlantId): GardenResult {
   if (isSeedUnlocked(save, plantId)) return { kind: 'plant-unlocked' }
+  if (needsLargePot(plantId)) return { kind: 'large-pot-locked' }
   if (isVine(plantId)) return { kind: 'pot-locked' }
   const price = PLANTS[plantId].unlockPrice
   if (save.coins < price) return { kind: 'low-coins' }
@@ -188,14 +204,19 @@ export function unlockPlant(save: GameSave, plantId: PlantId): GardenResult {
   }
 }
 
-export function seedsForPot(counts: GameSave['seedCounts'], id: PotId) {
+export function seedsForPot(
+  counts: GameSave['seedCounts'],
+  id: PotId,
+  largePot = false,
+) {
   return PLANT_IDS.filter(
-    (plant) => (counts[plant] ?? 0) > 0 && canPlantInPot(plant, id),
+    (plant) => (counts[plant] ?? 0) > 0 && canPlantInPot(plant, id, largePot),
   )
 }
 
 export function buySeed(save: GameSave, plantId: PlantId): GardenResult {
-  if (!isSeedUnlocked(save, plantId)) return { kind: 'locked' }
+  if (!isSeedUnlocked(save, plantId))
+    return { kind: needsLargePot(plantId) ? 'large-pot-locked' : 'locked' }
   const price = PLANTS[plantId].seedPrice
   if (save.coins < price) return { kind: 'low-coins' }
 
@@ -270,9 +291,19 @@ export function usePot(
   }
 
   if (pot !== null) return { kind: stage === 'mature' ? 'mature' : 'growing' }
-  const eligible = seedsForPot(save.seedCounts, id)
+  const eligible = seedsForPot(save.seedCounts, id, save.largePot)
   const plantId = selectedSeed ?? eligible[0]
   if (!plantId || !eligible.includes(plantId)) {
+    if (
+      (!selectedSeed || needsLargePot(selectedSeed)) &&
+      PLANT_IDS.some(
+        (seed) =>
+          needsLargePot(seed) &&
+          (save.seedCounts[seed] ?? 0) > 0 &&
+          !canPlantInPot(seed, id, save.largePot),
+      )
+    )
+      return { kind: 'wrong-large-pot' }
     if (
       !isHanging(id) &&
       PLANT_IDS.some((seed) => isVine(seed) && (save.seedCounts[seed] ?? 0) > 0)

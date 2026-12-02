@@ -29,6 +29,7 @@ function freshGarden(): GameSave {
     teaTable: 'not-owned',
     yarnBall: 'not-owned',
     catBond: 0,
+    largePot: false,
     coins: STARTING_COINS,
     seedCounts: {},
     harvestCounts: {},
