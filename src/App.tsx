@@ -390,11 +390,6 @@ export function App() {
     }
   }
 
-  function trade(verb: 'buy' | 'sell' | 'unlock', id: PlantId) {
-    const result = useGameStore.getState()[verb](id)
-    if (result.kind !== 'confirm-uproot') report(result)
-  }
-
   function confirmUproot() {
     if (!pending) return
     const result = useGameStore
@@ -519,21 +514,24 @@ export function App() {
           )}
           {panel === 'shop' && (
             <Shop
-              now={now}
               notice={notice?.text ?? ''}
               onClose={closePanel}
+              onCheckout={(cart) => {
+                const result = useGameStore.getState().checkout(cart)
+                if (result === 'paid') {
+                  playGardenEffect('bought')
+                  setNotice({ text: t('Đã mua hàng.') })
+                } else if (result === 'unavailable') {
+                  setNotice({ text: t('Giỏ hàng đã thay đổi. Hãy chọn lại.') })
+                }
+                return result
+              }}
+              onSell={(id) => {
+                const result = useGameStore.getState().sell(id)
+                if (result.kind !== 'confirm-uproot') report(result)
+              }}
               onChooseScene={(scene) => {
                 const result = useGameStore.getState().chooseScene(scene)
-                if (result.kind !== 'confirm-uproot') report(result)
-              }}
-              onBuyLamp={(hook) => {
-                const result = useGameStore.getState().buyLamp(hook)
-                if (result.kind !== 'confirm-uproot') report(result)
-              }}
-              onBuyFloorDecoration={(decoration) => {
-                const result = useGameStore
-                  .getState()
-                  .buyFloorDecoration(decoration)
                 if (result.kind !== 'confirm-uproot') report(result)
               }}
               onSetFloorDecorationPlaced={(decoration, placed) => {
@@ -542,31 +540,12 @@ export function App() {
                   .setFloorDecorationPlaced(decoration, placed)
                 if (result.kind !== 'confirm-uproot') report(result)
               }}
-              onBuyPot={() => {
-                const result = useGameStore.getState().buyPot()
-                if (result.kind !== 'confirm-uproot') report(result)
-              }}
-              onBuyLargePot={() => {
-                const result = useGameStore.getState().buyLargePot()
-                if (result.kind !== 'confirm-uproot') report(result)
-              }}
-              onBuyHydroponic={() => {
-                const result = useGameStore.getState().buyHydroponicTube()
-                if (result.kind !== 'confirm-uproot') report(result)
-              }}
-              onBuyCurtain={() => {
-                const result = useGameStore.getState().buyCurtain()
-                if (result.kind !== 'confirm-uproot') report(result)
-              }}
               onInstallCurtain={(installed) => {
                 const result = useGameStore
                   .getState()
                   .setCurtainInstalled(installed)
                 if (result.kind !== 'confirm-uproot') report(result)
               }}
-              onBuy={(id) => trade('buy', id)}
-              onUnlock={(id) => trade('unlock', id)}
-              onSell={(id) => trade('sell', id)}
             />
           )}
           {panel === 'settings' && (

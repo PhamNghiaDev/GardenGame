@@ -2,7 +2,7 @@
 
 ## Đang làm
 
-- UI Full mới theo thiết kế 1920 × 1080: vườn bên trái, cột phải gồm thông tin chủ vườn, Túi đồ / Thư / Bạn bè, dụng cụ và Shop. Asset ở `src/art/assets/ui/`. Còn lại: Shop popup có giỏ hàng, Intro Scene, kéo cắt tỉa (chưa có luật).
+- UI Full mới theo thiết kế 1920 × 1080: vườn bên trái, cột phải gồm thông tin chủ vườn, Túi đồ / Thư / Bạn bè, dụng cụ và Shop. Asset ở `src/art/assets/ui/`. Shop popup dùng giỏ hàng (`src/game/systems/cart.ts`), bỏ khung xem trước đồ trang trí và cảnh. Còn lại: Intro Scene, kéo cắt tỉa (chưa có luật).
 
 - M9 đã có chọn cảnh ban công, ghế đẩu và bàn trà theo [roadmap](ROADMAP.md).
 

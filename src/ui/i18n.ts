@@ -2,6 +2,29 @@ import { useGameStore } from '../store/gameStore'
 import type { Language } from '../game/types'
 
 const english = {
+  'Đã mua hàng.': 'Purchase complete.',
+  'Giỏ hàng đã thay đổi. Hãy chọn lại.':
+    'Your cart changed. Please choose again.',
+  'Danh mục': 'Categories',
+  'Bộ sưu tập': 'Collection',
+  'Đã mở khóa': 'Unlocked',
+  'Chưa mở khóa': 'Locked',
+  'Hạt đang bán': 'Seeds for sale',
+  'Mở khóa {0}': 'Unlock {0}',
+  'Đèn treo · {0}': 'Hanging lamp · {0}',
+  'Thêm vào giỏ: {0}, {1} vàng': 'Add to cart: {0}, {1} gold',
+  'Giỏ hàng': 'Cart',
+  'Giỏ đang trống. Chạm vào món hàng để thêm.':
+    'Your cart is empty. Tap an item to add it.',
+  'Bớt {0}': 'Remove one {0}',
+  'Tổng: {0} vàng': 'Total: {0} gold',
+  'Xác nhận mua hàng': 'Confirm purchase',
+  'Mua {0} món với giá {1} vàng?': 'Buy {0} items for {1} gold?',
+  'Không đủ tiền': 'Insufficient money',
+  Đặt: 'Place',
+  Cất: 'Store',
+  Lắp: 'Install',
+  Tháo: 'Remove',
   'Chủ vườn': 'Gardener',
   'Tên chủ vườn': 'Gardener name',
   Thư: 'Mail',

@@ -1,3 +1,8 @@
+import {
+  checkout,
+  type CartLine,
+  type CheckoutResult,
+} from '../game/systems/cart'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { validVolume, type AudioChannel } from '../game/config/audio'
@@ -62,6 +67,7 @@ interface GameStore {
   buyLargePot: () => GardenResult
   buyHydroponicTube: () => GardenResult
   claimStarterSeed: () => boolean
+  checkout: (cart: readonly CartLine[]) => CheckoutResult['kind']
   buy: (id: PlantId) => GardenResult
   unlock: (id: PlantId) => GardenResult
   sell: (id: PlantId) => GardenResult
@@ -180,6 +186,12 @@ export const useGameStore = create<GameStore>()(
           if (save === current) return false
           set({ save })
           return true
+        },
+        checkout: (cart) => {
+          syncGiftRevision()
+          const result = checkout(get().save, cart)
+          if (result.kind === 'paid') set({ save: result.save })
+          return result.kind
         },
         buy: (id) => commit(buySeed(get().save, id)),
         unlock: (id) => {
