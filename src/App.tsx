@@ -26,7 +26,7 @@ import { GardenDialog } from './ui/GardenDialog'
 import { MailboxDialog } from './ui/friends/MailboxDialog'
 import { CompactFriendsDialog } from './ui/friends/CompactFriendsDialog'
 import { FriendGardenView } from './ui/friends/FriendGardenView'
-import { Hud } from './ui/hud/Hud'
+import { Hud, type SideTab } from './ui/hud/Hud'
 import { Inventory } from './ui/inventory/Inventory'
 import { Balcony } from './ui/scene/Balcony'
 import { PotControls } from './ui/scene/PotControls'
@@ -37,7 +37,7 @@ import { SettingsDialog } from './ui/SettingsDialog'
 import { Shop } from './ui/shop/Shop'
 
 type SettledResult = Exclude<GardenResult, { kind: 'confirm-uproot' }>
-type Panel = 'shop' | 'inventory' | 'settings' | 'mailbox'
+type Panel = 'shop' | 'settings' | 'mailbox'
 
 function growthEstimate(pot: PlantedPot, now: number, t: Translate) {
   const seconds = Math.ceil(getTimeUntilMature(pot, now) / 1_000)
@@ -173,6 +173,7 @@ export function App() {
   const [seedPot, setSeedPot] = useState<PotId | null>(null)
   const [starterPot, setStarterPot] = useState<PotId | null>(null)
   const [panel, setPanel] = useState<Panel | null>(null)
+  const [sideTab, setSideTab] = useState<SideTab>('inventory')
   const [visiting, setVisiting] = useState<FriendEntry | null>(null)
   const [pending, setPending] = useState<{ id: PotId; pot: PlantedPot } | null>(
     null,
@@ -194,14 +195,6 @@ export function App() {
     if (widget) widget.document.documentElement.lang = save.language
   }, [save.language, widget])
   const now = useGrowthTime(save.pots, widget ?? window)
-  const seedCount = Object.values(save.seedCounts).reduce(
-    (sum, count) => sum + count,
-    0,
-  )
-  const flowerCount = Object.values(save.harvestCounts).reduce(
-    (sum, count) => sum + count,
-    0,
-  )
 
   useEffect(() => {
     function handleKey(event: KeyboardEvent) {
@@ -475,8 +468,21 @@ export function App() {
         scene
       ) : (
         <Hud
-          itemCount={seedCount + flowerCount}
           tool={tool}
+          tab={sideTab}
+          onTab={setSideTab}
+          panel={
+            sideTab === 'inventory' ? (
+              <Inventory />
+            ) : (
+              <MailboxDialog
+                key={sideTab}
+                section={sideTab === 'mail' ? 'notifications' : 'friends'}
+                now={now}
+                onVisit={visitFriend}
+              />
+            )
+          }
           notice={
             panel === null && pending === null
               ? (notice?.text ??
@@ -501,10 +507,7 @@ export function App() {
           }}
           onSettings={() => openPanel('settings')}
           onShop={() => openPanel('shop')}
-          onInventory={() => openPanel('inventory')}
-          onMailbox={() => openPanel('mailbox')}
           onCompact={compact}
-          onExit={() => setNotice({ text: t('Nút Thoát') })}
         >
           {scene}
         </Hud>
@@ -569,7 +572,6 @@ export function App() {
           {panel === 'settings' && (
             <SettingsDialog onClose={closePanel} onRestart={finishRestart} />
           )}
-          {panel === 'inventory' && <Inventory onClose={closePanel} />}
           {seedPot && (
             <GardenDialog
               title={t('Chọn hạt để gieo')}
@@ -622,12 +624,9 @@ export function App() {
           )}
         </>
       )}
-      {panel === 'mailbox' &&
-        (isCompact ? (
-          <CompactFriendsDialog onClose={closePanel} onVisit={visitFriend} />
-        ) : (
-          <MailboxDialog onClose={closePanel} now={now} onVisit={visitFriend} />
-        ))}
+      {panel === 'mailbox' && isCompact && (
+        <CompactFriendsDialog onClose={closePanel} onVisit={visitFriend} />
+      )}
     </>
   )
 

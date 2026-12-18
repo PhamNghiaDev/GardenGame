@@ -629,3 +629,30 @@
     display: none;
   }
 }
+
+/* Mail and friends inside the Full side panel. */
+.mailbox-embedded {
+  --mailbox-forest: var(--color-tool-green-ink);
+  --mailbox-paper: var(--color-garden-paper);
+  --mailbox-line: var(--color-garden-paper-edge);
+  --mailbox-muted: color-mix(
+    in srgb,
+    var(--color-garden-ink) 80%,
+    var(--color-garden-frame)
+  );
+  container-type: inline-size;
+  min-height: 100%;
+  border-radius: 0.5rem;
+  background: var(--mailbox-paper);
+  color: var(--color-garden-ink);
+  font-size: 0.875rem;
+}
+
+/* The HUD side tabs replace the mailbox's own tab row. */
+.mailbox-embedded .mailbox-tabs {
+  display: none;
+}
+
+.mailbox-embedded .mailbox-navigation {
+  justify-content: flex-end;
+}

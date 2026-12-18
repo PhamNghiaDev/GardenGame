@@ -1,12 +1,10 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { MailboxIcon } from '../../art/GardenIcons'
 import {
   normalizeFriendCode,
   type FriendEntry,
 } from '../../multiplayer/friendsApi'
 import { useFriendsStore } from '../../store/friendsStore'
 import { useGameStore } from '../../store/gameStore'
-import { GardenDialog } from '../GardenDialog'
 import { useTranslation } from '../i18n'
 import { MailboxEnvelope, MailboxGlyph } from './MailboxArtwork'
 import { GiftInbox, GiftOffer } from './PlantGifts'
@@ -109,11 +107,11 @@ function MailboxInvites({
 }
 
 export function MailboxDialog({
-  onClose,
+  section,
   now,
   onVisit,
 }: {
-  onClose: () => void
+  section: 'notifications' | 'friends'
   now: number
   onVisit: (friend: FriendEntry) => void
 }) {
@@ -135,7 +133,7 @@ export function MailboxDialog({
     retryGift,
   } = useFriendsStore()
   const pendingGift = useGameStore((state) => state.save.giftTransfer)
-  const [activeTab, setActiveTab] = useState<MailboxTab>('notifications')
+  const [activeTab, setActiveTab] = useState<MailboxTab>(section)
   const [query, setQuery] = useState('')
   const [submittedQuery, setSubmittedQuery] = useState('')
   const [copyState, setCopyState] = useState<'copied' | 'failed' | null>(null)
@@ -237,16 +235,7 @@ export function MailboxDialog({
   }
 
   return (
-    <GardenDialog
-      title={t('Hộp thư')}
-      titleIcon={
-        <span className="mailbox-title-icon">
-          <MailboxIcon />
-        </span>
-      }
-      className="mailbox-dialog mailbox-full"
-      onClose={onClose}
-    >
+    <div className="mailbox-embedded">
       <div className="mailbox-content">
         {error && error !== 'bad-code' && (
           <p className="mailbox-error" role="alert">
@@ -626,6 +615,6 @@ export function MailboxDialog({
           </>
         )}
       </div>
-    </GardenDialog>
+    </div>
   )
 }

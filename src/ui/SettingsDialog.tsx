@@ -8,6 +8,7 @@ import {
   validResolution,
 } from '../game/config/display'
 import { useGameStore } from '../store/gameStore'
+import { OWNER_NAME_MAX, useProfileStore } from '../store/profileStore'
 import { GardenDialog } from './GardenDialog'
 
 const volumeControls = [
@@ -23,6 +24,8 @@ export function SettingsDialog({
   onRestart: () => void
 }) {
   const t = useTranslation()
+  const ownerName = useProfileStore((state) => state.ownerName)
+  const setOwnerName = useProfileStore((state) => state.setOwnerName)
   const volumeId = useId()
   const resolutionHintId = useId()
   const restartDescriptionId = useId()
@@ -111,6 +114,15 @@ export function SettingsDialog({
           onClose()
         }}
       >
+        <label className="select-setting owner-name">
+          {t('Tên chủ vườn')}
+          <input
+            value={ownerName}
+            maxLength={OWNER_NAME_MAX}
+            placeholder={t('Chủ vườn')}
+            onChange={(event) => setOwnerName(event.currentTarget.value)}
+          />
+        </label>
         <div className="display-settings">
           <label className="select-setting">
             {t('Ngôn ngữ')}

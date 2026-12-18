@@ -635,6 +635,7 @@
   gap: 0.25rem 0.75rem;
 }
 .select-setting select,
+.owner-name input,
 .phase-durations input {
   min-width: 0;
   padding: 0.4rem 0.6rem;

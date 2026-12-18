@@ -2,6 +2,20 @@ import { useGameStore } from '../store/gameStore'
 import type { Language } from '../game/types'
 
 const english = {
+  'Chủ vườn': 'Gardener',
+  'Tên chủ vườn': 'Gardener name',
+  Thư: 'Mail',
+  'Túi đồ, thư và bạn bè': 'Inventory, mail and friends',
+  'Cây trồng': 'Crops',
+  Chậu: 'Pots',
+  'Ghế đẩu': 'Stool',
+  'Bàn trà': 'Tea table',
+  Rèm: 'Curtain',
+  Đèn: 'Lamp',
+  'Chưa mua thêm chậu.': 'No extra pots yet.',
+  'Đồ trang trí': 'Decorations',
+  'Chưa có đồ trang trí.': 'No decorations yet.',
+  'Phông cảnh': 'Background themes',
   'Nhận hạt Cúc Rosie đầu tiên': 'Claim your first Rosie Daisy seed',
   'Bấm chậu sáng để gieo Cúc Rosie.':
     'Tap the highlighted pot to sow Rosie Daisy.',
