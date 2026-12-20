@@ -7,7 +7,8 @@ interface PlantDefinition {
   unlockPrice: number
 }
 
-// Provisional balance for the scaffold. Rosie is the only starter plant.
+// Preserve the second slot's ID in existing saves.
+export const ROSE_ID = 'plant-2'
 export const PLANTS = {
   rosie: {
     name: 'Cúc Rosie',
@@ -17,13 +18,13 @@ export const PLANTS = {
     matureAfterMs: 45_000,
     unlockPrice: 0,
   },
-  'plant-2': {
-    name: 'Loài cây 2 (tạm)',
+  [ROSE_ID]: {
+    name: 'Hoa hồng',
     seedPrice: 30,
     sellPrice: 90,
     sproutAfterMs: 30_000,
     matureAfterMs: 60_000,
-    unlockPrice: 150,
+    unlockPrice: 0,
   },
   'plant-3': {
     name: 'Loài cây 3 (tạm)',
@@ -53,6 +54,10 @@ export const PLANTS = {
 
 export type PlantId = keyof typeof PLANTS
 export const PLANT_IDS = Object.keys(PLANTS) as PlantId[]
+
+export function isUnlocked(id: PlantId, unlocked: PlantId[]) {
+  return PLANTS[id].unlockPrice === 0 || unlocked.includes(id)
+}
 
 export function isPlantId(value: unknown): value is PlantId {
   return typeof value === 'string' && Object.hasOwn(PLANTS, value)

@@ -7,6 +7,7 @@ interface GardenDialogProps {
   onClose: () => void
   children: ReactNode
   className?: string
+  iconOnly?: boolean
 }
 
 export function GardenDialog({
@@ -14,6 +15,7 @@ export function GardenDialog({
   onClose,
   children,
   className = '',
+  iconOnly = false,
 }: GardenDialogProps) {
   const dialog = useRef<HTMLDialogElement>(null)
   const titleId = useId()
@@ -39,17 +41,23 @@ export function GardenDialog({
       }}
     >
       <div className="garden-dialog-body">
-        <header className="garden-dialog-header">
-          <h2 id={titleId}>{title}</h2>
-          <button
-            className="dialog-close"
-            type="button"
-            aria-label="Đóng"
-            onClick={onClose}
-          >
-            <ExitIcon />
-          </button>
-        </header>
+        {iconOnly ? (
+          <h2 className="sr-only" id={titleId}>
+            {title}
+          </h2>
+        ) : (
+          <header className="garden-dialog-header">
+            <h2 id={titleId}>{title}</h2>
+            <button
+              className="dialog-close"
+              type="button"
+              aria-label="Đóng"
+              onClick={onClose}
+            >
+              <ExitIcon />
+            </button>
+          </header>
+        )}
         {children}
       </div>
     </dialog>

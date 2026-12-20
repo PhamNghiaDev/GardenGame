@@ -24,7 +24,12 @@ interface GameStore {
   setMuted: (muted: boolean) => void
   buy: (id: PlantId) => GardenResult
   sell: (id: PlantId) => GardenResult
-  interact: (id: PotId, tool: Tool | null, now: number) => GardenResult
+  interact: (
+    id: PotId,
+    tool: Tool | null,
+    now: number,
+    seed?: PlantId,
+  ) => GardenResult
   uproot: (id: PotId, pot: PlantedPot, now: number) => GardenResult
   checkpoint: (now: number, force?: boolean) => void
 }
@@ -45,7 +50,8 @@ export const useGameStore = create<GameStore>()(
           set(({ save }) => ({ save: { ...save, audioMuted: muted } })),
         buy: (id) => commit(buySeed(get().save, id)),
         sell: (id) => commit(sellFlower(get().save, id)),
-        interact: (id, tool, now) => commit(usePot(get().save, id, tool, now)),
+        interact: (id, tool, now, seed) =>
+          commit(usePot(get().save, id, tool, now, seed)),
         uproot: (id, pot, now) => commit(uprootPlant(get().save, id, pot, now)),
         checkpoint: (now, force = false) => {
           const current = get().save

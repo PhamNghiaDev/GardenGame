@@ -1,37 +1,96 @@
+import { useRef, type PointerEvent } from 'react'
 import { POT_IDS } from '../../game/config/economy'
 import { getPlantStage } from '../../game/systems/growth'
 import type { GameSave, PotId, Tool } from '../../game/types'
 import {
-  potBaseY,
-  potCenters,
-  potImageY,
+  screenY,
+  balconyY,
+  snapPot,
+  stepPot,
+  railY,
+  controlHeight,
+  type Layout,
+  type Point,
   potSize,
   stageHeight,
   stageWidth,
 } from './layout'
 
 interface PotControlsProps {
+  layout: Layout
+  order: PotId[]
+  onDrag: (preview: { id: PotId; point: Point } | null) => void
+  onPlace: (id: PotId, point: Point) => void
   pots: GameSave['pots']
   now: number
-  hasSeeds: boolean
   tool: Tool | null
   onPot: (id: PotId) => void
 }
 
 export function PotControls({
+  layout,
+  order,
+  onDrag,
+  onPlace,
   pots,
   now,
-  hasSeeds,
   tool,
   onPot,
 }: PotControlsProps) {
+  const gesture = useRef<{
+    pointer: number
+    start: Point
+    origin: Point
+    scale: number
+    moved: boolean
+  } | null>(null)
+  const suppressClick = useRef(false)
+
+  function start(event: PointerEvent<HTMLButtonElement>, id: PotId) {
+    if (!event.isPrimary || event.button !== 0 || gesture.current) return
+    suppressClick.current = false
+    if (tool) return
+    const button = event.currentTarget
+    button.setPointerCapture(event.pointerId)
+    gesture.current = {
+      pointer: event.pointerId,
+      start: { x: event.clientX, y: event.clientY },
+      origin: layout[id],
+      scale: potSize / button.getBoundingClientRect().width,
+      moved: false,
+    }
+  }
+
+  function move(
+    event: PointerEvent<HTMLButtonElement>,
+    id: PotId,
+    finish = false,
+  ) {
+    const g = gesture.current
+    if (!g || event.pointerId !== g.pointer) return
+    if (finish) gesture.current = null
+    const dx = event.clientX - g.start.x
+    const dy = event.clientY - g.start.y
+    if (!g.moved && Math.hypot(dx, dy) < 5) return
+    g.moved = true
+    suppressClick.current = true
+    const point = snapPot({
+      x: g.origin.x + dx * g.scale,
+      y: balconyY(screenY(g.origin.y) + dy * g.scale),
+    })
+    if (finish) onPlace(id, point)
+    else onDrag({ id, point })
+  }
+
   return (
     <div
       className="pot-controls absolute inset-0"
       data-tool={tool ?? undefined}
     >
       {POT_IDS.map((id, index) => {
+        const { x, y } = layout[id]
         const pot = pots[id]
+        const height = controlHeight(layout, id, !!pot)
         const stage = getPlantStage(pot, now)
         const wet =
           pot?.wetUntil !== undefined &&
@@ -43,24 +102,48 @@ export function PotControls({
             : wet
               ? 'Đang lớn · đã tưới'
               : 'Đang lớn'
-        const hint = pot === null && hasSeeds && tool === null
         return (
           <button
             key={id}
             type="button"
             className="pot-button"
             aria-label={`Chậu ${index + 1}${pot ? `: ${status}` : ''}`}
+            aria-description={y === railY ? 'Trên lan can' : 'Trên sàn'}
+            title={
+              tool
+                ? undefined
+                : 'Kéo lên lan can hoặc xuống sàn · Dùng phím mũi tên để chỉnh vị trí'
+            }
             style={{
-              left: `${(potCenters[id] / stageWidth) * 100}%`,
-              top: `${((potImageY - potSize * 1.5) / stageHeight) * 100}%`,
-              width: `${((potSize * 1.64) / stageWidth) * 100}%`,
-              height: `${((potBaseY - potImageY + potSize * 1.5) / stageHeight) * 100}%`,
+              left: `${(x / stageWidth) * 100}%`,
+              top: `${((screenY(y) - height) / stageHeight) * 100}%`,
+              width: `${(potSize / stageWidth) * 100}%`,
+              height: `${(height / stageHeight) * 100}%`,
+              zIndex: order.indexOf(id),
             }}
-            onClick={() => onPot(id)}
-          >
-            {hint && <span className="pot-hint">Chạm để gieo</span>}
-            {pot && <span className="pot-label">{status}</span>}
-          </button>
+            onPointerDown={(e) => start(e, id)}
+            onPointerMove={(e) => move(e, id)}
+            onPointerUp={(e) => move(e, id, true)}
+            onLostPointerCapture={(e) => {
+              if (gesture.current?.pointer === e.pointerId) {
+                gesture.current = null
+                onDrag(null)
+              }
+            }}
+            onKeyDown={(e) => {
+              if (tool || gesture.current) return
+              const dx =
+                Number(e.key === 'ArrowRight') - Number(e.key === 'ArrowLeft')
+              const dy =
+                Number(e.key === 'ArrowDown') - Number(e.key === 'ArrowUp')
+              if (!dx && !dy) return
+              e.preventDefault()
+              onPlace(id, stepPot(layout[id], dx, dy))
+            }}
+            onClick={(e) => {
+              if (!suppressClick.current || e.detail === 0) onPot(id)
+            }}
+          />
         )
       })}
     </div>

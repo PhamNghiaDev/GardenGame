@@ -1,4 +1,4 @@
-import { PLANTS, PLANT_IDS } from '../config/plants'
+import { PLANTS, PLANT_IDS, isUnlocked } from '../config/plants'
 import type { PlantId } from '../config/plants'
 import type { GameSave, PlantedPot, PotId, Tool } from '../types'
 import { getPlantStage, waterPlant } from './growth'
@@ -21,7 +21,7 @@ export type GardenResult =
   | { kind: 'confirm-uproot'; pot: PlantedPot }
 
 export function buySeed(save: GameSave, plantId: PlantId): GardenResult {
-  if (!save.unlockedPlantIds.includes(plantId)) return { kind: 'locked' }
+  if (!isUnlocked(plantId, save.unlockedPlantIds)) return { kind: 'locked' }
   const price = PLANTS[plantId].seedPrice
   if (save.coins < price) return { kind: 'low-coins' }
 
@@ -59,6 +59,7 @@ export function usePot(
   id: PotId,
   tool: Tool | null,
   now: number,
+  seed?: PlantId,
 ): GardenResult {
   const pot = save.pots[id]
   const stage = getPlantStage(pot, now)
@@ -93,8 +94,9 @@ export function usePot(
   }
 
   if (pot !== null) return { kind: stage === 'mature' ? 'mature' : 'growing' }
-  const plantId = PLANT_IDS.find((plant) => (save.seedCounts[plant] ?? 0) > 0)
-  if (!plantId) return { kind: 'no-seeds' }
+  const plantId =
+    seed ?? PLANT_IDS.find((plant) => (save.seedCounts[plant] ?? 0) > 0)
+  if (!plantId || !(save.seedCounts[plantId] ?? 0)) return { kind: 'no-seeds' }
 
   return {
     kind: 'planted',

@@ -2,6 +2,8 @@
 
 # Balcony Garden
 
+- Trước khi thêm bất kỳ chữ nào hiển thị trong game, phải hỏi người dùng và chờ đồng ý. Nêu rõ nội dung và vị trí hiển thị, kể cả với nhãn nút, gợi ý khi rê chuột, thông báo tạm thời và chữ trên hình ảnh.
+- Khi chỉnh ánh sáng, màu sắc hoặc thêm vật thể, so sánh chậu, cây và các vật thể tương tác với môi trường ở từng thời điểm trong ngày. Cân chỉnh độ sáng và màu để vật thể hòa với cảnh nhưng vẫn dễ nhận ra.
 - Full có HUD, Shop và Túi đồ. Compact chỉ render ban công và các chậu cây.
 - Giữ asset gốc của dự án, dùng bảng màu pastel và chuyển động nhẹ. Hỏi trước khi thay asset gốc, đổi luật thiết kế chưa chốt hoặc thêm thư viện nặng.
 - Đặt luật và thông số cân bằng trong `src/game`. Giữ tiến độ và dữ liệu cũ khi thay đổi save.

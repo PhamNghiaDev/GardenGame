@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { STARTER_PLANT, STARTING_COINS } from '../config/economy'
-import { PLANTS } from '../config/plants'
+import { getPlantStage } from './growth'
+import { PLANTS, ROSE_ID } from '../config/plants'
 import type { GameSave } from '../types'
 import { buySeed, sellFlower, uprootPlant, usePot } from './garden'
 import type { GardenResult } from './garden'
@@ -48,7 +49,7 @@ describe('garden transactions', () => {
 
   it('rejects locked seeds, unaffordable seeds, planting without stock and watering empty pots', () => {
     const save = fresh()
-    expect(buySeed(save, 'plant-2')).toEqual({ kind: 'locked' })
+    expect(buySeed(save, 'plant-3')).toEqual({ kind: 'locked' })
     expect(buySeed({ ...save, coins: rosie.seedPrice - 1 }, 'rosie')).toEqual({
       kind: 'low-coins',
     })
@@ -100,4 +101,25 @@ describe('garden transactions', () => {
       })
     },
   )
+})
+
+it('selects roses from mixed seeds and sells the mature flower on an existing save', () => {
+  const bought = changed(buySeed(changed(buySeed(fresh(), 'rosie')), ROSE_ID))
+  expect(bought.coins).toBe(50)
+  const planted = changed(usePot(bought, 'right', null, now, ROSE_ID))
+  expect(planted.seedCounts).toEqual({ rosie: 1, [ROSE_ID]: 0 })
+  expect(usePot(planted, 'left', null, now, ROSE_ID)).toEqual({
+    kind: 'no-seeds',
+  })
+  const pot = planted.pots.right
+  expect(pot?.plantId).toBe(ROSE_ID)
+  expect(getPlantStage(pot, now + 29999)).toBe('seed')
+  expect(getPlantStage(pot, now + 30000)).toBe('sprout')
+  expect(getPlantStage(pot, now + 59999)).toBe('sprout')
+  expect(getPlantStage(pot, now + 60000)).toBe('mature')
+  const harvest = changed(usePot(planted, 'right', 'shovel', now + 60000))
+  expect(harvest.harvestCounts[ROSE_ID]).toBe(1)
+  const sold = changed(sellFlower(harvest, ROSE_ID))
+  expect(sold.coins).toBe(140)
+  expect(sold.harvestCounts[ROSE_ID]).toBe(0)
 })

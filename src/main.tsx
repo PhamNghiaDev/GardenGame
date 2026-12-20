@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { App } from './App'
 import { useUiStore } from './store/uiStore'
 import './styles.css'
+import './dashboard.css'
 
 // A direct link opens the same Compact layout as the C shortcut.
 useUiStore

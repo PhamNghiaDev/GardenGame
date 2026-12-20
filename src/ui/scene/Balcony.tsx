@@ -1,16 +1,20 @@
-import { useId } from 'react'
+import { type CSSProperties } from 'react'
+import { POT_IDS } from '../../game/config/economy'
+import { skyFadeMs } from '../../game/systems/daylight'
 import { PlantArtwork } from '../../art/PlantArtwork'
 import { PotArtwork } from '../../art/PotArtwork'
-import background from '../../art/assets/scene/background.jpg'
+import { Background } from './Background'
 import balcony from '../../art/assets/scene/balcony.png'
-import { POT_IDS } from '../../game/config/economy'
+import type { Layout } from './layout'
 import { getPlantStage } from '../../game/systems/growth'
 import type { GameSave } from '../../game/types'
 import {
-  plantRootY,
+  balconyOffset,
+  screenY,
+  rootHeight,
   plantScale,
-  potCenters,
-  potImageY,
+  type depthOrder,
+  potHeight,
   potSize,
   stageHeight,
   stageWidth,
@@ -18,56 +22,58 @@ import {
 
 interface BalconyProps {
   pots: GameSave['pots']
+  order: ReturnType<typeof depthOrder>
+  layout: Layout
   now: number
 }
 
-export function Balcony({ pots, now }: BalconyProps) {
-  const titleId = useId()
+export function Balcony({ pots, now, layout, order }: BalconyProps) {
+  const viewBox = `0 0 ${stageWidth} ${stageHeight}`
 
   return (
-    <svg
+    <div
       className="balcony"
-      viewBox={`0 0 ${stageWidth} ${stageHeight}`}
+      style={{ '--sky-fade': `${skyFadeMs}ms` } as CSSProperties}
       role="img"
-      aria-labelledby={titleId}
+      aria-label="Ban công với ba chậu cây"
     >
-      <title id={titleId}>Ban công với ba chậu cây</title>
-      <image
-        href={background}
-        width={stageWidth}
-        height={stageHeight}
-        preserveAspectRatio="none"
-      />
-      <image
-        href={balcony}
-        width={stageWidth}
-        height={stageHeight}
-        preserveAspectRatio="none"
-      />
-
-      {POT_IDS.map((id) => (
-        <PotArtwork
-          key={id}
-          x={potCenters[id] - potSize / 2}
-          y={potImageY}
-          size={potSize}
+      <svg viewBox={viewBox}>
+        <Background />
+        <image
+          className="balcony-art"
+          href={balcony}
+          y={balconyOffset}
+          width={stageWidth}
+          height={stageHeight}
+          preserveAspectRatio="none"
         />
-      ))}
+      </svg>
+      {/* Keep each plant mounted in place. Moving SVG nodes restarts CSS animations. */}
       {POT_IDS.map((id) => {
+        const { x, y } = layout[id]
         const pot = pots[id]
-        if (!pot) return null
         const stage = getPlantStage(pot, now)
         return (
-          <PlantArtwork
-            key={`${id}-${stage}`}
-            plantId={pot.plantId}
-            stage={stage}
-            x={potCenters[id]}
-            y={plantRootY}
-            scale={plantScale}
-          />
+          <svg key={id} viewBox={viewBox} style={{ zIndex: order.indexOf(id) }}>
+            <g
+              className="garden-object"
+              transform={`translate(${x} ${screenY(y)})`}
+            >
+              <PotArtwork x={-potSize / 2} y={-potHeight} size={potSize} />
+              {pot && (
+                <PlantArtwork
+                  key={stage}
+                  plantId={pot.plantId}
+                  stage={stage}
+                  x={0}
+                  y={-rootHeight}
+                  scale={plantScale}
+                />
+              )}
+            </g>
+          </svg>
         )
       })}
-    </svg>
+    </div>
   )
 }

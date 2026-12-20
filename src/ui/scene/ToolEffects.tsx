@@ -1,10 +1,16 @@
 import { useEffect, useRef } from 'react'
 import type { CSSProperties } from 'react'
-import { WateringIcon } from '../../art/GardenIcons'
+import { FlowerIcon } from '../../art/FlowerIcon'
+import type { PlantId } from '../../game/config/plants'
 import drop from '../../art/assets/scene/watering-drop.svg'
-import shovel from '../../art/assets/scene/shovel.svg'
 import type { PotId, Tool } from '../../game/types'
-import { plantRootY, potCenters, stageHeight, stageWidth } from './layout'
+import {
+  screenY,
+  rootHeight,
+  type Point,
+  stageHeight,
+  stageWidth,
+} from './layout'
 
 export function HeldTool({ tool }: { tool: Tool }) {
   const icon = useRef<HTMLDivElement>(null)
@@ -39,7 +45,12 @@ export function HeldTool({ tool }: { tool: Tool }) {
       hidden
       aria-hidden="true"
     >
-      {tool === 'water' ? <WateringIcon /> : <img src={shovel} alt="" />}
+      <img
+        src={
+          tool === 'water' ? '/ui/hud/watering_can.webp' : '/ui/hud/shovel.webp'
+        }
+        alt=""
+      />
     </div>
   )
 }
@@ -47,21 +58,29 @@ export function HeldTool({ tool }: { tool: Tool }) {
 export type PotEffect = {
   id: PotId
   kind: 'watered' | 'harvested'
-  text?: string
+  plantId: PlantId
 }
 
-export function PotFeedback({ effect }: { effect: PotEffect }) {
+export function PotFeedback({
+  effect,
+  position,
+}: {
+  effect: PotEffect
+  position: Point
+}) {
   return (
     <div
       className="pot-effect"
       aria-hidden="true"
       style={{
-        left: `${(potCenters[effect.id] / stageWidth) * 100}%`,
-        top: `${(plantRootY / stageHeight) * 100}%`,
+        left: `${(position.x / stageWidth) * 100}%`,
+        top: `${((screenY(position.y) - rootHeight) / stageHeight) * 100}%`,
       }}
     >
       {effect.kind === 'harvested' ? (
-        <span className="harvest-effect">{effect.text}</span>
+        <span className="harvest-effect">
+          <FlowerIcon id={effect.plantId} />
+        </span>
       ) : (
         Array.from({ length: 14 }, (_, index) => (
           <img

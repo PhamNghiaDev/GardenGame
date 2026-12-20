@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { CoinIcon } from '../../art/GardenIcons'
-import rosieFlower from '../../art/assets/rosie/harvest.png'
-import { PLANT_IDS, PLANTS } from '../../game/config/plants'
+import { FlowerIcon } from '../../art/FlowerIcon'
+import { PLANT_IDS, PLANTS, isUnlocked } from '../../game/config/plants'
 import type { PlantId } from '../../game/config/plants'
 import { useGameStore } from '../../store/gameStore'
 import { GardenDialog } from '../GardenDialog'
@@ -44,13 +44,12 @@ export function Shop({ notice, onClose, onBuy, onSell }: ShopProps) {
         <ul className="shop-list">
           {PLANT_IDS.map((id) => {
             const plant = PLANTS[id]
-            const unlocked = save.unlockedPlantIds.includes(id)
+            const unlocked = isUnlocked(id, save.unlockedPlantIds)
             return (
               <li key={id} className="shop-row">
-                {id === 'rosie' && <img src={rosieFlower} alt="" />}
+                <FlowerIcon id={id} />
                 <div className="min-w-0 flex-1">
                   <strong>Hạt {plant.name}</strong>
-                  {id === 'rosie' && <p>Hoa cúc vàng nhỏ xinh, dễ trồng.</p>}
                 </div>
                 {unlocked ? (
                   <button
@@ -63,7 +62,26 @@ export function Shop({ notice, onClose, onBuy, onSell }: ShopProps) {
                     <CoinIcon /> {plant.seedPrice}
                   </button>
                 ) : (
-                  <span className="shop-locked">Đang khóa</span>
+                  <svg
+                    className="shop-locked"
+                    role="img"
+                    aria-label="Đang khóa"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                  >
+                    <path d="M7 10V7a5 5 0 0 1 10 0v3" />
+                    <rect
+                      x="4"
+                      y="10"
+                      width="16"
+                      height="12"
+                      rx="3"
+                      fill="var(--color-garden-shop)"
+                    />
+                    <path d="M12 15v2" strokeLinecap="round" />
+                  </svg>
                 )}
               </li>
             )
@@ -78,7 +96,7 @@ export function Shop({ notice, onClose, onBuy, onSell }: ShopProps) {
             const plant = PLANTS[id]
             return (
               <li key={id} className="shop-row">
-                {id === 'rosie' && <img src={rosieFlower} alt="" />}
+                <FlowerIcon id={id} />
                 <div className="min-w-0 flex-1">
                   <strong>{plant.name}</strong>
                   <p>Trong túi · {save.harvestCounts[id]}</p>

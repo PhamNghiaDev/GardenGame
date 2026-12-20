@@ -1,133 +1,111 @@
-import {
-  CoinIcon,
-  ExitIcon,
-  InventoryIcon,
-  ShopIcon,
-  WateringIcon,
-} from '../../art/GardenIcons'
-import shovel from '../../art/assets/scene/shovel.svg'
 import type { Tool } from '../../game/types'
+import { FlowerIcon } from '../../art/FlowerIcon'
 import { useGameStore } from '../../store/gameStore'
+import { useDashboard } from '../../store/dashboard'
+import { Art, box, Glyph } from './Art'
+import { Organizer } from './Organizer'
 
 interface HudProps {
-  itemCount: number
   tool: Tool | null
   onTool: (tool: Tool) => void
   onShop: () => void
-  onInventory: () => void
-  onExit: () => void
+  onSettings: () => void
+  visit: (name: string) => void
+  visiting: string
 }
 
 export function Hud({
-  itemCount,
   tool,
   onTool,
   onShop,
-  onInventory,
-  onExit,
+  onSettings,
+  visit,
+  visiting,
 }: HudProps) {
-  const coins = useGameStore((state) => state.save.coins)
-  const muted = useGameStore((state) => state.save.audioMuted)
-  const setMuted = useGameStore((state) => state.setMuted)
-
+  const coins = useGameStore((s) => s.save.coins)
+  const { avatar, name } = useDashboard((s) => s.profile)
   return (
-    <div
-      className="garden-hud pointer-events-none absolute inset-0"
-      role="group"
-      aria-label="Điều khiển bản Full"
-    >
-      <div className="hud-corner top-0 left-0 flex items-center">
-        <span className="hud-item hud-counter" aria-label={`${coins} vàng`}>
-          <CoinIcon />
+    <aside className="side-panel">
+      <section aria-label="Chủ vườn">
+        <button
+          style={box(1419, 24, 129, 121)}
+          className="avatar"
+          aria-label="Ảnh đại diện"
+          onClick={onSettings}
+        >
+          <Art file="hud/frame_avatar" />
+          {avatar && <FlowerIcon id={avatar} />}
+        </button>
+        <strong style={box(1568, 28, 220, 50)} className="player-name">
+          {name || <Glyph name="person" />}
+        </strong>
+        <Art file="hud/gold" style={box(1556, 76, 222, 71)} />
+        <strong className="balance" style={box(1624, 82, 142, 62)}>
           {coins}
-        </span>
+        </strong>
         <button
-          className="hud-item hud-button relative cursor-pointer"
-          type="button"
-          aria-label="Túi đồ"
-          onClick={onInventory}
+          aria-label="Tùy chỉnh"
+          style={box(1798, 46, 75, 77)}
+          onClick={onSettings}
         >
-          <InventoryIcon />
-          {itemCount > 0 && (
-            <span className="hud-badge" aria-hidden="true">
-              {itemCount}
-            </span>
-          )}
+          <Art file="hud/button_setting" />
         </button>
-      </div>
-
-      <div className="hud-corner top-0 right-0 flex items-center">
+      </section>
+      <Organizer visit={visit} />
+      <section aria-label="Công cụ">
+        <Art file="hud/panel_3" style={box(1453, 629, 446, 232)} />
         <button
-          className="hud-item hud-button cursor-pointer"
-          type="button"
-          aria-label="Tắt tiếng"
-          aria-pressed={muted}
-          onClick={() => setMuted(!muted)}
-        >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            aria-hidden="true"
-          >
-            <path d="M4 9h4l5-4v14l-5-4H4Z" strokeLinejoin="round" />
-            {muted ? (
-              <path d="m16 10 5 5m0-5-5 5" />
-            ) : (
-              <path d="M16 8a6 6 0 0 1 0 8m2-10a9 9 0 0 1 0 12" />
-            )}
-          </svg>
-        </button>
-        <button
-          className="hud-item hud-button hud-exit cursor-pointer"
-          type="button"
-          aria-label="Exit"
-          onClick={onExit}
-        >
-          <ExitIcon />
-        </button>
-      </div>
-
-      <div className="hud-corner bottom-0 left-0">
-        <button
-          className="hud-item hud-tool hud-shop cursor-pointer"
-          type="button"
-          onClick={onShop}
-        >
-          <ShopIcon />
-          <span>Cửa hàng</span>
-        </button>
-      </div>
-
-      <div className="hud-corner right-0 bottom-0 flex flex-col items-end">
-        <button
-          className="hud-item hud-tool hud-shovel cursor-pointer"
-          type="button"
-          aria-pressed={tool === 'shovel'}
-          onClick={() => onTool('shovel')}
-        >
-          <img src={shovel} alt="" />
-          <span>Xẻng</span>
-        </button>
-        <button
-          className="hud-item hud-tool hud-water cursor-pointer"
-          type="button"
-          aria-label="Bình tưới nước"
+          disabled={!!visiting}
+          aria-label="Tưới nước"
           aria-pressed={tool === 'water'}
+          style={box(1424, 638, 283, 199)}
+          className="implement"
           onClick={() => onTool('water')}
         >
-          <WateringIcon />
-          <span>Tưới cây</span>
+          <Art file="hud/watering_can" />
         </button>
-      </div>
-
-      {tool && (
-        <p className="tool-status" role="status">
-          {tool === 'water' ? 'Đang cầm bình tưới' : 'Đang cầm xẻng'} · Bấm lại
-          hoặc Esc để cất
-        </p>
-      )}
-    </div>
+        <button
+          disabled={!!visiting}
+          aria-label="Xẻng"
+          aria-pressed={tool === 'shovel'}
+          style={box(1670, 611, 106, 219)}
+          className="implement"
+          onClick={() => onTool('shovel')}
+        >
+          <Art file="hud/shovel" />
+        </button>
+        <button
+          disabled
+          aria-label="Kéo cắt dây leo"
+          className="implement"
+          style={box(1764, 623, 148, 228)}
+        >
+          <Art file="hud/shear" />
+        </button>
+      </section>
+      <section aria-label="Cửa hàng">
+        {visiting ? (
+          <button
+            className="return-home"
+            style={box(1453, 895, 370, 136)}
+            aria-label="Về vườn"
+            onClick={() => visit('')}
+          >
+            <Glyph name="home" />
+            {visiting}
+          </button>
+        ) : (
+          <button
+            aria-label="Cửa hàng"
+            className="storefront"
+            style={box(1453, 879, 368, 163)}
+            onClick={onShop}
+          >
+            <Art file="hud/shop_button" />
+            <Art file="hud/shop_copy" />
+          </button>
+        )}
+      </section>
+    </aside>
   )
 }
