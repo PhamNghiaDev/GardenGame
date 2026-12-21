@@ -1,13 +1,11 @@
 import { useState } from 'react'
-import { PotArtwork } from '../../art/PotArtwork'
-import { PlantArtwork } from '../../art/PlantArtwork'
-import balcony from '../../art/assets/scene/balcony.png'
+import gameTitle from '../../art/assets/Game_title.png'
 import { FlowerIcon } from '../../art/FlowerIcon'
 import { ROSE_ID } from '../../game/config/plants'
 import { useDashboard } from '../../store/dashboard'
 import { useGameStore } from '../../store/gameStore'
 import { GardenDialog } from '../GardenDialog'
-import { Art, Glyph } from './Art'
+import { Glyph } from './Art'
 
 export function Settings({ close }: { close: () => void }) {
   const { profile, configure } = useDashboard()
@@ -111,33 +109,11 @@ export function Intro({
   return (
     <div className="intro">
       <svg className="intro-mark" viewBox="0 0 1920 1080" aria-hidden="true">
-        <image
-          href={balcony}
-          y={-170}
-          width={1920}
-          height={1440}
-          preserveAspectRatio="none"
-        />
-        {(['rosie', ROSE_ID] as const).map((id, i) => (
-          <g key={id} transform={'translate(' + (i ? 1150 : 770) + ' 568)'}>
-            <PotArtwork x={-128} y={-251} size={256} />
-            <PlantArtwork
-              plantId={id}
-              x={0}
-              y={-226}
-              scale={0.72}
-              stage="mature"
-            />
-          </g>
-        ))}
+        <image href={gameTitle} x={388} y={15} width={1109} height={785} />
       </svg>
       <div className="intro-controls">
-        <button aria-label="Chơi" onClick={play}>
-          <Glyph name="play" /> Chơi
-        </button>
-        <button aria-label="Tùy chỉnh" onClick={settings}>
-          <Art file="hud/button_setting" /> Tùy chỉnh
-        </button>
+        <button onClick={play}>PLAY</button>
+        <button onClick={settings}>OPTION</button>
       </div>
     </div>
   )

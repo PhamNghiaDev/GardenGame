@@ -1,123 +1,310 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { CoinIcon } from '../../art/GardenIcons'
 import { FlowerIcon } from '../../art/FlowerIcon'
-import { PLANT_IDS, PLANTS, isUnlocked } from '../../game/config/plants'
+import {
+  PLANT_IDS,
+  PLANTS,
+  ROSE_ID,
+  isUnlocked,
+} from '../../game/config/plants'
 import type { PlantId } from '../../game/config/plants'
+import {
+  canAddSeed,
+  cartTotal,
+  type GardenResult,
+  type SeedCart,
+} from '../../game/systems/garden'
 import { useGameStore } from '../../store/gameStore'
 import { GardenDialog } from '../GardenDialog'
+import { Art, box } from '../hud/Art'
+import { categories, type Category } from '../inventory/items'
+import './shop.css'
 
 interface ShopProps {
   notice: string
+  resolution: number
   onClose: () => void
-  onBuy: (id: PlantId) => void
+  onBuy: (cart: SeedCart) => GardenResult['kind']
   onSell: (id: PlantId) => void
 }
 
-export function Shop({ notice, onClose, onBuy, onSell }: ShopProps) {
-  const [tab, setTab] = useState<'buy' | 'sell'>('buy')
+const illustratedPlants = ['rosie', ROSE_ID] as const
+const categoryLabels = {
+  seed: 'Hạt giống',
+  pot: 'Chậu',
+  decoration: 'Trang trí',
+}
+const categoryX = { seed: 546, pot: 670, decoration: 793 }
+
+function Pack({ id, harvest = false }: { id: PlantId; harvest?: boolean }) {
+  return (
+    <span className="shop-pack">
+      <Art file={harvest ? 'shop/orchard_pack' : 'shop/seed_pack'} />
+      <FlowerIcon id={id} />
+    </span>
+  )
+}
+
+export function Shop({
+  notice,
+  resolution,
+  onClose,
+  onBuy,
+  onSell,
+}: ShopProps) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  const [tab, setTab] = useState<Category>('seed')
+  const [selling, setSelling] = useState(false)
+  const [cart, setCart] = useState<SeedCart>({})
+  const [step, setStep] = useState<'confirm' | 'low-coins' | null>(null)
   const save = useGameStore((state) => state.save)
-  const flowers = PLANT_IDS.filter((id) => (save.harvestCounts[id] ?? 0) > 0)
+  const total = cartTotal(cart)
+  const order = PLANT_IDS.filter((id) => (cart[id] ?? 0) > 0)
+  const available = illustratedPlants.filter((id) =>
+    isUnlocked(id, save.unlockedPlantIds),
+  )
+  const flowers = illustratedPlants.filter(
+    (id) => (save.harvestCounts[id] ?? 0) > 0,
+  )
+
+  useEffect(() => {
+    const element = dialog.current
+    if (!element) return
+    element.showModal()
+    return () => element.close()
+  }, [])
+
+  function adjust(id: PlantId, amount: 1 | -1) {
+    const coins = useGameStore.getState().save.coins
+    setCart((current) => {
+      if (amount === 1 && !canAddSeed(cartTotal(current), id, coins))
+        return current
+      return { ...current, [id]: Math.max(0, (current[id] ?? 0) + amount) }
+    })
+  }
+
+  function beginCheckout() {
+    if (!order.length) return
+    setStep(
+      useGameStore.getState().save.coins < total ? 'low-coins' : 'confirm',
+    )
+  }
+
+  function confirmCheckout() {
+    const result = onBuy(cart)
+    if (result === 'bought') setCart({})
+    setStep(result === 'low-coins' ? 'low-coins' : null)
+  }
 
   return (
-    <GardenDialog title="Cửa hàng" onClose={onClose}>
-      <p className="shop-balance">
-        <CoinIcon /> <span>{save.coins} vàng</span>
-      </p>
-      <div className="shop-tabs" role="group" aria-label="Giao dịch">
-        <button
-          type="button"
-          aria-pressed={tab === 'buy'}
-          onClick={() => setTab('buy')}
-        >
-          Mua hạt giống
-        </button>
-        <button
-          type="button"
-          aria-pressed={tab === 'sell'}
-          onClick={() => setTab('sell')}
-        >
-          Bán cây
-        </button>
-      </div>
+    <>
+      <dialog
+        className="shop-dialog"
+        ref={dialog}
+        aria-label="Cửa hàng"
+        style={{ maxWidth: resolution }}
+        onCancel={(event) => {
+          event.preventDefault()
+          onClose()
+        }}
+        onClick={(event) => {
+          if (event.currentTarget === event.target) onClose()
+        }}
+      >
+        <div className="shop-artboard">
+          <div className="shop-hit-area" style={box(182, 139, 1064, 817)} />
+          <Art file="shop/pop_up" style={box(193, 145, 1048, 811)} />
+          <Art file="shop/layer_5" style={box(295, 289, 892, 585)} />
+          <Art file="shop/shop_curtain" style={box(156, 145, 1085, 134)} />
+          <Art file="shop/layer_6" style={box(546, 856, 356, 49)} />
+          <Art file="shop/hue_saturation_1" style={box(182, 139, 1064, 817)} />
+          <button
+            className="shop-art-button"
+            style={box(1210, 122, 62, 53)}
+            type="button"
+            aria-label="Đóng cửa hàng"
+            onClick={onClose}
+            autoFocus
+          >
+            <Art file="shop/button_closeshop" />
+          </button>
+          <Art file="hud/gold" style={box(944, 284, 222, 71)} />
+          <strong
+            className="shop-gold"
+            style={box(1012, 290, 142, 62)}
+            aria-label={`${save.coins} vàng`}
+          >
+            {save.coins}
+          </strong>
+          {categories.map((category) => (
+            <button
+              key={category}
+              className="shop-art-button shop-category"
+              style={box(categoryX[category], 285, 71, 68)}
+              type="button"
+              aria-label={categoryLabels[category]}
+              aria-pressed={tab === category}
+              onClick={() => {
+                setTab(category)
+                setSelling(false)
+              }}
+            >
+              <Art file={`shop/button_${category}`} />
+            </button>
+          ))}
 
-      {tab === 'buy' ? (
-        <ul className="shop-list">
-          {PLANT_IDS.map((id) => {
-            const plant = PLANTS[id]
-            const unlocked = isUnlocked(id, save.unlockedPlantIds)
-            return (
-              <li key={id} className="shop-row">
-                <FlowerIcon id={id} />
-                <div className="min-w-0 flex-1">
-                  <strong>Hạt {plant.name}</strong>
-                </div>
-                {unlocked ? (
+          {tab === 'seed' && (
+            <>
+              <div
+                className="shop-collection"
+                style={box(372, 376, 640, 104)}
+                aria-label="Bộ sưu tập"
+              >
+                {PLANT_IDS.map((id) => (
+                  <span
+                    key={id}
+                    className={
+                      isUnlocked(id, save.unlockedPlantIds)
+                        ? 'shop-collection-icon'
+                        : 'shop-collection-icon is-locked'
+                    }
+                    aria-label={PLANTS[id].name}
+                  >
+                    <FlowerIcon id={id} />
+                  </span>
+                ))}
+              </div>
+              <button
+                type="button"
+                className="shop-sale-toggle shop-art-button"
+                style={box(1054, 378, 100, 104)}
+                aria-label="Bán cây"
+                aria-pressed={selling}
+                onClick={() => setSelling((value) => !value)}
+              >
+                <Art file="shop/orchard_pack" />
+                <span>Bán cây</span>
+              </button>
+              <div
+                className="shop-shelf-products"
+                style={box(374, 522, 725, 111)}
+              >
+                {(selling ? flowers : available).map((id) => (
                   <button
-                    className="trade-button"
                     type="button"
-                    aria-label={`Mua hạt ${plant.name}`}
-                    disabled={save.coins < plant.seedPrice}
-                    onClick={() => onBuy(id)}
+                    key={id}
+                    className="shop-product"
+                    disabled={!selling && !canAddSeed(total, id, save.coins)}
+                    aria-label={
+                      selling
+                        ? `Bán ${PLANTS[id].name}`
+                        : `Mua hạt ${PLANTS[id].name}`
+                    }
+                    onClick={() => (selling ? onSell(id) : adjust(id, 1))}
                   >
-                    <CoinIcon /> {plant.seedPrice}
+                    <Pack id={id} harvest={selling} />
+                    <span className="shop-price">
+                      <CoinIcon />
+                      {selling ? PLANTS[id].sellPrice : PLANTS[id].seedPrice}
+                    </span>
+                    {selling && (
+                      <span className="shop-stock">
+                        ×{save.harvestCounts[id]}
+                      </span>
+                    )}
                   </button>
-                ) : (
-                  <svg
-                    className="shop-locked"
-                    role="img"
-                    aria-label="Đang khóa"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                  >
-                    <path d="M7 10V7a5 5 0 0 1 10 0v3" />
-                    <rect
-                      x="4"
-                      y="10"
-                      width="16"
-                      height="12"
-                      rx="3"
-                      fill="var(--color-garden-shop)"
-                    />
-                    <path d="M12 15v2" strokeLinecap="round" />
-                  </svg>
+                ))}
+                {selling && flowers.length === 0 && (
+                  <span className="shop-no-harvest">Chưa có hoa để bán.</span>
                 )}
-              </li>
-            )
-          })}
-        </ul>
-      ) : (
-        <ul className="shop-list">
-          {flowers.length === 0 && (
-            <li className="dialog-empty">Chưa có hoa để bán.</li>
+              </div>
+            </>
           )}
-          {flowers.map((id) => {
-            const plant = PLANTS[id]
-            return (
-              <li key={id} className="shop-row">
-                <FlowerIcon id={id} />
-                <div className="min-w-0 flex-1">
-                  <strong>{plant.name}</strong>
-                  <p>Trong túi · {save.harvestCounts[id]}</p>
-                </div>
-                <button
-                  className="trade-button"
-                  type="button"
-                  aria-label={`Bán ${plant.name}`}
-                  onClick={() => onSell(id)}
-                >
-                  <CoinIcon /> {plant.sellPrice}
-                </button>
-              </li>
-            )
-          })}
-        </ul>
-      )}
 
-      <p className="shop-notice" role="status">
-        {notice}
-      </p>
-    </GardenDialog>
+          <div
+            className="shop-cart"
+            style={box(374, 655, 725, 132)}
+            aria-label="Giỏ hàng"
+          >
+            {order.map((id) => (
+              <div className="shop-cart-item" key={id}>
+                <Pack id={id} />
+                <span>×{cart[id]}</span>
+                <button
+                  type="button"
+                  aria-label={`Bớt hạt ${PLANTS[id].name}`}
+                  onClick={() => adjust(id, -1)}
+                >
+                  −
+                </button>
+              </div>
+            ))}
+          </div>
+          <strong
+            className="shop-total"
+            style={box(649, 860, 214, 43)}
+            aria-label={`Tổng cộng ${total} vàng`}
+          >
+            {total}
+          </strong>
+          <button
+            className="shop-art-button shop-purchase"
+            type="button"
+            style={box(934, 849, 202, 60)}
+            aria-label="Mua"
+            disabled={!order.length}
+            onClick={beginCheckout}
+          >
+            <Art file="shop/button_purchase" />
+          </button>
+          <p
+            className="shop-art-notice"
+            role="status"
+            style={box(350, 914, 800, 33)}
+          >
+            {notice}
+          </p>
+        </div>
+      </dialog>
+
+      {step === 'confirm' && (
+        <GardenDialog title="Mua hạt giống" onClose={() => setStep(null)}>
+          <ul className="shop-list">
+            {order.map((id) => (
+              <li className="shop-row" key={id}>
+                <FlowerIcon id={id} />
+                <strong>Hạt {PLANTS[id].name}</strong>
+                <span className="ml-auto">×{cart[id]}</span>
+              </li>
+            ))}
+          </ul>
+          <div className="shop-confirm-actions">
+            <strong className="shop-balance">
+              <CoinIcon />
+              {total}
+            </strong>
+            <button
+              className="shop-confirm-buy"
+              type="button"
+              aria-label="Xác nhận mua"
+              onClick={confirmCheckout}
+            >
+              <Art file="shop/button_purchase" />
+            </button>
+          </div>
+        </GardenDialog>
+      )}
+      {step === 'low-coins' && (
+        <GardenDialog
+          title="Chưa đủ vàng để mua hạt."
+          onClose={() => setStep(null)}
+        >
+          <p className="shop-balance">
+            <CoinIcon />
+            {save.coins} / {total}
+          </p>
+        </GardenDialog>
+      )}
+    </>
   )
 }

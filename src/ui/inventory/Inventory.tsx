@@ -16,12 +16,13 @@ export function Inventory({ category }: { category: Category }) {
         return (
           <div
             className="item-tile"
+            data-seed={seed ? id : undefined}
             key={source + id}
             role="img"
             aria-label={label + ' ' + PLANTS[id].name + ' ×' + count}
           >
+            {seed && <Art file="shop/seed_pack" />}
             <FlowerIcon id={id} />
-            {seed && <Art file="inventory/button_seed" />}
             <b>{count}</b>
           </div>
         )

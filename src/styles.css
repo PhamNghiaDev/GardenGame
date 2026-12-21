@@ -2,6 +2,7 @@
 @source './';
 
 @theme static {
+  --font-sans: 'Quicksand', system-ui, sans-serif;
   --color-garden-wall: #ede8d4;
   --color-garden-stage: #fffdec;
   --color-garden-ink: #6b4a3a;
@@ -19,10 +20,34 @@
   --color-garden-focus: #8ccbe8;
 }
 
+@font-face {
+  font-family: 'Quicksand';
+  src: url('./art/assets/Quicksand.ttf') format('truetype');
+  font-weight: 300 700;
+  font-display: swap;
+}
+
 :root {
-  font-family: 'Baloo 2', 'Nunito', 'Trebuchet MS', system-ui, sans-serif;
+  font-family: var(--font-sans);
+  font-weight: 400;
   color: var(--color-garden-ink);
   background: var(--color-garden-wall);
+}
+
+:where(button, input, select, textarea, option, dialog) {
+  font-family: inherit;
+}
+
+button,
+strong,
+b {
+  font-weight: 700;
+}
+
+time,
+input,
+select {
+  font-weight: 500;
 }
 
 .app {
@@ -85,7 +110,7 @@
   background: var(--color-garden-button);
   color: var(--color-garden-ink);
   font-size: clamp(0.64rem, 1.55cqw, 1.5rem);
-  font-weight: 700;
+  font-weight: 500;
   line-height: 1.15;
   pointer-events: none;
 }
@@ -236,7 +261,7 @@
 
 .garden-dialog-header h2 {
   font-size: 1.45rem;
-  font-weight: 750;
+  font-weight: 700;
 }
 
 .dialog-close,
@@ -312,6 +337,14 @@
   border: 2px solid var(--color-garden-button-edge);
   border-radius: 1rem;
   background: white;
+}
+
+.shop-row strong {
+  font-weight: 600;
+}
+
+.shop-row > span {
+  font-weight: 700;
 }
 
 .shop-row .flower-icon {

@@ -4,11 +4,12 @@ import type { PlantId } from '../game/config/plants'
 import type { GameSave, PlantedPot, PotId, Tool } from '../game/types'
 import {
   buySeed,
+  buySeedCart,
   sellFlower,
   uprootPlant,
   usePot,
 } from '../game/systems/garden'
-import type { GardenResult } from '../game/systems/garden'
+import type { GardenResult, SeedCart } from '../game/systems/garden'
 import { recordGrowth } from '../game/systems/growth'
 import {
   createInitialSave,
@@ -23,6 +24,7 @@ interface GameStore {
   save: GameSave
   setMuted: (muted: boolean) => void
   buy: (id: PlantId) => GardenResult
+  buyCart: (cart: SeedCart) => GardenResult
   sell: (id: PlantId) => GardenResult
   interact: (
     id: PotId,
@@ -49,6 +51,7 @@ export const useGameStore = create<GameStore>()(
         setMuted: (muted) =>
           set(({ save }) => ({ save: { ...save, audioMuted: muted } })),
         buy: (id) => commit(buySeed(get().save, id)),
+        buyCart: (cart) => commit(buySeedCart(get().save, cart)),
         sell: (id) => commit(sellFlower(get().save, id)),
         interact: (id, tool, now, seed) =>
           commit(usePot(get().save, id, tool, now, seed)),

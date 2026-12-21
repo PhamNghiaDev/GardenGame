@@ -2,10 +2,30 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import type { PlantId } from '../game/config/plants'
 
-type Event =
-  | { kind: 'harvested' | 'bought' | 'sold'; plantId: PlantId }
-  | { kind: 'friend'; name: string }
+const mailKinds = [
+  'friendGift',
+  'friendInvite',
+  'friend',
+  'event',
+  'developerGift',
+  'developerNotice',
+  'loginReward',
+] as const
+
+type Event = { kind: (typeof mailKinds)[number]; name: string }
 type Letter = Event & { at: number; read: boolean }
+
+function isMail(value: unknown): value is Letter {
+  if (!value || typeof value !== 'object') return false
+  const entry = value as Partial<Letter>
+  return (
+    mailKinds.some((kind) => kind === entry.kind) &&
+    typeof entry.name === 'string' &&
+    typeof entry.at === 'number' &&
+    typeof entry.read === 'boolean'
+  )
+}
+
 export type Profile = {
   name: string
   resolution: number
@@ -16,6 +36,7 @@ interface Dashboard {
   profile: Profile
   friends: string[]
   letters: Letter[]
+  archivedActivity: unknown[]
   configure: (profile: Profile) => void
   add: (name: string) => void
   remove: (name: string) => void
@@ -31,6 +52,7 @@ export const useDashboard = create<Dashboard>()(
       profile: { name: '', resolution: 1920, avatar: null },
       friends: [],
       letters: [],
+      archivedActivity: [],
       configure: (profile) => set({ profile }),
       add: (name) => {
         const trimmed = name.trim()
@@ -44,13 +66,13 @@ export const useDashboard = create<Dashboard>()(
       },
       remove: (name) =>
         set(({ friends }) => ({ friends: friends.filter((f) => f !== name) })),
-      notify: (event) =>
+      notify: (event) => {
+        const letter = { ...event, at: Date.now(), read: false }
+        if (!isMail(letter)) return
         set(({ letters }) => ({
-          letters: [
-            { ...event, at: Date.now(), read: false },
-            ...letters,
-          ].slice(0, 100),
-        })),
+          letters: [letter, ...letters].slice(0, 100),
+        }))
+      },
       read: (letter) =>
         set(({ letters }) => ({
           letters: letters.map((l) =>
@@ -59,6 +81,22 @@ export const useDashboard = create<Dashboard>()(
         })),
       clear: () => set({ letters: [] }),
     }),
-    { name: 'balcony-garden:dashboard:v1' },
+    {
+      name: 'balcony-garden:dashboard:v1',
+      merge: (saved, current) => {
+        const data = saved as Partial<Dashboard> | undefined
+        const entries = Array.isArray(data?.letters) ? data.letters : []
+        return {
+          ...current,
+          ...data,
+          letters: entries.filter(isMail).slice(0, 100),
+          // Keep old activity out of the inbox without discarding local history.
+          archivedActivity: [
+            ...(data?.archivedActivity ?? []),
+            ...entries.filter((entry) => !isMail(entry)),
+          ],
+        }
+      },
+    },
   ),
 )

@@ -3,7 +3,15 @@ import { STARTER_PLANT, STARTING_COINS } from '../config/economy'
 import { getPlantStage } from './growth'
 import { PLANTS, ROSE_ID } from '../config/plants'
 import type { GameSave } from '../types'
-import { buySeed, sellFlower, uprootPlant, usePot } from './garden'
+import {
+  buySeed,
+  buySeedCart,
+  canAddSeed,
+  cartTotal,
+  sellFlower,
+  uprootPlant,
+  usePot,
+} from './garden'
 import type { GardenResult } from './garden'
 
 const rosie = PLANTS.rosie
@@ -27,6 +35,44 @@ function changed(result: GardenResult): GameSave {
 }
 
 describe('garden transactions', () => {
+  it('checks the remaining budget per seed, including exact payment', () => {
+    const total = cartTotal({ rosie: 2, [ROSE_ID]: 1 })
+    const coins = total + rosie.seedPrice
+    expect(canAddSeed(total, 'rosie', coins)).toBe(true)
+    expect(canAddSeed(total, 'rosie', coins - 1)).toBe(false)
+    expect(canAddSeed(coins, ROSE_ID, coins)).toBe(false)
+    expect(canAddSeed(0, 'rosie', 0)).toBe(false)
+    expect(canAddSeed(total - PLANTS[ROSE_ID].seedPrice, ROSE_ID, coins)).toBe(
+      true,
+    )
+  })
+
+  it('buys multiple varieties in one order without modifying the original save', () => {
+    const save = fresh()
+    const cart = { rosie: 2, [ROSE_ID]: 1 }
+    const total = rosie.seedPrice * 2 + PLANTS[ROSE_ID].seedPrice
+    expect(cartTotal(cart)).toBe(total)
+    const bought = changed(buySeedCart(save, cart))
+    expect(bought.coins).toBe(save.coins - total)
+    expect(bought.seedCounts).toEqual({ rosie: 2, [ROSE_ID]: 1 })
+    expect(bought.pots).toEqual(save.pots)
+    expect(save.seedCounts).toEqual({})
+  })
+
+  it('rejects the entire cart when funds or unlock requirements are not met', () => {
+    const save = fresh()
+    expect(buySeedCart(save, { rosie: 100, [ROSE_ID]: 1 })).toEqual({
+      kind: 'low-coins',
+    })
+    expect(buySeedCart(save, { rosie: 1, 'plant-3': 1 })).toEqual({
+      kind: 'locked',
+    })
+    expect(buySeedCart(save, { rosie: -1 })).toEqual({ kind: 'locked' })
+    expect(buySeedCart(save, {})).toEqual({ kind: 'empty' })
+    expect(save.coins).toBe(STARTING_COINS)
+    expect(save.seedCounts).toEqual({})
+  })
+
   it('buys, plants, waits, harvests and sells one Rosie without changing other pots', () => {
     const start = fresh()
     const bought = changed(buySeed(start, 'rosie'))

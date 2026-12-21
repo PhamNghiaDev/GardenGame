@@ -39,6 +39,50 @@ export function buySeed(save: GameSave, plantId: PlantId): GardenResult {
   }
 }
 
+export type SeedCart = Partial<Record<PlantId, number>>
+
+export function cartTotal(cart: SeedCart): number {
+  return PLANT_IDS.reduce(
+    (sum, id) => sum + (cart[id] ?? 0) * PLANTS[id].seedPrice,
+    0,
+  )
+}
+
+export function canAddSeed(total: number, id: PlantId, coins: number): boolean {
+  return total + PLANTS[id].seedPrice <= coins
+}
+
+// Validate the entire order before creating a single save update.
+export function buySeedCart(save: GameSave, cart: SeedCart): GardenResult {
+  const ids = PLANT_IDS.filter((id) => cart[id] !== undefined && cart[id] !== 0)
+  const [firstId] = ids
+  if (!firstId) return { kind: 'empty' }
+  if (
+    ids.some((id) => {
+      const quantity = cart[id] ?? 0
+      return (
+        !Number.isSafeInteger(quantity) ||
+        quantity < 1 ||
+        !isUnlocked(id, save.unlockedPlantIds)
+      )
+    })
+  )
+    return { kind: 'locked' }
+
+  const total = cartTotal(cart)
+  if (!Number.isSafeInteger(total) || save.coins < total)
+    return { kind: 'low-coins' }
+
+  const seedCounts = { ...save.seedCounts }
+  for (const id of ids) seedCounts[id] = (seedCounts[id] ?? 0) + (cart[id] ?? 0)
+
+  return {
+    kind: 'bought',
+    plantId: firstId,
+    save: { ...save, coins: save.coins - total, seedCounts },
+  }
+}
+
 export function sellFlower(save: GameSave, plantId: PlantId): GardenResult {
   const count = save.harvestCounts[plantId] ?? 0
   if (count === 0) return { kind: 'no-harvest' }

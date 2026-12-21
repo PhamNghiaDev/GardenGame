@@ -1,5 +1,23 @@
 # Balcony Garden
 
+## Duyệt giao diện
+
+Trước mỗi thay đổi hình ảnh hoặc giao diện, chụp màn hình hiện trạng và gửi người dùng ảnh preview đề xuất. Dựng preview riêng, giữ nguyên game cho đến khi người dùng duyệt. Chỉ áp dụng phần đã được duyệt.
+
+## Kiểu chữ
+
+Dùng Quicksand từ `src/art/assets/Quicksand.ttf` cho toàn bộ chữ giao diện, kể cả UI mới. Kế thừa font chung trong `src/styles.css`. Giữ nguyên logo và chữ vẽ trong asset.
+
+- 700 cho tiêu đề, nút, tên người chơi, số vàng, giá và số lượng.
+- 600 cho tên vật phẩm, cây, bạn bè và nhãn tùy chỉnh.
+- 500 cho thời gian, thông tin phụ và giá trị nhập.
+- 400 cho nội dung thư và mô tả.
+
+## Hạt giống trong Túi đồ
+
+- Với mọi loài cây mới, dùng túi `shop/seed_pack` như Shop và đặt `FlowerIcon` tương ứng trên mặt túi. Không thêm icon hạt ở góc. Hoa đã thu hoạch chỉ hiện hình hoa. Giữ số lượng ở góc phải dưới.
+- Dùng bố cục chung `.item-tile[data-seed]` trong `src/dashboard.css`. Túi chiếm khoảng 70% ô. Căn hoa theo tâm mặt kem, không tính hông túi. Kiểm tra từng loài ở kích thước thực, chỉnh riêng kích thước, vị trí và góc nghiêng nếu cần để cánh hoa nằm gọn trong viền. Góc 17° dành riêng cho Cúc Rosie.
+
 ## Git
 
 - Chỉ tạo commit khi người dùng yêu cầu rõ ràng. Không tự động commit sau mỗi lần sửa hoặc tự push.

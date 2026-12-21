@@ -3,7 +3,7 @@ import { ExitIcon, InventoryIcon } from './art/GardenIcons'
 import { FlowerIcon } from './art/FlowerIcon'
 import { PLANTS, PLANT_IDS } from './game/config/plants'
 import type { PlantId } from './game/config/plants'
-import type { GardenResult } from './game/systems/garden'
+import type { GardenResult, SeedCart } from './game/systems/garden'
 import type { PlantedPot, PotId, Tool } from './game/types'
 import { useGameStore } from './store/gameStore'
 import { SAVE_KEY } from './store/save'
@@ -189,8 +189,6 @@ export function App() {
       (result.kind === 'watered' || result.kind === 'harvested')
     ) {
       const { kind, plantId } = result
-      if (kind === 'harvested')
-        useDashboard.getState().notify({ kind, plantId })
       setEffect((previous) => ({
         id,
         kind,
@@ -202,12 +200,13 @@ export function App() {
 
   function trade(verb: 'buy' | 'sell', id: PlantId) {
     const result = useGameStore.getState()[verb](id)
-    if (
-      'save' in result &&
-      (result.kind === 'bought' || result.kind === 'sold')
-    )
-      useDashboard.getState().notify({ kind: result.kind, plantId: id })
     if (result.kind !== 'confirm-uproot') report(result)
+  }
+
+  function checkout(cart: SeedCart) {
+    const result = useGameStore.getState().buyCart(cart)
+    if (result.kind !== 'confirm-uproot') report(result)
+    return result.kind
   }
 
   function confirmUproot() {
@@ -308,8 +307,9 @@ export function App() {
           {panel === 'shop' && (
             <Shop
               notice={notice?.text ?? ''}
+              resolution={resolution}
               onClose={closePanel}
-              onBuy={(id) => trade('buy', id)}
+              onBuy={checkout}
               onSell={(id) => trade('sell', id)}
             />
           )}

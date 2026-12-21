@@ -1,6 +1,5 @@
 import { useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { useDashboard } from '../../store/dashboard'
-import { FlowerIcon } from '../../art/FlowerIcon'
 import { Inventory, categories, type Category } from '../inventory/Inventory'
 import { GardenDialog } from '../GardenDialog'
 import { Art, box, Glyph } from './Art'
@@ -111,25 +110,10 @@ function Mail() {
             aria-pressed={letter.read}
             onClick={() => read(letter)}
           >
-            {letter.kind === 'friend' ? (
-              <>
-                <Glyph name="friends" />
-                <strong>{letter.name}</strong>
-              </>
-            ) : (
-              <>
-                <Art
-                  file={
-                    letter.kind === 'harvested'
-                      ? 'hud/shovel'
-                      : letter.kind === 'sold'
-                        ? 'hud/gold'
-                        : 'hud/shop_copy'
-                  }
-                />
-                <FlowerIcon id={letter.plantId} />
-              </>
-            )}
+            <Glyph
+              name={letter.kind.startsWith('friend') ? 'friends' : 'mail'}
+            />
+            <strong>{letter.name}</strong>
             <time>
               {new Date(letter.at).toLocaleTimeString('vi-VN', {
                 hour: '2-digit',

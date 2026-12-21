@@ -41,10 +41,8 @@
 }
 .side-panel {
   color: #ffe8ca;
-  font:
-    bold 1.58cqw 'Segoe Print',
-    'Trebuchet MS',
-    sans-serif;
+  font-size: 1.58cqw;
+  line-height: normal;
 }
 .side-panel button:not(.dialog-close, .trade-button) {
   transition:
@@ -148,12 +146,28 @@
   height: 80%;
   object-fit: contain;
 }
-.item-tile > img:nth-child(2) {
+.item-tile[data-seed] > :first-child {
   position: absolute;
-  left: 0;
-  bottom: 6%;
-  width: 45%;
-  background: #362114;
+  left: 14.84%;
+  top: 12.26%;
+  width: 70.32%;
+  height: 70.32%;
+}
+/* The cream face sits left of center because the bag has a visible side. */
+.item-tile[data-seed] > .flower-icon {
+  position: absolute;
+  left: 45.16%;
+  top: 48.5%;
+  width: 33.76%;
+  height: 33.76%;
+  object-fit: contain;
+  transform: translate(-50%, -50%);
+}
+.item-tile[data-seed='rosie'] > .flower-icon {
+  top: 47.74%;
+  width: 31.44%;
+  height: 31.44%;
+  transform: translate(-50%, -50%) rotate(17deg);
 }
 .item-tile b {
   position: absolute;
@@ -164,7 +178,8 @@
   background: #482414;
   border-radius: 0.32cqw;
   text-align: center;
-  font: 700 0.92cqw/1.3 system-ui;
+  font-size: 0.92cqw;
+  line-height: 1.3;
 }
 .implement[aria-pressed='true'] {
   translate: 0 -0.9cqw;
@@ -279,8 +294,18 @@
 .mail-row[aria-pressed='true'] {
   opacity: 0.58;
 }
+.mail-row,
 .side-panel .garden-dialog {
-  font: 600 1rem system-ui;
+  font-weight: 400;
+}
+.mail-row strong,
+.friend-row strong,
+.side-panel .garden-dialog strong,
+.preferences :is(label, legend, .sound-setting) {
+  font-weight: 600;
+}
+.side-panel .garden-dialog {
+  font-size: 1rem;
   text-align: center;
   width: min(18rem, 90vw);
 }
@@ -308,7 +333,16 @@
 .intro {
   position: absolute;
   inset: 0;
+  overflow: hidden;
+}
+.intro::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  filter: blur(0.26cqw);
   background:
+    url('./art/assets/scene/balcony.png') center -8.854cqw / 100% 75cqw
+      no-repeat,
     linear-gradient(#ffe6b54d, #fff0bf55),
     url('./art/assets/scene/cycle/Background.png') center 38% / cover;
 }
@@ -317,14 +351,6 @@
   width: 100%;
   height: 100%;
 }
-.intro-controls {
-  position: absolute;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  left: 50%;
-  transform: translateX(-50%);
-}
 .intro-mark {
   position: absolute;
   inset: 0;
@@ -332,39 +358,41 @@
   height: 100%;
 }
 .intro-controls {
-  top: 72%;
-  gap: 1.7cqw;
+  position: absolute;
+  top: 66.39%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 1.35cqw;
 }
 .intro-controls button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.75cqw;
-  white-space: nowrap;
-  padding: 0 2cqw;
-  min-width: 13cqw;
-  font: 800 2.1cqw system-ui;
-  height: 6cqw;
-  color: #fff8df;
-  border: 0.35cqw solid #803823;
-  background: #b84e31;
+  box-sizing: border-box;
+  width: 17cqw;
+  height: 5.1cqw;
+  padding: 0;
+  font-size: 2.083cqw;
+  line-height: 1;
+  letter-spacing: 0.05em;
+  color: #fff;
+  background: #85bf61;
+  border: 0.3125cqw solid #54843f;
   border-radius: 3cqw;
   box-shadow:
-    0 0.4cqw #803823,
-    inset 0 0.18cqw #ffbf89;
-}
-.intro-controls svg {
-  width: 3.2cqw;
-}
-.intro-controls img {
-  width: 3.4cqw;
+    0 0.417cqw #54843f,
+    inset 0 0.365cqw #bce890;
+  transition:
+    translate 0.15s,
+    filter 0.15s;
 }
 .intro-controls button:last-child {
-  background: #ffebc9;
-  color: #6f3621;
+  background: #fff8e7;
+  color: #834036;
+  border: 0.469cqw solid #f0b98c;
+  box-shadow: 0 0.365cqw #f0b98c;
 }
 .friend-search input {
-  font: 600 1.05cqw system-ui;
+  font-size: 1.05cqw;
   padding-inline: 0.5cqw;
 }
 .friend-search input::placeholder {
