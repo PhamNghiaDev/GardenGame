@@ -138,22 +138,19 @@ select {
 .held-tool {
   position: fixed;
   z-index: 3;
-  width: clamp(4rem, 12vw, 11rem);
-  pointer-events: none;
-}
-
-.held-tool[data-tool='water'] {
-  transform: translate(-12%, -30%);
-}
-
-.held-tool[data-tool='shovel'] {
   width: clamp(2rem, 5vw, 5rem);
+  pointer-events: none;
   transform: translate(-20%, -90%);
 }
 
-.held-tool :is(svg, img) {
+.held-tool[data-tool='shear'] {
+  width: clamp(2.68rem, 6.7vw, 6.7rem);
+  transform: translate(-50%, -10%) rotate(180deg);
+}
+
+.held-tool img {
   width: 100%;
-  filter: drop-shadow(0 3px 3px rgb(107 74 58 / 28%));
+  filter: brightness(1.25) drop-shadow(0 3px 3px rgb(107 74 58 / 28%));
 }
 
 @media (pointer: fine) {
@@ -170,24 +167,46 @@ select {
 }
 
 .pot-effect {
-  position: absolute;
+  position: fixed;
+  z-index: 5;
+  width: 1em;
+  transform: translate(-50%, -50%);
+  animation: harvest-fade 1s ease-in both;
   pointer-events: none;
 }
 
-.watering-drop {
+.pot-effect > span {
   position: absolute;
-  top: -14cqw;
-  width: clamp(6px, 1.8cqw, 30px);
-  max-width: none;
-  opacity: 0;
-  margin-left: var(--drop-offset);
-  animation: watering-fall 700ms ease-in var(--drop-delay) both;
+  top: 50%;
+  left: -33%;
+  transform: translate(-50%, -50%);
+  font-size: 0.708em;
+  font-weight: 700;
+  line-height: 1;
+  color: white;
+  -webkit-text-stroke: 0.048em #b47850;
+  paint-order: stroke fill;
+  text-shadow: 0 0.043em 0.087em #62332299;
 }
 
-.harvest-effect {
+.pot-controls[data-tool='water'] {
+  pointer-events: auto;
+  touch-action: none;
+  cursor: none;
+}
+
+.watering {
+  position: fixed;
+  pointer-events: none;
+  z-index: 4;
+  max-width: none;
+  height: auto;
+}
+
+.pot-effect .flower-icon {
   display: block;
-  width: clamp(2rem, 5cqw, 5rem);
-  animation: harvest-rise 1.2s ease-out both;
+  width: 100%;
+  height: auto;
 }
 
 @keyframes plant-grow {
@@ -199,24 +218,13 @@ select {
   }
 }
 
-@keyframes watering-fall {
-  30% {
-    opacity: 0.95;
-  }
-  to {
-    opacity: 0;
-    transform: translateY(12cqw);
-  }
-}
-
-@keyframes harvest-rise {
-  from {
+@keyframes harvest-fade {
+  0%,
+  80% {
     opacity: 1;
-    transform: translate(-50%, -1rem);
   }
   to {
     opacity: 0;
-    transform: translate(-50%, -3.5rem);
   }
 }
 
@@ -382,21 +390,11 @@ select {
   margin-top: 0.4rem;
 }
 
-.garden-dialog.uproot-dialog {
-  width: min(15rem, 90vw);
-}
-.uproot-preview,
 .dialog-actions {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 1rem;
-}
-.uproot-preview > * {
-  width: 3.3rem;
-}
-.uproot-preview > svg:nth-child(2) {
-  width: 1.5rem;
 }
 .dialog-actions button {
   width: 4.5rem;

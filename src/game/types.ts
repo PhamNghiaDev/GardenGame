@@ -1,7 +1,7 @@
 import type { POT_IDS } from './config/economy'
 import type { PlantId } from './config/plants'
 
-export type PotId = (typeof POT_IDS)[number]
+export type PotId = (typeof POT_IDS)[number] | `extra-${number}`
 export type Tool = 'water' | 'shovel'
 export type PlantStage = 'empty' | 'seed' | 'sprout' | 'mature'
 
@@ -22,9 +22,15 @@ export type PlantQuantities = Partial<Record<PlantId, number>>
 
 export interface GameSave {
   coins: number
+  sparePots: number
+  positions?: Record<PotId, { x: number; y: number }>
   seedCounts: PlantQuantities
   harvestCounts: PlantQuantities
   unlockedPlantIds: PlantId[]
   pots: Record<PotId, Pot>
   audioMuted: boolean
+}
+
+export function potIds(pots: Record<PotId, unknown>): PotId[] {
+  return Object.keys(pots) as PotId[]
 }

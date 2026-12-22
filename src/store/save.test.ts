@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { PLANTS } from '../game/config/plants'
 import { getGrowthElapsed, getPlantStage } from '../game/systems/growth'
-import { createInitialSave, migrateLegacySave, migrateSave } from './save'
+import {
+  createInitialSave,
+  migrateLegacySave,
+  migrateSave,
+  readGameSave,
+} from './save'
 
 const now = Date.UTC(2026, 0, 1)
 
@@ -48,4 +53,26 @@ describe('save migrations', () => {
       ),
     ).toThrow()
   })
+})
+
+it('upgrades v2 without counting placed pots as inventory', () => {
+  const old = {
+    coins: 82,
+    seedCounts: { rosie: 4 },
+    harvestCounts: { rosie: 2 },
+    unlockedPlantIds: ['rosie'],
+    audioMuted: true,
+    pots: {
+      left: { plantId: 'rosie', plantedAt: now },
+      center: null,
+      right: null,
+    },
+  }
+  expect(migrateSave(old, 2)).toEqual({ ...old, sparePots: 0 })
+})
+
+it('retains spare pots when reloaded and rejects invalid stock', () => {
+  const stock = { ...createInitialSave(), sparePots: 3 }
+  expect(readGameSave(JSON.parse(JSON.stringify(stock)))).toEqual(stock)
+  expect(() => readGameSave({ ...stock, sparePots: -1 })).toThrow()
 })

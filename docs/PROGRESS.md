@@ -2,6 +2,17 @@
 
 ## Đang làm
 
+### Bàn giao mới nhất · Công cụ và đặt chậu
+
+- Mở game chính tại http://localhost:5173/ để chơi. Trang pot-placement-preview.html chỉ mô phỏng kéo thả, các nút khác là ảnh tĩnh.
+- Chậu giá 30 vàng. Kéo từ Túi đồ lên lan can hoặc sàn. Save v4 lưu vị trí và cây trong từng chậu. Đã thử cả hai vùng, thả trùng, tải lại, đổi tab, gieo hạt và mở Shop trên bản lưu riêng.
+- Chuột phải bỏ công cụ. Xẻng chạm đất rồi mới lấy cây, cây non trả hạt, cây trưởng thành hiện icon hoa. Kéo mới có hình khi cầm.
+- Đã chốt bình theo con trỏ. Giữ chuột trái để xoay tại chỗ và phun liên tục, rê qua nhiều chậu thì mỗi chậu nhận một lượt trong lần giữ đó. Thả để ngừng phun, các giọt đang bay rơi hết và bình trở lại góc ban đầu. Không lật bình sát mép phải. Cho phép hiệu ứng phủ panel, không chặn thao tác UI.
+- Ba tia xanh ngọc sáng có highlight trắng, xòe rộng theo đường cong từ ba lỗ vòi. Giữ điểm xoay cố định, không cho bình nhảy khi nhấn. Bản hiện tại dùng vùng chậu để quyết định hiệu ứng bắn nước, chưa kiểm tra va chạm theo từng pixel lá trong game.
+- Đã qua lint, TypeScript, 56 test và build.
+- Chạy từ `GardenGame` bằng `pnpm.cmd dev`. Nếu pnpm đề nghị xóa thư viện đã có thì dùng `node node_modules/vite/bin/vite.js --port 5173 --strictPort` sau khi kiểm tra server chưa chạy. Không xóa save.
+- Trước thay đổi visual mới, gửi ảnh hiện trạng và preview riêng hoặc GIF chuyển động cho Cường duyệt. Hỏi trước khi thêm chữ trong game. Không coi việc duyệt animation là lệnh push.
+
 ### Pocket Planter
 
 - Intro dùng logo gốc và nút PLAY, OPTION. Giao diện dùng Quicksand theo quy chuẩn trong `AGENTS.md`.

@@ -5,7 +5,10 @@ export const categories = ['seed', 'pot', 'decoration'] as const
 export type Category = (typeof categories)[number]
 
 export function inventoryItems(save: GameSave, category: Category) {
-  // The save tracks placed pots only. No unequipped pots or decor are stored yet.
+  if (category === 'pot')
+    return save.sparePots > 0
+      ? [{ source: 'sparePots', id: 'pot', count: save.sparePots } as const]
+      : []
   if (category !== 'seed') return []
   return (['seedCounts', 'harvestCounts'] as const).flatMap((source) =>
     PLANT_IDS.flatMap((id) => {

@@ -1,7 +1,9 @@
 import { useRef, type PointerEvent } from 'react'
-import { POT_IDS } from '../../game/config/economy'
+import { Watering } from './Watering'
+import { potIds } from '../../game/types'
 import { getPlantStage } from '../../game/systems/growth'
-import type { GameSave, PotId, Tool } from '../../game/types'
+import type { GameSave, PotId } from '../../game/types'
+import type { UiTool } from '../tool'
 import {
   screenY,
   balconyY,
@@ -23,7 +25,7 @@ interface PotControlsProps {
   onPlace: (id: PotId, point: Point) => void
   pots: GameSave['pots']
   now: number
-  tool: Tool | null
+  tool: UiTool | null
   onPot: (id: PotId) => void
 }
 
@@ -37,6 +39,7 @@ export function PotControls({
   tool,
   onPot,
 }: PotControlsProps) {
+  const stage = useRef<HTMLDivElement>(null)
   const gesture = useRef<{
     pointer: number
     start: Point
@@ -55,7 +58,7 @@ export function PotControls({
     gesture.current = {
       pointer: event.pointerId,
       start: { x: event.clientX, y: event.clientY },
-      origin: layout[id],
+      origin: layout[id]!,
       scale: potSize / button.getBoundingClientRect().width,
       moved: false,
     }
@@ -84,12 +87,14 @@ export function PotControls({
 
   return (
     <div
+      ref={stage}
       className="pot-controls absolute inset-0"
       data-tool={tool ?? undefined}
     >
-      {POT_IDS.map((id, index) => {
-        const { x, y } = layout[id]
-        const pot = pots[id]
+      {tool === 'water' && <Watering stageRef={stage} onPot={onPot} />}
+      {potIds(pots).map((id, index) => {
+        const { x, y } = layout[id]!
+        const pot = pots[id] ?? null
         const height = controlHeight(layout, id, !!pot)
         const stage = getPlantStage(pot, now)
         const wet =
@@ -107,6 +112,7 @@ export function PotControls({
             key={id}
             type="button"
             className="pot-button"
+            data-pot-id={id}
             aria-label={`Chậu ${index + 1}${pot ? `: ${status}` : ''}`}
             aria-description={y === railY ? 'Trên lan can' : 'Trên sàn'}
             title={
@@ -138,10 +144,14 @@ export function PotControls({
                 Number(e.key === 'ArrowDown') - Number(e.key === 'ArrowUp')
               if (!dx && !dy) return
               e.preventDefault()
-              onPlace(id, stepPot(layout[id], dx, dy))
+              onPlace(id, stepPot(layout[id]!, dx, dy))
             }}
             onClick={(e) => {
-              if (!suppressClick.current || e.detail === 0) onPot(id)
+              if (
+                e.detail === 0 ||
+                (!suppressClick.current && tool !== 'water')
+              )
+                onPot(id)
             }}
           />
         )

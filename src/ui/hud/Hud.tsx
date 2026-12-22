@@ -1,4 +1,4 @@
-import type { Tool } from '../../game/types'
+import type { UiTool } from '../tool'
 import { FlowerIcon } from '../../art/FlowerIcon'
 import { useGameStore } from '../../store/gameStore'
 import { useDashboard } from '../../store/dashboard'
@@ -6,8 +6,8 @@ import { Art, box, Glyph } from './Art'
 import { Organizer } from './Organizer'
 
 interface HudProps {
-  tool: Tool | null
-  onTool: (tool: Tool) => void
+  tool: UiTool | null
+  onTool: (tool: UiTool) => void
   onShop: () => void
   onSettings: () => void
   visit: (name: string) => void
@@ -75,8 +75,10 @@ export function Hud({
           <Art file="hud/shovel" />
         </button>
         <button
-          disabled
+          disabled={!!visiting}
           aria-label="Kéo cắt dây leo"
+          aria-pressed={tool === 'shear'}
+          onClick={() => onTool('shear')}
           className="implement"
           style={box(1764, 623, 148, 228)}
         >

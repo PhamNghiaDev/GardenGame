@@ -1,3 +1,5 @@
+import pot from '../../art/assets/scene/pot.png'
+import { POT_PRICE } from '../../game/config/economy'
 import { useEffect, useRef, useState } from 'react'
 import { CoinIcon } from '../../art/GardenIcons'
 import { FlowerIcon } from '../../art/FlowerIcon'
@@ -9,10 +11,11 @@ import {
 } from '../../game/config/plants'
 import type { PlantId } from '../../game/config/plants'
 import {
-  canAddSeed,
+  canAddProduct,
   cartTotal,
   type GardenResult,
-  type SeedCart,
+  type ShopCart,
+  type ProductId,
 } from '../../game/systems/garden'
 import { useGameStore } from '../../store/gameStore'
 import { GardenDialog } from '../GardenDialog'
@@ -24,10 +27,11 @@ interface ShopProps {
   notice: string
   resolution: number
   onClose: () => void
-  onBuy: (cart: SeedCart) => GardenResult['kind']
+  onBuy: (cart: ShopCart) => GardenResult['kind']
   onSell: (id: PlantId) => void
 }
 
+const products: ProductId[] = [...PLANT_IDS, 'pot']
 const illustratedPlants = ['rosie', ROSE_ID] as const
 const categoryLabels = {
   seed: 'Hạt giống',
@@ -36,7 +40,8 @@ const categoryLabels = {
 }
 const categoryX = { seed: 546, pot: 670, decoration: 793 }
 
-function Pack({ id, harvest = false }: { id: PlantId; harvest?: boolean }) {
+function Pack({ id, harvest = false }: { id: ProductId; harvest?: boolean }) {
+  if (id === 'pot') return <img className="shop-pot" src={pot} alt="" />
   return (
     <span className="shop-pack">
       <Art file={harvest ? 'shop/orchard_pack' : 'shop/seed_pack'} />
@@ -55,11 +60,17 @@ export function Shop({
   const dialog = useRef<HTMLDialogElement>(null)
   const [tab, setTab] = useState<Category>('seed')
   const [selling, setSelling] = useState(false)
-  const [cart, setCart] = useState<SeedCart>({})
+  const [cart, setCart] = useState<ShopCart>({})
+  const [receipt, setReceipt] = useState<ShopCart | null>(null)
+  useEffect(() => {
+    if (!receipt) return
+    const timer = setTimeout(() => setReceipt(null), 1800)
+    return () => clearTimeout(timer)
+  }, [receipt])
   const [step, setStep] = useState<'confirm' | 'low-coins' | null>(null)
   const save = useGameStore((state) => state.save)
   const total = cartTotal(cart)
-  const order = PLANT_IDS.filter((id) => (cart[id] ?? 0) > 0)
+  const order = products.filter((id) => (cart[id] ?? 0) > 0)
   const available = illustratedPlants.filter((id) =>
     isUnlocked(id, save.unlockedPlantIds),
   )
@@ -74,10 +85,10 @@ export function Shop({
     return () => element.close()
   }, [])
 
-  function adjust(id: PlantId, amount: 1 | -1) {
+  function adjust(id: ProductId, amount: 1 | -1) {
     const coins = useGameStore.getState().save.coins
     setCart((current) => {
-      if (amount === 1 && !canAddSeed(cartTotal(current), id, coins))
+      if (amount === 1 && !canAddProduct(cartTotal(current), id, coins))
         return current
       return { ...current, [id]: Math.max(0, (current[id] ?? 0) + amount) }
     })
@@ -92,7 +103,10 @@ export function Shop({
 
   function confirmCheckout() {
     const result = onBuy(cart)
-    if (result === 'bought') setCart({})
+    if (result === 'bought') {
+      setReceipt(cart)
+      setCart({})
+    }
     setStep(result === 'low-coins' ? 'low-coins' : null)
   }
 
@@ -153,6 +167,26 @@ export function Shop({
             </button>
           ))}
 
+          {tab === 'pot' && (
+            <div
+              className="shop-shelf-products"
+              style={box(374, 522, 725, 111)}
+            >
+              <button
+                type="button"
+                className="shop-product"
+                disabled={!canAddProduct(total, 'pot', save.coins)}
+                aria-label="Mua chậu"
+                onClick={() => adjust('pot', 1)}
+              >
+                <Pack id="pot" />
+                <span className="shop-price">
+                  <CoinIcon />
+                  {POT_PRICE}
+                </span>
+              </button>
+            </div>
+          )}
           {tab === 'seed' && (
             <>
               <div
@@ -194,13 +228,18 @@ export function Shop({
                     type="button"
                     key={id}
                     className="shop-product"
-                    disabled={!selling && !canAddSeed(total, id, save.coins)}
+                    disabled={!selling && !canAddProduct(total, id, save.coins)}
                     aria-label={
                       selling
                         ? `Bán ${PLANTS[id].name}`
                         : `Mua hạt ${PLANTS[id].name}`
                     }
-                    onClick={() => (selling ? onSell(id) : adjust(id, 1))}
+                    onClick={() => {
+                      if (selling) {
+                        setReceipt(null)
+                        onSell(id)
+                      } else adjust(id, 1)
+                    }}
                   >
                     <Pack id={id} harvest={selling} />
                     <span className="shop-price">
@@ -232,7 +271,9 @@ export function Shop({
                 <span>×{cart[id]}</span>
                 <button
                   type="button"
-                  aria-label={`Bớt hạt ${PLANTS[id].name}`}
+                  aria-label={
+                    id === 'pot' ? 'Bớt chậu' : `Bớt hạt ${PLANTS[id].name}`
+                  }
                   onClick={() => adjust(id, -1)}
                 >
                   −
@@ -262,18 +303,43 @@ export function Shop({
             role="status"
             style={box(350, 914, 800, 33)}
           >
-            {notice}
+            {notice ||
+              (receipt && (
+                <span className="shop-receipt">
+                  {products.map((id) =>
+                    receipt[id] ? (
+                      <span key={id}>
+                        <Pack id={id} />×{receipt[id]}
+                      </span>
+                    ) : null,
+                  )}
+                </span>
+              ))}
           </p>
         </div>
       </dialog>
 
       {step === 'confirm' && (
-        <GardenDialog title="Mua hạt giống" onClose={() => setStep(null)}>
+        <GardenDialog
+          title={cart.pot ? 'Mua' : 'Mua hạt giống'}
+          iconOnly={!!cart.pot}
+          onClose={() => setStep(null)}
+        >
           <ul className="shop-list">
             {order.map((id) => (
               <li className="shop-row" key={id}>
-                <FlowerIcon id={id} />
-                <strong>Hạt {PLANTS[id].name}</strong>
+                {id === 'pot' ? (
+                  <img className="flower-icon" src={pot} alt="Chậu" />
+                ) : (
+                  <FlowerIcon id={id} />
+                )}
+                {id !== 'pot' && <strong>Hạt {PLANTS[id].name}</strong>}
+                {id === 'pot' && (
+                  <span className="shop-balance">
+                    <CoinIcon />
+                    {POT_PRICE}
+                  </span>
+                )}
                 <span className="ml-auto">×{cart[id]}</span>
               </li>
             ))}
@@ -296,7 +362,8 @@ export function Shop({
       )}
       {step === 'low-coins' && (
         <GardenDialog
-          title="Chưa đủ vàng để mua hạt."
+          iconOnly={!!cart.pot}
+          title={cart.pot ? 'Chưa đủ vàng' : 'Chưa đủ vàng để mua hạt.'}
           onClose={() => setStep(null)}
         >
           <p className="shop-balance">

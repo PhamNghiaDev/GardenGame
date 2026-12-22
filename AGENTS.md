@@ -1,6 +1,10 @@
 # Balcony Garden
 
+Khi bắt đầu phiên mới, đọc phần bàn giao mới nhất trong [docs/PROGRESS.md](docs/PROGRESS.md) và kiểm tra `git status -sb` trước khi sửa. Tên hiển thị của game là Pocket Planter.
+
 ## Duyệt giao diện
+
+Luôn hiển thị ảnh hoặc GIF preview trực tiếp trong khung chat để Cường xem và duyệt. Có thể gửi thêm đường dẫn mở riêng.
 
 Trước mỗi thay đổi hình ảnh hoặc giao diện, chụp màn hình hiện trạng và gửi người dùng ảnh preview đề xuất. Dựng preview riêng, giữ nguyên game cho đến khi người dùng duyệt. Chỉ áp dụng phần đã được duyệt.
 

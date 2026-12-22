@@ -1,10 +1,12 @@
-import { useEffect, useState } from 'react'
-import { ExitIcon, InventoryIcon } from './art/GardenIcons'
+import { usePotPlacement } from './ui/scene/usePotPlacement'
+import sparePotIcon from './art/assets/scene/pot.png'
+import { useEffect, useRef, useState } from 'react'
 import { FlowerIcon } from './art/FlowerIcon'
 import { PLANTS, PLANT_IDS } from './game/config/plants'
 import type { PlantId } from './game/config/plants'
-import type { GardenResult, SeedCart } from './game/systems/garden'
-import type { PlantedPot, PotId, Tool } from './game/types'
+import type { GardenResult, ShopCart } from './game/systems/garden'
+import type { PotId } from './game/types'
+import type { UiTool } from './ui/tool'
 import { useGameStore } from './store/gameStore'
 import { SAVE_KEY } from './store/save'
 import { useUiStore } from './store/uiStore'
@@ -27,13 +29,14 @@ import { PotControls } from './ui/scene/PotControls'
 import { HeldTool, PotFeedback } from './ui/scene/ToolEffects'
 import type { PotEffect } from './ui/scene/ToolEffects'
 import { useGrowthTime } from './ui/scene/useGrowthTime'
+import { useScoop } from './ui/scene/useScoop'
 import { Shop } from './ui/shop/Shop'
 
-type SettledResult = Exclude<GardenResult, { kind: 'confirm-uproot' }>
 type Panel = 'shop' | 'settings' | { sow: PotId }
 
-function resultMessage(result: SettledResult): string | null {
+function resultMessage(result: GardenResult): string | null {
   if ('save' in result) {
+    if (result.plantId === null) return null
     const name = PLANTS[result.plantId].name
     const messages = {
       bought: `Đã mua hạt ${name}`,
@@ -55,29 +58,37 @@ function resultMessage(result: SettledResult): string | null {
     empty: null,
     growing: 'Cây đang lớn. Bạn có thể tưới để cây lớn nhanh hơn.',
     mature: 'Cây đã trưởng thành. Dùng xẻng để thu hoạch.',
-    'pot-changed': null,
   }
   return messages[result.kind]
 }
 
 export function App() {
+  const stage = useRef<HTMLDivElement>(null)
   const isCompact = useUiStore((state) => state.isCompact)
   const [playing, setPlaying] = useState(
     () => isCompact || new URLSearchParams(location.search).has('preview'),
   )
   const [visiting, setVisiting] = useState('')
   const resolution = useDashboard((s) => s.profile.resolution)
-  const [tool, setTool] = useState<Tool | null>(null)
+  const [tool, setTool] = useState<UiTool | null>(null)
+  const scoop = useScoop(tool === 'shovel')
   const [panel, setPanel] = useState<Panel | null>(null)
-  const [pending, setPending] = useState<{ id: PotId; pot: PlantedPot } | null>(
-    null,
-  )
   const [notice, setNotice] = useState<{ text: string } | null>(null)
   const [effect, setEffect] = useState<
     (PotEffect & { sequence: number }) | null
   >(null)
   const save = useGameStore((state) => state.save)
-  const [positions, setPositions] = useState(readLayout)
+  const [legacyPositions, setPositions] = useState(readLayout)
+  const positions = save.positions ?? legacyPositions
+  const placement = usePotPlacement(
+    stage,
+    positions,
+    !visiting && !isCompact && !panel && save.sparePots > 0,
+    () => {
+      setTool(null)
+      setNotice(null)
+    },
+  )
   const [drag, setDrag] = useState<{ id: PotId; point: Point } | null>(null)
   const layout = drag ? { ...positions, [drag.id]: drag.point } : positions
   const order = depthOrder(layout, drag?.id)
@@ -89,12 +100,7 @@ export function App() {
       return
     }
     const next = { ...positions, [id]: point }
-    setPositions(next)
-    try {
-      localStorage.setItem(layoutKey, JSON.stringify(next))
-    } catch {
-      setNotice({ text: 'Không lưu được vị trí chậu trên trình duyệt.' })
-    }
+    useGameStore.getState().movePot(next)
   }
   const now = useGrowthTime(save.pots)
   const seeds = PLANT_IDS.filter((id) => (save.seedCounts[id] ?? 0) > 0)
@@ -105,7 +111,6 @@ export function App() {
         setVisiting('')
         setTool(null)
         setPanel(null)
-        setPending(null)
       }
       if (
         event.target instanceof HTMLInputElement ||
@@ -124,7 +129,6 @@ export function App() {
       ui.setCompact(!ui.isCompact)
       setTool(null)
       setPanel(null)
-      setPending(null)
       setNotice(null)
       setEffect(null)
     }
@@ -151,7 +155,7 @@ export function App() {
 
   useEffect(() => {
     if (!effect) return
-    const timeout = setTimeout(() => setEffect(null), 1_300)
+    const timeout = setTimeout(() => setEffect(null), 1000)
     return () => clearTimeout(timeout)
   }, [effect])
 
@@ -166,32 +170,42 @@ export function App() {
     setNotice(null)
   }
 
-  function report(result: SettledResult) {
+  function report(result: GardenResult) {
     const text = resultMessage(result)
     setNotice(text ? { text } : null)
   }
 
   function handlePot(id: PotId, seed?: PlantId) {
-    if (visiting) return
+    if (visiting || tool === 'shear') return
     if (!tool && !save.pots[id] && !seed && seeds.length > 1) {
       openPanel({ sow: id })
       return
     }
-    const result = useGameStore.getState().interact(id, tool, Date.now(), seed)
-    if (result.kind === 'confirm-uproot') {
-      setPending({ id, pot: result.pot })
+    if (tool === 'shovel') {
+      const pot = useGameStore.getState().save.pots[id]
+      scoop(id, () => {
+        const current = useGameStore.getState().save.pots[id]
+        if (
+          pot &&
+          current?.plantId === pot.plantId &&
+          current.plantedAt === pot.plantedAt
+        )
+          interact(id)
+      })
       return
     }
+    interact(id, seed)
+  }
+
+  function interact(id: PotId, seed?: PlantId) {
+    if (tool === 'shear') return
+    const result = useGameStore.getState().interact(id, tool, Date.now(), seed)
 
     if (!tool) report(result)
-    if (
-      'save' in result &&
-      (result.kind === 'watered' || result.kind === 'harvested')
-    ) {
-      const { kind, plantId } = result
+    if ('save' in result && result.kind === 'harvested') {
+      const { plantId } = result
       setEffect((previous) => ({
         id,
-        kind,
         plantId,
         sequence: (previous?.sequence ?? 0) + 1,
       }))
@@ -200,27 +214,42 @@ export function App() {
 
   function trade(verb: 'buy' | 'sell', id: PlantId) {
     const result = useGameStore.getState()[verb](id)
-    if (result.kind !== 'confirm-uproot') report(result)
+    report(result)
   }
 
-  function checkout(cart: SeedCart) {
+  function checkout(cart: ShopCart) {
     const result = useGameStore.getState().buyCart(cart)
-    if (result.kind !== 'confirm-uproot') report(result)
+    if (result.kind === 'bought') setNotice(null)
+    else if (!cart.pot) report(result)
     return result.kind
-  }
-
-  function confirmUproot() {
-    if (!pending) return
-    useGameStore.getState().uproot(pending.id, pending.pot, Date.now())
-    setPending(null)
   }
 
   return (
     <main
+      {...placement.handlers}
+      data-placing={placement.active || undefined}
       className="app"
       data-mode={isCompact ? 'compact' : 'full'}
       aria-label="Balcony Garden"
+      onContextMenu={(event) => {
+        if ((!tool && !placement.active) || event.button !== 2) return
+        placement.cancel()
+        event.preventDefault()
+        setTool(null)
+      }}
     >
+      {placement.ghost && (
+        <img
+          alt=""
+          className="placement-ghost"
+          src={sparePotIcon}
+          style={{
+            left: placement.ghost.x,
+            top: placement.ghost.y,
+            width: placement.ghost.size,
+          }}
+        />
+      )}
       <div
         className="screen"
         style={{ maxWidth: isCompact ? 1920 : resolution }}
@@ -235,12 +264,13 @@ export function App() {
           />
         ) : (
           <>
-            <div className="garden-stage">
+            <div className="garden-stage" ref={stage}>
               {visiting ? (
                 <Visit now={now} />
               ) : (
                 <>
                   <Balcony
+                    placing={placement.active}
                     layout={layout}
                     order={order}
                     pots={save.pots}
@@ -260,12 +290,13 @@ export function App() {
                       />
                       {effect && (
                         <PotFeedback
-                          position={layout[effect.id]}
+                          stage={stage}
+                          position={layout[effect.id]!}
                           key={effect.sequence}
                           effect={effect}
                         />
                       )}
-                      {notice && panel === null && pending === null && (
+                      {notice && panel === null && (
                         <p role="status" className="garden-notice">
                           {notice.text}
                         </p>
@@ -301,7 +332,7 @@ export function App() {
       {panel === 'settings' && <Settings close={closePanel} />}
       {!isCompact && (
         <>
-          {tool && panel === null && pending === null && (
+          {tool && tool !== 'water' && panel === null && (
             <HeldTool tool={tool} />
           )}
           {panel === 'shop' && (
@@ -332,57 +363,6 @@ export function App() {
                     <span className="ml-auto">×{save.seedCounts[id]}</span>
                   </button>
                 ))}
-              </div>
-            </GardenDialog>
-          )}
-          {pending && (
-            <GardenDialog
-              title="Nhổ cây non?"
-              className="uproot-dialog"
-              iconOnly
-              onClose={() => setPending(null)}
-            >
-              <div className="uproot-preview" aria-hidden="true">
-                <FlowerIcon id={pending.pot.plantId} />
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M4 12h16m-7-7 7 7-7 7" />
-                </svg>
-                <InventoryIcon />
-              </div>
-              <div className="dialog-actions">
-                <button
-                  className="dialog-close"
-                  type="button"
-                  aria-label="Giữ cây"
-                  onClick={() => setPending(null)}
-                >
-                  <ExitIcon />
-                </button>
-                <button
-                  className="trade-button"
-                  type="button"
-                  aria-label="Nhổ cây"
-                  onClick={confirmUproot}
-                >
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="3"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="m4 12 5 5L20 6" />
-                  </svg>
-                </button>
               </div>
             </GardenDialog>
           )}

@@ -19,3 +19,11 @@ it('keeps seed and harvest stock separate and hides zero counts', () => {
     { source: 'harvestCounts', id: 'rosie', count: 1 },
   ])
 })
+
+it('shows only the stack of purchased pots in the pot tab', () => {
+  const save = { ...createInitialSave(), sparePots: 3 }
+  expect(inventoryItems(save, 'pot')).toEqual([
+    { source: 'sparePots', id: 'pot', count: 3 },
+  ])
+  expect(inventoryItems(save, 'seed')).toEqual([])
+})

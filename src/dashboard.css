@@ -461,3 +461,25 @@
 .preferences .dialog-close[aria-pressed='true'] {
   background: #d4e3ae;
 }
+
+.item-tile > .inventory-pot:first-child {
+  width: 65%;
+  height: 65%;
+}
+
+.item-tile[data-spare-pot] {
+  cursor: grab;
+  touch-action: none;
+}
+.app[data-placing] [data-spare-pot] {
+  outline: 0.2cqw solid white;
+  border-radius: 0.48cqw;
+  cursor: grabbing;
+}
+.placement-ghost {
+  position: fixed;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 6;
+  filter: drop-shadow(0 5px 9px #49261955);
+}

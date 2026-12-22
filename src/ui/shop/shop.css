@@ -209,3 +209,31 @@
 .shop-confirm-buy {
   width: 7.5rem;
 }
+
+.shop-pot {
+  width: 4.375cqw;
+  height: 4.375cqw;
+  object-fit: contain;
+}
+.shop-product .shop-pot {
+  margin-top: 0.16cqw;
+}
+.shop-cart-item .shop-pot {
+  margin-block: 0.4cqw;
+}
+
+.shop-receipt,
+.shop-receipt > span {
+  display: flex;
+  align-items: center;
+  gap: 0.3cqw;
+  font-weight: 700;
+}
+.shop-receipt .shop-pack,
+.shop-receipt .shop-pot {
+  width: 1.55cqw;
+  height: 1.55cqw;
+}
+.shop-row .shop-balance {
+  margin: 0;
+}

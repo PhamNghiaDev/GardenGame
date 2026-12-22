@@ -1,15 +1,15 @@
+import { placeSpare, type Layout, type Point } from '../game/systems/layout'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import type { PlantId } from '../game/config/plants'
-import type { GameSave, PlantedPot, PotId, Tool } from '../game/types'
+import type { GameSave, PotId, Tool } from '../game/types'
 import {
   buySeed,
-  buySeedCart,
+  buyShopCart,
   sellFlower,
-  uprootPlant,
   usePot,
 } from '../game/systems/garden'
-import type { GardenResult, SeedCart } from '../game/systems/garden'
+import type { GardenResult, ShopCart } from '../game/systems/garden'
 import { recordGrowth } from '../game/systems/growth'
 import {
   createInitialSave,
@@ -22,9 +22,11 @@ import {
 
 interface GameStore {
   save: GameSave
+  placePot: (legacy: Layout, cursor: Point) => boolean
+  movePot: (positions: Layout) => void
   setMuted: (muted: boolean) => void
   buy: (id: PlantId) => GardenResult
-  buyCart: (cart: SeedCart) => GardenResult
+  buyCart: (cart: ShopCart) => GardenResult
   sell: (id: PlantId) => GardenResult
   interact: (
     id: PotId,
@@ -32,7 +34,6 @@ interface GameStore {
     now: number,
     seed?: PlantId,
   ) => GardenResult
-  uproot: (id: PotId, pot: PlantedPot, now: number) => GardenResult
   checkpoint: (now: number, force?: boolean) => void
 }
 
@@ -48,14 +49,22 @@ export const useGameStore = create<GameStore>()(
 
       return {
         save: createInitialSave(),
+        placePot: (legacy, cursor) => {
+          const prev = get().save
+          const save = placeSpare(prev, legacy, cursor)
+          if (save === prev) return false
+          set({ save })
+          return true
+        },
+        movePot: (positions) =>
+          set(({ save }) => ({ save: { ...save, positions } })),
         setMuted: (muted) =>
           set(({ save }) => ({ save: { ...save, audioMuted: muted } })),
         buy: (id) => commit(buySeed(get().save, id)),
-        buyCart: (cart) => commit(buySeedCart(get().save, cart)),
+        buyCart: (cart) => commit(buyShopCart(get().save, cart)),
         sell: (id) => commit(sellFlower(get().save, id)),
         interact: (id, tool, now, seed) =>
           commit(usePot(get().save, id, tool, now, seed)),
-        uproot: (id, pot, now) => commit(uprootPlant(get().save, id, pot, now)),
         checkpoint: (now, force = false) => {
           const current = get().save
           const save = recordGrowth(current, now, force)

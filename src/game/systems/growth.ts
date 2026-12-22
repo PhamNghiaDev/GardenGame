@@ -1,6 +1,6 @@
 import { WATER_BONUS_PERCENT, WATER_DURATION_MS } from '../config/growth'
 import { PLANTS } from '../config/plants'
-import { POT_IDS } from '../config/economy'
+import { potIds } from '../types'
 import type { GameSave, PlantedPot, PlantStage, Pot } from '../types'
 
 export function getGrowthElapsed(pot: PlantedPot, now: number): number {
@@ -42,7 +42,7 @@ export function recordGrowth(
 ): GameSave {
   let pots = save.pots
 
-  for (const id of POT_IDS) {
+  for (const id of potIds(pots)) {
     const pot = pots[id]
     if (!pot) continue
     const at = pot.growthCheckpoint?.at ?? pot.plantedAt

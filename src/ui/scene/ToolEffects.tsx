@@ -1,18 +1,11 @@
-import { useEffect, useRef } from 'react'
-import type { CSSProperties } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
+import { createPortal } from 'react-dom'
 import { FlowerIcon } from '../../art/FlowerIcon'
 import type { PlantId } from '../../game/config/plants'
-import drop from '../../art/assets/scene/watering-drop.svg'
-import type { PotId, Tool } from '../../game/types'
-import {
-  screenY,
-  rootHeight,
-  type Point,
-  stageHeight,
-  stageWidth,
-} from './layout'
+import type { PotId } from '../../game/types'
+import { screenY, rootHeight, potSize, type Point, stageWidth } from './layout'
 
-export function HeldTool({ tool }: { tool: Tool }) {
+export function HeldTool({ tool }: { tool: 'shovel' | 'shear' }) {
   const icon = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -45,58 +38,48 @@ export function HeldTool({ tool }: { tool: Tool }) {
       hidden
       aria-hidden="true"
     >
-      <img
-        src={
-          tool === 'water' ? '/ui/hud/watering_can.webp' : '/ui/hud/shovel.webp'
-        }
-        alt=""
-      />
+      <img src={`/ui/hud/${tool}.webp`} alt="" />
     </div>
   )
 }
 
 export type PotEffect = {
   id: PotId
-  kind: 'watered' | 'harvested'
   plantId: PlantId
 }
 
 export function PotFeedback({
   effect,
+  stage,
   position,
 }: {
   effect: PotEffect
+  stage: React.RefObject<HTMLDivElement | null>
   position: Point
 }) {
-  return (
-    <div
-      className="pot-effect"
-      aria-hidden="true"
-      style={{
-        left: `${(position.x / stageWidth) * 100}%`,
-        top: `${((screenY(position.y) - rootHeight) / stageHeight) * 100}%`,
-      }}
-    >
-      {effect.kind === 'harvested' ? (
-        <span className="harvest-effect">
-          <FlowerIcon id={effect.plantId} />
-        </span>
-      ) : (
-        Array.from({ length: 14 }, (_, index) => (
-          <img
-            key={index}
-            src={drop}
-            alt=""
-            className="watering-drop"
-            style={
-              {
-                '--drop-offset': `${((index % 7) - 3) * 3}cqw`,
-                '--drop-delay': `${(index * 61) % 380}ms`,
-              } as CSSProperties
-            }
-          />
-        ))
-      )}
-    </div>
+  const badge = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const scene = stage.current
+    const node = badge.current
+    if (!scene || !node) return
+    function align() {
+      if (!scene || !node) return
+      const rect = scene.getBoundingClientRect()
+      const scale = rect.width / stageWidth
+      node.style.left = `${rect.left + position.x * scale}px`
+      node.style.top = `${rect.top + (screenY(position.y) - rootHeight - potSize * 0.75) * scale}px`
+      node.style.fontSize = `${potSize * 0.75 * scale}px`
+    }
+    align()
+    window.addEventListener('resize', align)
+    return () => window.removeEventListener('resize', align)
+  }, [position, stage])
+  // Keep the reward above the shovel canvas, outside the screen's stacking context.
+  return createPortal(
+    <div ref={badge} className="pot-effect" aria-hidden="true">
+      <span>+</span>
+      <FlowerIcon id={effect.plantId} />
+    </div>,
+    document.body,
   )
 }

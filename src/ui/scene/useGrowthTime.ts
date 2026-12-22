@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { POT_IDS } from '../../game/config/economy'
+import { potIds } from '../../game/types'
 import { getPlantStage } from '../../game/systems/growth'
 import type { GameSave } from '../../game/types'
 import { useGameStore } from '../../store/gameStore'
@@ -7,10 +7,10 @@ import { useGameStore } from '../../store/gameStore'
 export function useGrowthTime(pots: GameSave['pots']): number {
   const [now, setNow] = useState(Date.now)
   const checkpoint = useGameStore((state) => state.checkpoint)
-  const hasGrowingPlant = POT_IDS.some((id) => {
+  const hasGrowingPlant = potIds(pots).some((id) => {
     const pot = pots[id]
     return (
-      pot !== null &&
+      !!pot &&
       getPlantStage(pot, pot.growthCheckpoint?.at ?? pot.plantedAt) !== 'mature'
     )
   })

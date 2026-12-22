@@ -5,11 +5,10 @@ import { PLANTS, ROSE_ID } from '../config/plants'
 import type { GameSave } from '../types'
 import {
   buySeed,
-  buySeedCart,
-  canAddSeed,
+  buyShopCart,
+  canAddProduct,
   cartTotal,
   sellFlower,
-  uprootPlant,
   usePot,
 } from './garden'
 import type { GardenResult } from './garden'
@@ -20,6 +19,7 @@ const now = Date.UTC(2026, 0, 1)
 function fresh(): GameSave {
   return {
     coins: STARTING_COINS,
+    sparePots: 0,
     seedCounts: {},
     harvestCounts: {},
     pots: { left: null, center: null, right: null },
@@ -38,13 +38,13 @@ describe('garden transactions', () => {
   it('checks the remaining budget per seed, including exact payment', () => {
     const total = cartTotal({ rosie: 2, [ROSE_ID]: 1 })
     const coins = total + rosie.seedPrice
-    expect(canAddSeed(total, 'rosie', coins)).toBe(true)
-    expect(canAddSeed(total, 'rosie', coins - 1)).toBe(false)
-    expect(canAddSeed(coins, ROSE_ID, coins)).toBe(false)
-    expect(canAddSeed(0, 'rosie', 0)).toBe(false)
-    expect(canAddSeed(total - PLANTS[ROSE_ID].seedPrice, ROSE_ID, coins)).toBe(
-      true,
-    )
+    expect(canAddProduct(total, 'rosie', coins)).toBe(true)
+    expect(canAddProduct(total, 'rosie', coins - 1)).toBe(false)
+    expect(canAddProduct(coins, ROSE_ID, coins)).toBe(false)
+    expect(canAddProduct(0, 'rosie', 0)).toBe(false)
+    expect(
+      canAddProduct(total - PLANTS[ROSE_ID].seedPrice, ROSE_ID, coins),
+    ).toBe(true)
   })
 
   it('buys multiple varieties in one order without modifying the original save', () => {
@@ -52,7 +52,7 @@ describe('garden transactions', () => {
     const cart = { rosie: 2, [ROSE_ID]: 1 }
     const total = rosie.seedPrice * 2 + PLANTS[ROSE_ID].seedPrice
     expect(cartTotal(cart)).toBe(total)
-    const bought = changed(buySeedCart(save, cart))
+    const bought = changed(buyShopCart(save, cart))
     expect(bought.coins).toBe(save.coins - total)
     expect(bought.seedCounts).toEqual({ rosie: 2, [ROSE_ID]: 1 })
     expect(bought.pots).toEqual(save.pots)
@@ -61,14 +61,14 @@ describe('garden transactions', () => {
 
   it('rejects the entire cart when funds or unlock requirements are not met', () => {
     const save = fresh()
-    expect(buySeedCart(save, { rosie: 100, [ROSE_ID]: 1 })).toEqual({
+    expect(buyShopCart(save, { rosie: 100, [ROSE_ID]: 1 })).toEqual({
       kind: 'low-coins',
     })
-    expect(buySeedCart(save, { rosie: 1, 'plant-3': 1 })).toEqual({
+    expect(buyShopCart(save, { rosie: 1, 'plant-3': 1 })).toEqual({
       kind: 'locked',
     })
-    expect(buySeedCart(save, { rosie: -1 })).toEqual({ kind: 'locked' })
-    expect(buySeedCart(save, {})).toEqual({ kind: 'empty' })
+    expect(buyShopCart(save, { rosie: -1 })).toEqual({ kind: 'locked' })
+    expect(buyShopCart(save, {})).toEqual({ kind: 'empty' })
     expect(save.coins).toBe(STARTING_COINS)
     expect(save.seedCounts).toEqual({})
   })
@@ -103,29 +103,23 @@ describe('garden transactions', () => {
     expect(usePot(save, 'right', 'water', now)).toEqual({ kind: 'empty' })
   })
 
-  it('asks before removing an immature plant and rechecks maturity and pot identity on confirmation', () => {
+  it('returns the matching seed immediately from a mixed inventory', () => {
     const planted = changed(
-      usePot({ ...fresh(), seedCounts: { rosie: 1 } }, 'left', null, now),
+      usePot(
+        { ...fresh(), seedCounts: { rosie: 2, [ROSE_ID]: 1 } },
+        'left',
+        null,
+        now,
+        ROSE_ID,
+      ),
     )
-    const pot = planted.pots.left
-    if (!pot) throw new Error('Expected a planted pot')
-
-    expect(usePot(planted, 'left', 'shovel', now)).toEqual({
-      kind: 'confirm-uproot',
-      pot,
-    })
-    expect(
-      uprootPlant(planted, 'left', pot, now + rosie.matureAfterMs),
-    ).toEqual({ kind: 'mature' })
-    expect(uprootPlant(fresh(), 'left', pot, now)).toEqual({
-      kind: 'pot-changed',
-    })
-    expect(planted.pots.left).toBe(pot)
-    expect(planted.seedCounts.rosie).toBe(0)
+    const result = changed(usePot(planted, 'left', 'shovel', now))
+    expect(result.seedCounts).toEqual({ rosie: 2, [ROSE_ID]: 1 })
+    expect(result.pots.left).toBeNull()
   })
 
-  it.each([0, rosie.sproutAfterMs])(
-    'returns one seed after confirmed uprooting at %i ms',
+  it.each([0, rosie.sproutAfterMs, rosie.matureAfterMs - 1])(
+    'returns one seed directly on shovel use at %i ms',
     (elapsed) => {
       const planted = changed(
         usePot({ ...fresh(), seedCounts: { rosie: 3 } }, 'left', null, now),
@@ -134,7 +128,7 @@ describe('garden transactions', () => {
       if (!pot) throw new Error('Expected a planted pot')
       const actionTime = now + elapsed
 
-      const result = uprootPlant(planted, 'left', pot, actionTime)
+      const result = usePot(planted, 'left', 'shovel', actionTime)
       expect(result.kind).toBe('uprooted')
       const uprooted = changed(result)
       expect(uprooted.pots.left).toBeNull()
@@ -142,8 +136,8 @@ describe('garden transactions', () => {
       expect(uprooted.coins).toBe(planted.coins)
       expect(uprooted.harvestCounts).toEqual(planted.harvestCounts)
       expect(planted.seedCounts.rosie).toBe(2)
-      expect(uprootPlant(uprooted, 'left', pot, actionTime)).toEqual({
-        kind: 'pot-changed',
+      expect(usePot(uprooted, 'left', 'shovel', actionTime)).toEqual({
+        kind: 'empty',
       })
     },
   )
@@ -169,3 +163,22 @@ it('selects roses from mixed seeds and sells the mature flower on an existing sa
   expect(sold.coins).toBe(140)
   expect(sold.harvestCounts[ROSE_ID]).toBe(0)
 })
+
+it('buys pots and seeds together and stacks spare pots without placing them', () => {
+  const original = fresh()
+  const first = changed(buyShopCart(original, { pot: 1 }))
+  expect(first.sparePots).toBe(1)
+  const next = changed(buyShopCart(first, { pot: 1, rosie: 2 }))
+  expect(next.coins).toBe(0)
+  expect(next.sparePots).toBe(2)
+  expect(next.seedCounts.rosie).toBe(2)
+  expect(next.pots).toEqual(original.pots)
+  expect(buyShopCart(next, { pot: 1 })).toEqual({ kind: 'low-coins' })
+  expect(original.sparePots).toBe(0)
+})
+it.each([-1, 1.5, NaN, Infinity])(
+  'rejects invalid pot quantities %s',
+  (pot) => {
+    expect(buyShopCart(fresh(), { pot, rosie: 1 }).kind).toBe('locked')
+  },
+)

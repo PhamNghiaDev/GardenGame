@@ -1,6 +1,7 @@
+import { POT_PRICE } from '../config/economy'
 import { PLANTS, PLANT_IDS, isUnlocked } from '../config/plants'
 import type { PlantId } from '../config/plants'
-import type { GameSave, PlantedPot, PotId, Tool } from '../types'
+import type { GameSave, PotId, Tool } from '../types'
 import { getPlantStage, waterPlant } from './growth'
 
 type Changed =
@@ -13,12 +14,11 @@ type Rejected =
   | 'empty'
   | 'growing'
   | 'mature'
-  | 'pot-changed'
 
 export type GardenResult =
+  | { kind: 'bought'; save: GameSave; plantId: null }
   | { kind: Changed; save: GameSave; plantId: PlantId }
   | { kind: Rejected }
-  | { kind: 'confirm-uproot'; pot: PlantedPot }
 
 export function buySeed(save: GameSave, plantId: PlantId): GardenResult {
   if (!isUnlocked(plantId, save.unlockedPlantIds)) return { kind: 'locked' }
@@ -39,24 +39,36 @@ export function buySeed(save: GameSave, plantId: PlantId): GardenResult {
   }
 }
 
-export type SeedCart = Partial<Record<PlantId, number>>
+export type ProductId = PlantId | 'pot'
+export type ShopCart = Partial<Record<ProductId, number>>
 
-export function cartTotal(cart: SeedCart): number {
+export function cartTotal(cart: ShopCart): number {
   return PLANT_IDS.reduce(
     (sum, id) => sum + (cart[id] ?? 0) * PLANTS[id].seedPrice,
-    0,
+    (cart.pot ?? 0) * POT_PRICE,
   )
 }
 
-export function canAddSeed(total: number, id: PlantId, coins: number): boolean {
-  return total + PLANTS[id].seedPrice <= coins
+export function canAddProduct(
+  total: number,
+  id: ProductId,
+  coins: number,
+): boolean {
+  return total + (id === 'pot' ? POT_PRICE : PLANTS[id].seedPrice) <= coins
 }
 
 // Validate the entire order before creating a single save update.
-export function buySeedCart(save: GameSave, cart: SeedCart): GardenResult {
+export function buyShopCart(save: GameSave, cart: ShopCart): GardenResult {
   const ids = PLANT_IDS.filter((id) => cart[id] !== undefined && cart[id] !== 0)
   const [firstId] = ids
-  if (!firstId) return { kind: 'empty' }
+  const pots = cart.pot ?? 0
+  if (
+    !Number.isSafeInteger(pots) ||
+    pots < 0 ||
+    !Number.isSafeInteger(save.sparePots + pots)
+  )
+    return { kind: 'locked' }
+  if (!firstId && !pots) return { kind: 'empty' }
   if (
     ids.some((id) => {
       const quantity = cart[id] ?? 0
@@ -78,8 +90,13 @@ export function buySeedCart(save: GameSave, cart: SeedCart): GardenResult {
 
   return {
     kind: 'bought',
-    plantId: firstId,
-    save: { ...save, coins: save.coins - total, seedCounts },
+    plantId: firstId ?? null,
+    save: {
+      ...save,
+      coins: save.coins - total,
+      sparePots: save.sparePots + pots,
+      seedCounts,
+    },
   }
 }
 
@@ -106,6 +123,7 @@ export function usePot(
   seed?: PlantId,
 ): GardenResult {
   const pot = save.pots[id]
+  if (pot === undefined) return { kind: 'empty' }
   const stage = getPlantStage(pot, now)
 
   if (tool === 'water') {
@@ -121,17 +139,18 @@ export function usePot(
 
   if (tool === 'shovel') {
     if (pot === null) return { kind: 'empty' }
-    if (stage !== 'mature') return { kind: 'confirm-uproot', pot }
+    const mature = stage === 'mature'
+    const inventory = mature ? 'harvestCounts' : 'seedCounts'
 
     return {
-      kind: 'harvested',
+      kind: mature ? 'harvested' : 'uprooted',
       plantId: pot.plantId,
       save: {
         ...save,
         pots: { ...save.pots, [id]: null },
-        harvestCounts: {
-          ...save.harvestCounts,
-          [pot.plantId]: (save.harvestCounts[pot.plantId] ?? 0) + 1,
+        [inventory]: {
+          ...save[inventory],
+          [pot.plantId]: (save[inventory][pot.plantId] ?? 0) + 1,
         },
       },
     }
@@ -152,31 +171,6 @@ export function usePot(
         [plantId]: (save.seedCounts[plantId] ?? 0) - 1,
       },
       pots: { ...save.pots, [id]: { plantId, plantedAt: now } },
-    },
-  }
-}
-
-export function uprootPlant(
-  save: GameSave,
-  id: PotId,
-  expected: PlantedPot,
-  now: number,
-): GardenResult {
-  const pot = save.pots[id]
-  if (pot?.plantId !== expected.plantId || pot.plantedAt !== expected.plantedAt)
-    return { kind: 'pot-changed' }
-  if (getPlantStage(pot, now) === 'mature') return { kind: 'mature' }
-
-  return {
-    kind: 'uprooted',
-    plantId: pot.plantId,
-    save: {
-      ...save,
-      pots: { ...save.pots, [id]: null },
-      seedCounts: {
-        ...save.seedCounts,
-        [pot.plantId]: (save.seedCounts[pot.plantId] ?? 0) + 1,
-      },
     },
   }
 }

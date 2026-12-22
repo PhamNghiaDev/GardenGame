@@ -1,3 +1,4 @@
+import { snapPot } from '../game/systems/layout'
 import type { PersistStorage } from 'zustand/middleware'
 import { POT_IDS, STARTER_PLANT, STARTING_COINS } from '../game/config/economy'
 import { isPlantId } from '../game/config/plants'
@@ -5,11 +6,12 @@ import type { GameSave, PlantedPot, PlantQuantities, Pot } from '../game/types'
 
 export const LEGACY_SAVE_KEY = 'balcony-garden-v1'
 export const SAVE_KEY = 'balcony-garden-save'
-export const SAVE_VERSION = 2
+export const SAVE_VERSION = 4
 
 export function createInitialSave(): GameSave {
   return {
     coins: STARTING_COINS,
+    sparePots: 0,
     seedCounts: {},
     harvestCounts: {},
     unlockedPlantIds: [STARTER_PLANT],
@@ -58,18 +60,39 @@ function isPot(value: unknown): boolean {
   )
 }
 
+function validLayout(pots: Record<string, unknown>, positions: unknown) {
+  const keys = Object.keys(pots)
+  if (positions === undefined) return keys.length === POT_IDS.length
+  if (!isRecord(positions) || Object.keys(positions).length !== keys.length)
+    return false
+  return keys.every((key) => {
+    const p = positions[key]
+    if (!isRecord(p) || typeof p.x !== 'number' || typeof p.y !== 'number')
+      return false
+    const snapped = snapPot({ x: p.x, y: p.y })
+    return (
+      snapped.x === p.x &&
+      snapped.y === p.y &&
+      isPot(pots[key]) &&
+      (POT_IDS.some((id) => id === key) || /^extra-[1-9]\d*$/.test(key))
+    )
+  })
+}
+
 function isGameSave(value: unknown): value is GameSave {
   if (!isRecord(value)) return false
 
   const { pots } = value
   return (
     isNonnegativeInteger(value.coins) &&
+    isNonnegativeInteger(value.sparePots) &&
     isPlantQuantities(value.seedCounts) &&
     isPlantQuantities(value.harvestCounts) &&
     Array.isArray(value.unlockedPlantIds) &&
     value.unlockedPlantIds.every(isPlantId) &&
     value.unlockedPlantIds.includes(STARTER_PLANT) &&
     isRecord(pots) &&
+    validLayout(pots, value.positions) &&
     POT_IDS.every((potId) => isPot(pots[potId])) &&
     typeof value.audioMuted === 'boolean'
   )
@@ -81,8 +104,10 @@ export function readGameSave(value: unknown): GameSave {
 }
 
 export function migrateSave(saved: unknown, fromVersion: number): GameSave {
+  if (fromVersion === 3) return readGameSave(saved)
   // V1 fields are preserved. A missing wetUntil means the plant starts dry.
-  if (fromVersion === 1) return readGameSave(saved)
+  if ((fromVersion === 1 || fromVersion === 2) && isRecord(saved))
+    return readGameSave({ ...saved, sparePots: 0 })
   throw new Error(`Phiên bản save ${fromVersion} chưa được hỗ trợ.`)
 }
 
@@ -183,7 +208,11 @@ export const saveStorage: PersistStorage<unknown> = {
     ) {
       throw new Error('Save thiếu phiên bản hoặc dữ liệu.')
     }
-    const { state, version } = envelope
+    const { version } = envelope
+    const state =
+      version === 1 && isRecord(envelope.state)
+        ? { ...envelope.state, sparePots: 0 }
+        : envelope.state
     if (version === 1 && isGameSave(state) && isScaffoldSave(state)) {
       return { state: readLegacyStorage(state.audioMuted) ?? state, version }
     }
